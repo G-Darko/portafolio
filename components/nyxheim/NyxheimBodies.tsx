@@ -10,7 +10,7 @@ import {
   CONSTELLATION_STARS,
   NYXHEIM_BODIES,
   getBodyProject,
-  getNyxheimBody,
+  getMoonBody,
   liveBodyObjects,
   liveBodyPositions,
   liveStarPositions,
@@ -44,7 +44,7 @@ const PLANET_MATERIALS: Record<
   }
 > = {
   duplica: { roughness: 0.8, metalness: 0.05, bumpScale: 0.05, atmosphere: "#2dd4bf", emissive: 0.06 },
-  creser: { roughness: 0.85, metalness: 0, bumpScale: 0.06, atmosphere: "#4ade80", emissive: 0.05 },
+  zermat: { roughness: 0.85, metalness: 0, bumpScale: 0.06, atmosphere: "#f90247", emissive: 0.05 },
   notebook: { roughness: 0.95, metalness: 0, bumpScale: 0.02, atmosphere: null, emissive: 0.04 },
   containers: { roughness: 0.6, metalness: 0.25, bumpScale: 0.04, atmosphere: null, emissive: 0.04 },
   aerial: { roughness: 0.85, metalness: 0.05, bumpScale: 0.05, atmosphere: "#f59e0b", emissive: 0.05 },
@@ -229,7 +229,7 @@ function BodyLabel({ body }: { body: NyxheimBody }) {
   );
 }
 
-/** CRESER, child of Duplica: its own orbit around the planet. */
+/** A moon, child of its planet: its own orbit around the planet. */
 function MoonBody({ body, reduced }: { body: NyxheimBody; reduced: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
   const meshRef = useRef<THREE.Mesh>(null);
@@ -270,7 +270,7 @@ function MoonBody({ body, reduced }: { body: NyxheimBody; reduced: boolean }) {
       ref={groupRef}
       onPointerOver={(e) => {
         // Stop at the moon: without this the event would bubble to
-        // Duplica's group and show Duplica's tag over CRESER.
+        // the parent's group and show the parent's tag over the moon.
         e.stopPropagation();
         setHovered(body.id);
       }}
@@ -329,7 +329,7 @@ function BodyMesh({ body, reduced }: { body: NyxheimBody; reduced: boolean }) {
   const texture = useMemo(() => getPlanetTexture(body.texture), [body.texture]);
   const atmosphere = PLANET_MATERIALS[body.texture].atmosphere;
   const tmp = useMemo(() => new THREE.Vector3(), []);
-  const moonBody = body.id === "project-duplica" ? getNyxheimBody("project-creser") : undefined;
+  const moonBody = getMoonBody(body.id);
   // Hover is governed here, from the 3D mesh: until now no mesh carried
   // pointer handlers, so hovering a planet never set hoveredId and its
   // tag could never appear in "hover" mode (only the constellation
@@ -826,7 +826,7 @@ function SinistraLabel({ reduced }: { reduced: boolean }) {
 
 export function NyxheimBodies({ reduced }: { reduced: boolean }) {
   const bodies = NYXHEIM_BODIES.filter(
-    (b) => b.kind !== "constellation" && b.id !== "project-creser"
+    (b) => b.kind !== "constellation" && b.kind !== "moon"
   );
   return (
     <>

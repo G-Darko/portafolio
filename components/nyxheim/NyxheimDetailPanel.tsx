@@ -165,7 +165,9 @@ function ProjectPanel({ body, project }: { body: NyxheimBody; project: SubMissio
   const prev = PROJECT_NAV_CYCLE[(idx - 1 + PROJECT_NAV_CYCLE.length) % PROJECT_NAV_CYCLE.length];
   const next = PROJECT_NAV_CYCLE[(idx + 1) % PROJECT_NAV_CYCLE.length];
   const siblings = getSiblingProjects(body);
-  const isCreser = body.projectSlug === "creser";
+  // White-label child of another project (presence of parentSlug):
+  // today Zermat, child of Duplica. The chip text is generic.
+  const isWhiteLabel = project.parentSlug !== undefined;
 
   return (
     <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-4 md:p-5">
@@ -204,7 +206,7 @@ function ProjectPanel({ body, project }: { body: NyxheimBody; project: SubMissio
           {copy.period && (
             <p className="font-mono text-sm text-muted-foreground">{copy.period}</p>
           )}
-          {isCreser && (
+          {isWhiteLabel && (
             <p>
               <Chip>{t.nyxheim.whiteLabel}</Chip>
             </p>

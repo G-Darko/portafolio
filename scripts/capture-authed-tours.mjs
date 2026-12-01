@@ -384,13 +384,13 @@ const tours = [
     ],
   },
   {
-    id: "creser",
-    match: "creser.app",
-    base: "https://creser.app",
+    id: "zermat",
+    match: "zermat.duplicamlm.app",
+    base: "https://zermat.duplicamlm.app",
     loginPath: "/login",
     apiLogin: {
       apiBase: "https://duplica.blck-sheep.com",
-      tenantSlug: "creser",
+      tenantSlug: "zermat",
     },
     waitAfterLoginMs: 4000,
     softStops: [

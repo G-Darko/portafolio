@@ -5,12 +5,15 @@
  * constellation from `buildSkills` (31 skills, no Prisma — it is not in
  * the data), the cert ring from `getCertifications`.
  *
- * CRESER is a moon of Duplica on purpose: the data itself says Duplica
- * ships white-label builds, and CRESER is its tenant (creser.app, same
- * stack, own branding). Gael confirmed both are the same product.
+ * The moon is data-driven: the first enabled white-label project of
+ * Duplica (its `parentSlug` is "duplica" in the API snapshot) becomes
+ * its moon — today Zermat (zermat.duplicamlm.app, same stack, own
+ * branding). CRESER used to be the moon; it was disabled in the API
+ * when its company stopped paying for the service, so the moon follows
+ * the data instead of a hardcoded tenant.
  */
 import * as THREE from "three";
-import { getSubMissionBySlug, missions, type SubMission } from "@/lib/data/missions";
+import { getFirstChildProject, getSubMissionBySlug, missions, type SubMission } from "@/lib/data/missions";
 import { buildSkills } from "@/lib/data/skills";
 import { profileSnapshot } from "@/lib/data/snapshot";
 
@@ -30,7 +33,7 @@ export type NyxheimBodyKind =
 export type PlanetTextureKind =
   | "sun"
   | "duplica"
-  | "creser"
+  | "zermat"
   | "notebook"
   | "containers"
   | "aerial"
@@ -65,18 +68,72 @@ export interface NyxheimBody {
   dock: boolean;
 }
 
+/**
+ * A project body, or undefined when the project is not in the snapshot.
+ * Missing projects are skipped with a build warning instead of throwing:
+ * the API can disable a project (CRESER) and the next build must still
+ * pass — a throw here used to break the whole site when that happened.
+ */
 function projectBody(
   missionId: string,
   slug: string,
   kind: NyxheimBodyKind = "planet",
   partial: Omit<NyxheimBody, "id" | "kind" | "missionId" | "projectSlug">
-): NyxheimBody {
+): NyxheimBody | undefined {
   const sub = getSubMissionBySlug(missionId, slug);
-  if (!sub) throw new Error(`Nyxheim: project ${missionId}/${slug} not in snapshot`);
+  if (!sub) {
+    console.warn(`Nyxheim: project ${missionId}/${slug} not in snapshot, skipping body`);
+    return undefined;
+  }
   return { id: `project-${slug}`, kind, missionId, projectSlug: slug, ...partial };
 }
 
-export const NYXHEIM_BODIES: NyxheimBody[] = [
+/**
+ * Moon look per white-label tenant (brand color + texture kind). The
+ * moon's identity is data-driven (see `moonBody`); only its look needs
+ * a one-line entry per tenant. Unknown tenants fall back to a neutral
+ * rock texture so a new white label never breaks the build.
+ */
+const MOON_STYLE: Record<string, { color: string; texture: PlanetTextureKind }> = {
+  zermat: { color: "#f90247", texture: "zermat" },
+};
+
+/**
+ * The moon of Duplica, from the data: the first enabled white-label
+ * project whose `parentSlug` is "duplica". Undefined when no white
+ * label is enabled — Duplica then stands alone, no crash.
+ */
+function moonBody(): NyxheimBody | undefined {
+  const found = getFirstChildProject("duplica");
+  if (!found) return undefined;
+  const { missionId, project } = found;
+  const style = MOON_STYLE[project.slug];
+  if (!style) {
+    console.warn(`Nyxheim: no moon style for white-label ${project.slug}, using neutral fallback`);
+  }
+  return {
+    id: `project-${project.slug}`,
+    kind: "moon",
+    missionId,
+    projectSlug: project.slug,
+    parentId: "project-duplica",
+    color: style?.color ?? "#94a3b8",
+    size: 0.55,
+    orbitRadius: 3.6,
+    orbitAngle: 1.1,
+    orbitSpeed: 0.25,
+    orbitY: 0.4,
+    spinSpeed: 0.3,
+    texture: style?.texture ?? "rock",
+    dock: true,
+  };
+}
+
+/**
+ * Bodies that fail to resolve (disabled projects) are filtered out
+ * here, so the list below always holds real bodies only.
+ */
+const BODIES: (NyxheimBody | undefined)[] = [
   {
     id: "sol",
     kind: "sun",
@@ -130,18 +187,7 @@ export const NYXHEIM_BODIES: NyxheimBody[] = [
     ring: true,
     dock: true,
   }),
-  projectBody("black-sheep", "creser", "moon", {
-    parentId: "project-duplica",
-    color: "#4ade80",
-    size: 0.55,
-    orbitRadius: 3.6,
-    orbitAngle: 1.1,
-    orbitSpeed: 0.25,
-    orbitY: 0.4,
-    spinSpeed: 0.3,
-    texture: "creser",
-    dock: true,
-  }),
+  moonBody(),
   {
     id: "certificaciones",
     kind: "certs",
@@ -309,6 +355,15 @@ export const NYXHEIM_BODIES: NyxheimBody[] = [
   },
 ];
 
+export const NYXHEIM_BODIES: NyxheimBody[] = BODIES.filter(
+  (b): b is NyxheimBody => b !== undefined
+);
+
+/** The moon orbiting a body, if any (data-driven: the body's white-label child). */
+export function getMoonBody(parentId: string): NyxheimBody | undefined {
+  return NYXHEIM_BODIES.find((b) => b.kind === "moon" && b.parentId === parentId);
+}
+
 /** Dock order: the 11 dock chips. The panel footer walks NAV_CYCLE
     instead, so every body is reachable with the arrows. */
 export const DOCK_BODIES: NyxheimBody[] = NYXHEIM_BODIES.filter((b) => b.dock);
@@ -316,15 +371,18 @@ export const DOCK_BODIES: NyxheimBody[] = NYXHEIM_BODIES.filter((b) => b.dock);
 /**
  * Full navigation cycle for the panel footer arrows: every navigable
  * body except the sun (it is scenery, not a destination), in orbital
- * order. CRESER rides right after Duplica, its parent; Sinistra sits
- * just before Erebo at the edge, and after Erebo the cycle wraps back
- * to Nyxheim. The dock keeps its own 11-item list.
+ * order. The moon rides right after its parent; Sinistra sits just
+ * before Erebo at the edge, and after Erebo the cycle wraps back to
+ * Nyxheim. The dock keeps its own 11-item list.
+ *
+ * The moon is not listed here: its id is `project-<slug>` and follows
+ * the data (today Zermat), so it is inserted after its parent below.
+ * Missing ids are skipped with a warning instead of throwing.
  */
 const NAV_CYCLE_IDS = [
   "base",
   "project-black-sync",
   "project-duplica",
-  "project-creser",
   "certificaciones",
   "project-skool",
   "project-krkn",
@@ -341,33 +399,39 @@ const NAV_CYCLE_IDS = [
   "erebo",
 ];
 
-export const NAV_CYCLE: NyxheimBody[] = NAV_CYCLE_IDS.map((id) => {
+export const NAV_CYCLE: NyxheimBody[] = NAV_CYCLE_IDS.flatMap((id) => {
   const body = NYXHEIM_BODIES.find((b) => b.id === id);
-  if (!body) throw new Error(`Nyxheim: NAV_CYCLE id ${id} is not in NYXHEIM_BODIES`);
-  return body;
+  if (!body) {
+    console.warn(`Nyxheim: NAV_CYCLE id ${id} is not in NYXHEIM_BODIES, skipping`);
+    return [];
+  }
+  const moon = getMoonBody(body.id);
+  return moon ? [body, moon] : [body];
 });
 
 /**
  * The footer cycle, projects only: the prev/next inside project panels
  * walks this, so both controls agree. (Sorting by orbitRadius would put
- * CRESER first: its 3.6 is its orbit around Duplica, not the sun.)
+ * the moon first: its 3.6 is its orbit around Duplica, not the sun.)
  */
 export const PROJECT_NAV_CYCLE: NyxheimBody[] = NAV_CYCLE.filter((b) => b.projectSlug);
 
 /**
  * Real favicon/logo of each project, fetched from its own live site and
  * verified to load (GET 200, image content-type, 2026-11-14). Remote URLs,
- * except Black Sync and Skool: their remote icons are served locally
- * instead (public/img/black-sync-icon.webp, 128px, 2.2 KB, and
- * public/img/skool-icon.webp, 128px, 3.2 KB). Projects without a
+ * except Black Sync, Skool and Zermat: their icons are served locally
+ * instead (public/img/black-sync-icon.webp, 128px, 2.2 KB,
+ * public/img/skool-icon.webp, 128px, 3.2 KB, and
+ * public/img/zermat-icon.svg, the tenant icon from
+ * zermat.duplicamlm.app/api/tenant/icon.svg). Projects without a
  * public site or without an accessible favicon have no entry and keep
- * their initial letter: CRESER (its tenant favicon endpoints answer 404
- * TENANT_NOT_FOUND from outside), Aerial Depot (no public URL in the
- * data), Tienko, Postgrados and YIZA (repo only, GitHub has no per-repo
+ * their initial letter: Aerial Depot (no public URL in the data),
+ * Tienko, Postgrados and YIZA (repo only, GitHub has no per-repo
  * favicon).
  */
 export const PROJECT_FAVICONS: Record<string, string> = {
   duplica: "https://duplicamlm.app/api/tenant/icon.svg",
+  zermat: "/img/zermat-icon.svg",
   skool: "/img/skool-icon.webp",
   rnme: "https://www.redmexicoemprende.mx/icon.png?icon.1642624a.png",
   krkn: "https://krkn.mx/icons/favicon-32x32.png",

@@ -30,7 +30,9 @@ function toSubMission(project: ApiProject): SubMission {
 export const missions: Mission[] = profileSnapshot.missions.map(({ projects, icon, ...mission }) => ({
   ...mission,
   icon: MISSION_ICONS.includes(icon as MissionIcon) ? (icon as MissionIcon) : "Briefcase",
-  subMissions: projects.map(toSubMission),
+  // Defense in depth: the API already filters disabled projects, but a
+  // stale snapshot (or a future API change) must never resurrect one.
+  subMissions: projects.filter((p) => p.enabled !== false).map(toSubMission),
 }));
 
 export const missionIds: MissionId[] = missions.map((m) => m.id);
@@ -47,6 +49,18 @@ export function getSubMission(missionId: string, subId: string): SubMission | un
 
 export function getSubMissionBySlug(missionId: string, slug: string): SubMission | undefined {
   return getMissionById(missionId)?.subMissions.find((s) => s.slug === slug);
+}
+
+/** First white-label child of a parent project (the data-driven moon
+    source): the first project whose `parentSlug` matches. Disabled
+    projects are already filtered out of `missions`, so this only ever
+    returns an enabled one. */
+export function getFirstChildProject(parentSlug: string): { missionId: string; project: SubMission } | undefined {
+  for (const m of missions) {
+    const project = m.subMissions.find((s) => s.parentSlug === parentSlug);
+    if (project) return { missionId: m.id, project };
+  }
+  return undefined;
 }
 
 export function getProjectSlug(sm: SubMission): string {

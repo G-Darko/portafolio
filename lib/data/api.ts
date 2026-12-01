@@ -83,6 +83,10 @@ export interface ApiProject {
   isMockup?: boolean;
   /** false = portfolio only (not in the CV). */
   featured?: boolean;
+  /** false = disabled: hidden from the portfolio, the CV and the README (data kept, reactivable). Undefined = enabled. */
+  enabled?: boolean;
+  /** Slug of the parent project when this is a white-label child (e.g. "duplica"). The parent's moon in Exordia. */
+  parentSlug?: string;
 }
 
 export interface ApiMission {
@@ -155,7 +159,9 @@ const isProject = (p: Obj) =>
   optLocalized(p.summary) && optLocalized(p.contextTag) &&
   (p.highlights === undefined || (isObj(p.highlights) && isStrList(p.highlights.es) && isStrList(p.highlights.en))) &&
   Array.isArray(p.stack) && (p.period === undefined || isPeriod(p.period)) &&
-  (p.images === undefined || isStrList(p.images));
+  (p.images === undefined || isStrList(p.images)) &&
+  (p.enabled === undefined || typeof p.enabled === "boolean") &&
+  (p.parentSlug === undefined || isStr(p.parentSlug));
 
 function parseMission(m: Obj): ApiMission[] {
   const ok = isStr(m.id) && isStr(m.icon) && isStr(m.rank) && isLocalized(m.title) && isLocalized(m.codename) &&
