@@ -206,6 +206,16 @@ function ProjectPanel({ body, project }: { body: NyxheimBody; project: SubMissio
           {copy.period && (
             <p className="font-mono text-sm text-muted-foreground">{copy.period}</p>
           )}
+          {project.ratings && (project.ratings.ios !== undefined || project.ratings.android !== undefined) && (
+            <p className="flex flex-wrap gap-2">
+              {project.ratings.ios !== undefined && (
+                <Chip>★ {project.ratings.ios.toFixed(1)} App Store</Chip>
+              )}
+              {project.ratings.android !== undefined && (
+                <Chip>★ {project.ratings.android.toFixed(1)} Google Play</Chip>
+              )}
+            </p>
+          )}
           {isWhiteLabel && (
             <p>
               <Chip>{t.nyxheim.whiteLabel}</Chip>
@@ -523,6 +533,10 @@ function ProfilePanel() {
             <div className="min-w-0">
               <p className="truncate text-lg leading-snug font-bold text-foreground">{t.profile.name}</p>
               <p className="font-mono text-sm text-hud-cyan">{t.profile.role}</p>
+              <p className="mt-1.5 inline-flex items-center gap-2 rounded border border-hud-border/60 bg-hud-bg/60 px-2.5 py-1 font-mono text-[11px] tracking-[0.12em] text-hud-cyan uppercase">
+                <span className="size-1.5 rounded-full bg-hud-green shadow-[0_0_8px_var(--hud-green)]" />
+                {t.nyxheim.openToWork}
+              </p>
             </div>
           </div>
         </Reveal>

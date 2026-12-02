@@ -149,7 +149,8 @@ export function NyxheimDock({ reduced }: { reduced: boolean }) {
   {/* On desktop the 11 chips fit, so the strip overflows visibly: hover
       labels and the magnified icon are never clipped at the top
       (overflow-x-auto would clip the Y axis too). On mobile the strip
-      scrolls, with a fade at the right edge hinting there is more. */}
+      scrolls, with a fade at the right edge hinting there is more, and
+      end padding so the last chip can scroll fully into view. */}
   return (
     <div
       ref={containerRef}
@@ -157,7 +158,7 @@ export function NyxheimDock({ reduced }: { reduced: boolean }) {
       onMouseLeave={resetMagnification}
       role="navigation"
       aria-label={t.nyxheim.destinations}
-      className="flex w-full snap-x items-end gap-1.5 overflow-x-auto rounded-2xl border border-hud-border/60 bg-hud-bg/60 px-2 py-2 shadow-[0_0_30px_oklch(0.65_0.18_255/0.15)] backdrop-blur-xl max-md:[mask-image:linear-gradient(to_right,black_70%,transparent_100%)] md:w-auto md:gap-2 md:overflow-visible md:px-3"
+      className="flex w-full snap-x items-end gap-1.5 overflow-x-auto rounded-2xl border border-hud-border/60 bg-hud-bg/60 px-2 py-2 shadow-[0_0_30px_oklch(0.65_0.18_255/0.15)] backdrop-blur-xl max-md:[mask-image:linear-gradient(to_right,black_55%,transparent_100%)] max-md:pr-10 md:w-auto md:gap-2 md:overflow-visible md:px-3"
       style={{ scrollbarWidth: "none" }}
     >
       {DOCK_BODIES.map((body) => (

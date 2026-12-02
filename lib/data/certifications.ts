@@ -28,7 +28,8 @@ export function getCertifications(locale: Locale): Certification[] {
       id: c.id,
       name: c.name,
       issuer: c.issuer,
-      date: formatPeriodPart(c.issuedAt, locale),
+      // yearOnly (flag del API): la certificación muestra solo el año, sin mes.
+      date: c.yearOnly ? c.issuedAt.slice(0, 4) : formatPeriodPart(c.issuedAt, locale),
       url: c.url,
       emblem: c.emblem ?? initials(c.issuer),
       color: c.color ?? "var(--hud-cyan)",

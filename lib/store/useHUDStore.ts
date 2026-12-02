@@ -116,8 +116,13 @@ export const useHUDStore = create<HUDState>()(
       name: "gdarko-hud-session",
       // Panel/mission live in the URL; only persist session + the sound
       // preferences so return visits keep the mute the user chose.
+      // bootupDone persists too: the gate decision survives reloads
+      // without depending only on sessionActive (measured 2026-12-01
+      // with a persistent Playwright profile: fresh visit shows the
+      // gate, ENTER + reload goes straight to the HUD).
       partialize: (state) => ({
         sessionActive: state.sessionActive,
+        bootupDone: state.bootupDone,
         backgroundSoundEnabled: state.backgroundSoundEnabled,
         effectsSoundEnabled: state.effectsSoundEnabled,
       }),

@@ -81,11 +81,13 @@ export function NyxheimTopBar() {
 
         {/* Section navigator: the important destinations, always visible.
             Scrollable with snap on mobile so no pill is ever cut in half;
-            the stronger fade at the right edge hints the row scrolls, and
-            the pills tighten below 380px so the 5th one is less clipped. */}
+            the fade starts earlier at the right edge to hint the row
+            scrolls, and the end padding lets the last pill scroll fully
+            into view; the pills tighten below 380px so the 5th one is
+            less clipped. */}
         <nav
           aria-label={t.nyxheim.sections}
-          className="order-3 flex w-full snap-x gap-1.5 overflow-x-auto px-0.5 pb-1 max-md:[mask-image:linear-gradient(to_right,black_70%,transparent_100%)] max-[380px]:gap-1 md:order-2 md:w-auto md:flex-1 md:justify-center md:overflow-visible md:pb-0"
+          className="order-3 flex w-full snap-x gap-1.5 overflow-x-auto px-0.5 pb-1 max-md:[mask-image:linear-gradient(to_right,black_55%,transparent_100%)] max-md:pr-10 max-[380px]:gap-1 md:order-2 md:w-auto md:flex-1 md:justify-center md:overflow-visible md:pb-0"
           style={{ scrollbarWidth: "none" }}
         >
           {SECTIONS.map(({ id }) => {

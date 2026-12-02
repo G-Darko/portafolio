@@ -418,23 +418,28 @@ export const PROJECT_NAV_CYCLE: NyxheimBody[] = NAV_CYCLE.filter((b) => b.projec
 
 /**
  * Real favicon/logo of each project, fetched from its own live site and
- * verified to load (GET 200, image content-type, 2026-11-14). Remote URLs,
- * except Black Sync, Skool and Zermat: their icons are served locally
- * instead (public/img/black-sync-icon.webp, 128px, 2.2 KB,
- * public/img/skool-icon.webp, 128px, 3.2 KB, and
- * public/img/zermat-icon.svg, the tenant icon from
- * zermat.duplicamlm.app/api/tenant/icon.svg). Projects without a
- * public site or without an accessible favicon have no entry and keep
- * their initial letter: Aerial Depot (no public URL in the data),
- * Tienko, Postgrados and YIZA (repo only, GitHub has no per-repo
- * favicon).
+ * verified to load (GET 200, image content-type, 2026-11-14). Local files
+ * (public/img/…), except CPMX and Leamsi, still hot-linked: cpmx
+ * (cpmx.blck-sheep.com/cpmx.png) and leamsi
+ * (leamsi.vercel.app/assets/Logo-leamsi-secundario.svg) were out of the
+ * audit scope — localizing them is a follow-up. Local icons: Black Sync
+ * (black-sync-icon.webp, 128px, 2.2 KB), Skool (skool-icon.webp, 128px,
+ * 3.2 KB), Zermat (zermat-icon.svg, the tenant icon from
+ * zermat.duplicamlm.app/api/tenant/icon.svg), Duplica
+ * (duplica-icon.svg, the tenant icon from
+ * duplicamlm.app/api/tenant/icon.svg), RNME (rnme-icon.png, 128px,
+ * from redmexicoemprende.mx/icon.png) and KRKN (krkn-icon.png, 32px,
+ * from krkn.mx/icons/favicon-32x32.png). Projects without a public site
+ * or without an accessible favicon have no entry and keep their initial
+ * letter: Aerial Depot (no public URL in the data), Tienko, Postgrados
+ * and YIZA (repo only, GitHub has no per-repo favicon).
  */
 export const PROJECT_FAVICONS: Record<string, string> = {
-  duplica: "https://duplicamlm.app/api/tenant/icon.svg",
+  duplica: "/img/duplica-icon.svg",
   zermat: "/img/zermat-icon.svg",
   skool: "/img/skool-icon.webp",
-  rnme: "https://www.redmexicoemprende.mx/icon.png?icon.1642624a.png",
-  krkn: "https://krkn.mx/icons/favicon-32x32.png",
+  rnme: "/img/rnme-icon.png",
+  krkn: "/img/krkn-icon.png",
   cpmx: "https://cpmx.blck-sheep.com/cpmx.png",
   "black-sync": "/img/black-sync-icon.webp",
   leamsi: "https://leamsi.vercel.app/assets/Logo-leamsi-secundario.svg",
