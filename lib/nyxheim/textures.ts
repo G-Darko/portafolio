@@ -1,7 +1,7 @@
 /**
  * Procedural planet textures, drawn on canvas at runtime. No new image
  * assets: each body reads as its project (Skool = ruled notebook paper,
- * KRKN = stacked containers, Duplica = teal seas, CRESER = green fields).
+ * KRKN = stacked containers, Duplica = teal seas, ZERMAT = rose fields).
  *
  * Every kind draws ONCE into one canvas; the color map, the bump map and
  * the roughness map are three texture views of related canvases, so the
@@ -83,11 +83,11 @@ const DRAWERS: Record<PlanetTextureKind, (ctx: CanvasRenderingContext2D, w: numb
       ctx.stroke();
     }
   },
-  creser: (ctx, w, h) => {
-    ctx.fillStyle = "#15803d";
+  zermat: (ctx, w, h) => {
+    ctx.fillStyle = "#881337";
     ctx.fillRect(0, 0, w, h);
-    blotches(ctx, w, h, ["#22c55e", "#4ade80", "#166534", "#86efac"], 36, 24, 100, 0.5);
-    speckle(ctx, w, h, "#dcfce7", 200, 3);
+    blotches(ctx, w, h, ["#f90247", "#fb7185", "#e11d48", "#fda4af"], 36, 24, 100, 0.5);
+    speckle(ctx, w, h, "#ffe4e6", 200, 3);
   },
   notebook: (ctx, w, h) => {
     ctx.fillStyle = "#f8fafc";

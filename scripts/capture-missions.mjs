@@ -136,15 +136,15 @@ const context = await browser.newContext({
 const page = await context.newPage();
 
 try {
-  // Duplica / Creser — wait for hero video
+  // Duplica / Zermat — wait for hero video
   await capture(page, {
     url: "https://duplicamlm.app/",
     out: "duplica/1.webp",
     waitMs: 8000,
   });
   await capture(page, {
-    url: "https://creser.app/",
-    out: "creser/1.webp",
+    url: "https://zermat.duplicamlm.app/landing",
+    out: "zermat/1.webp",
     waitMs: 8000,
   });
 
