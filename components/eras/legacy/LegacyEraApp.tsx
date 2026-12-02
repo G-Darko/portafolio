@@ -91,6 +91,20 @@ export default function LegacyEraApp() {
   const [contactOpen, setContactOpen] = useState(false);
   const [typeIdx, setTypeIdx] = useState(0);
   const [typeFading, setTypeFading] = useState(false);
+  const [switcherHidden, setSwitcherHidden] = useState(false);
+  const lastScrollY = useRef(0);
+
+  // Era switcher chip: hide it while scrolling down (it covered section
+  // headings on mobile), bring it back when scrolling up or near the top.
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setSwitcherHidden(y > 80 && y > lastScrollY.current);
+      lastScrollY.current = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const experience = useMemo(() => legacyExperience(locale), [locale]);
   const projects = useMemo(() => legacyProjects(locale), [locale]);
@@ -674,8 +688,13 @@ export default function LegacyEraApp() {
         <b>{year}</b> | <span className="text-[#66ccff]">G-Darko</span>
       </footer>
 
-      {/* Era switcher: fixed corner chip, legacy styling (plan §2.6). */}
-      <div className="fixed right-4 bottom-4 z-[3500]">
+      {/* Era switcher: fixed corner chip, legacy styling (plan §2.6).
+          Hides while scrolling down so it never covers headings. */}
+      <div
+        className={`fixed right-4 bottom-4 z-[3500] transition-all duration-300 ${
+          switcherHidden ? "pointer-events-none translate-y-3 opacity-0" : "translate-y-0 opacity-100"
+        }`}
+      >
         <EraSwitcher currentEra="legacy" variant="legacy" />
       </div>
 

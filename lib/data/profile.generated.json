@@ -508,16 +508,16 @@
       ]
     },
     {
-      "id": "creser",
-      "title": "CRESER",
-      "tagline": "Comunidad, aula y app móvil",
+      "id": "zermat",
+      "title": "Zermat",
+      "tagline": "Desarrolla tu negocio, potencia tu red y transforma tu futuro con ZERMAT. Cursos, retos y comunidad para emprendedores.",
       "org": "Black Sheep Labs",
       "orgUrl": "https://blck-sheep.com",
       "period": {
-        "start": "2026-08",
+        "start": "2026-10",
         "end": "Presente"
       },
-      "url": "https://creser.app/",
+      "url": "https://zermat.duplicamlm.app/landing",
       "stack": [
         {
           "id": "nextjs",
@@ -897,42 +897,32 @@
           ]
         },
         {
-          "id": "creser",
-          "slug": "creser",
+          "id": "zermat",
+          "slug": "zermat",
+          "parentSlug": "duplica",
           "title": {
-            "es": "CRESER",
-            "en": "CRESER"
+            "es": "Zermat",
+            "en": "Zermat"
           },
           "tagline": {
-            "es": "Comunidad, aula y app móvil",
-            "en": "Community, classroom, and mobile app"
+            "es": "Desarrolla tu negocio, potencia tu red y transforma tu futuro con ZERMAT. Cursos, retos y comunidad para emprendedores.",
+            "en": "Develop your business, grow your network and transform your future with ZERMAT. Courses, challenges and community for entrepreneurs."
           },
           "description": {
-            "es": "Producto propio publicado en creser.app, Google Play y App Store. Configuré el tenant, el branding, los builds para las tiendas y el empaquetado.",
-            "en": "Its own product, live at creser.app, Google Play, and the App Store. I set up the tenant, branding, store builds, and packaging."
+            "es": "White label de Duplica para Zermat Internacional, red de venta directa de fragancias, cosméticos y cuidado personal desde 1987. Configuré el tenant, el branding, los builds para las tiendas y el empaquetado, con el aula Universidad Zermat, los retos, el asistente Kiwito y la moneda Z-Coins.",
+            "en": "Duplica white label for Zermat Internacional, a direct-sales network for fragrances, cosmetics, and personal care since 1987. I set up the tenant, branding, store builds, and packaging, with the Universidad Zermat classroom, challenges, the Kiwito AI assistant, and the Z-Coins currency."
           },
           "contextTag": {
             "es": "Producto móvil",
             "en": "Mobile product"
           },
           "period": {
-            "start": "2026-08",
+            "start": "2026-10",
             "end": "Presente"
           },
-          "liveUrl": "https://creser.app/",
-          "playStoreUrl": "https://play.google.com/store/apps/details?id=com.blacksheep.creser",
-          "appStoreUrl": "https://apps.apple.com/mx/app/creser/id6798448568",
-          "video": "/video/creser/tour.webm",
-          "images": [
-            "/img/creser/1.webp",
-            "/img/creser/play.webp",
-            "/img/creser/appstore.webp",
-            "/img/creser/app-home.webp",
-            "/img/creser/app-classroom.webp",
-            "/img/creser/app-ai.webp",
-            "/img/creser/app-community.webp",
-            "/img/creser/app-admin.webp"
-          ],
+          "liveUrl": "https://zermat.duplicamlm.app/landing",
+          "playStoreUrl": "https://play.google.com/store/apps/details?id=com.blacksheep.zermat",
+          "appStoreUrl": "https://apps.apple.com/mx/app/zermat/id6827649855",
           "stack": [
             {
               "id": "nextjs",

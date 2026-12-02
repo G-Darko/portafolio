@@ -131,8 +131,8 @@ const ROLE_SPECS: CvRoleSpec[] = [
       {
         label: L("Duplica", "Duplica"),
         text: L(
-          "Desarrollé y publiqué en App Store y Google Play la app de capacitación para emprendedoras de venta directa, con una sola base de código para web, Android e iOS (Expo, React Native, API en Next.js y PostgreSQL); suma más de 1,200 usuarios registrados y 246 suscripciones activas.",
-          "Built and shipped to the App Store and Google Play a training app for direct-sales entrepreneurs, with one codebase for web, Android, and iOS (Expo, React Native, Next.js API, PostgreSQL); it has 1,200+ registered users and 246 active subscriptions.",
+          "Desarrollé y publiqué en App Store y Google Play la app de capacitación para emprendedoras de venta directa, con una sola base de código para web, Android e iOS (Expo, React Native, API en Next.js y PostgreSQL); suma más de 1,200 usuarios registrados y 246 suscripciones activas, con 4.9 en App Store y 5.0 en Google Play.",
+          "Built and shipped to the App Store and Google Play a training app for direct-sales entrepreneurs, with one codebase for web, Android, and iOS (Expo, React Native, Next.js API, PostgreSQL); it has 1,200+ registered users and 246 active subscriptions, rated 4.9 on the App Store and 5.0 on Google Play.",
         ),
         sub: [
           L(

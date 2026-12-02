@@ -77,6 +77,8 @@ export interface ApiProject {
   liveUrl?: string;
   playStoreUrl?: string;
   appStoreUrl?: string;
+  /** Calificaciones de la tienda (0–5) de la app publicada. */
+  ratings?: { ios?: number; android?: number };
   tenantUrl?: string;
   images?: string[];
   video?: string;
@@ -122,6 +124,8 @@ export interface ApiCertification {
   name: string;
   issuer: string;
   issuedAt: string;
+  /** true = mostrar solo el año de issuedAt. */
+  yearOnly?: boolean;
   url?: string;
   emblem?: string;
   color?: string;
@@ -161,7 +165,11 @@ const isProject = (p: Obj) =>
   Array.isArray(p.stack) && (p.period === undefined || isPeriod(p.period)) &&
   (p.images === undefined || isStrList(p.images)) &&
   (p.enabled === undefined || typeof p.enabled === "boolean") &&
-  (p.parentSlug === undefined || isStr(p.parentSlug));
+  (p.parentSlug === undefined || isStr(p.parentSlug)) &&
+  (p.ratings === undefined ||
+    (isObj(p.ratings) &&
+      (p.ratings.ios === undefined || (typeof p.ratings.ios === "number" && p.ratings.ios >= 0 && p.ratings.ios <= 5)) &&
+      (p.ratings.android === undefined || (typeof p.ratings.android === "number" && p.ratings.android >= 0 && p.ratings.android <= 5))));
 
 function parseMission(m: Obj): ApiMission[] {
   const ok = isStr(m.id) && isStr(m.icon) && isStr(m.rank) && isLocalized(m.title) && isLocalized(m.codename) &&
