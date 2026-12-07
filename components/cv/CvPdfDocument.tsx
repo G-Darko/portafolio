@@ -7,12 +7,12 @@ import { showCertLink } from "@/lib/data/cv";
  * no images, no layout tables). Visual hierarchy comes from size/weight only.
  */
 const styles = StyleSheet.create({
-  page: { paddingTop: 34, paddingBottom: 34, paddingHorizontal: 40, fontFamily: "Helvetica", fontSize: 9.5, color: "#111111", lineHeight: 1.35 },
+  page: { paddingTop: 32, paddingBottom: 30, paddingHorizontal: 40, fontFamily: "Helvetica", fontSize: 9.5, color: "#111111", lineHeight: 1.35 },
   name: { fontSize: 18, fontFamily: "Helvetica-Bold", lineHeight: 1.2 },
   headline: { fontSize: 10.5, fontFamily: "Helvetica-Bold", color: "#0a5c66", marginTop: 3 },
   contact: { fontSize: 9, color: "#333333", marginTop: 5 },
   link: { color: "#0a5c66", textDecoration: "none" },
-  section: { marginTop: 11 },
+  section: { marginTop: 9 },
   sectionTitle: {
     fontSize: 10.5,
     fontFamily: "Helvetica-Bold",
