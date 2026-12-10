@@ -124,7 +124,7 @@ const EXPLICACIONES_EN: Record<string, { titulo: string; texto: string }> = {
   erebo: { titulo: "Erebo, time travel", texto: "This portfolio has had several eras: LEGACY, HUD and Exordia. Travel between them from here or with the Era button. Same information, different style." },
 };
 const UI = {
-  es: { bienvenida: "Bienvenido a Exordia", intro: "{ui.intro}", empezar: "{ui.empezar}", solo: "{ui.solo}", opciones: "Opciones", opcionesGuia: "{ui.opcionesGuia}", tour: "Tour de bienvenida", explicacion: "Explicación por planeta", atras: "Atrás", siguiente: "Siguiente", terminar: "Terminar", salir: "Salir", elige: "Elige un planeta y te lo muestro.", idle: "Sigo aquí cuando quieras seguir el tour." },
+  es: { bienvenida: "Bienvenido a Exordia", intro: "Soy Gael. Cada planeta es un proyecto mío. ¿Te doy el tour?", empezar: "Empezar tour", solo: "Explorar solo", opciones: "Opciones", opcionesGuia: "Opciones de la guía", tour: "Tour de bienvenida", explicacion: "Explicación por planeta", atras: "Atrás", siguiente: "Siguiente", terminar: "Terminar", salir: "Salir", elige: "Elige un planeta y te lo muestro.", idle: "Sigo aquí cuando quieras seguir el tour." },
   en: { bienvenida: "Welcome to Exordia", intro: "I am Gael. Every planet is one of my projects. Want the tour?", empezar: "Start tour", solo: "Explore on my own", opciones: "Options", opcionesGuia: "Guide options", tour: "Welcome tour", explicacion: "Explanation per planet", atras: "Back", siguiente: "Next", terminar: "Finish", salir: "Exit", elige: "Pick a planet and I will show you.", idle: "I am here whenever you want to continue the tour." },
 } as const;
 
@@ -282,7 +282,7 @@ export function GuiaAstronauta() {
             >
               {ui.solo}
             </button>
-            <button type="button" onClick={() => setMenu(!menu)} aria-label="{ui.opcionesGuia}"
+            <button type="button" onClick={() => setMenu(!menu)} aria-label={ui.opcionesGuia}
               className="rounded-full border border-hud-border/60 px-3 py-1.5 font-mono text-xs text-muted-foreground transition hover:text-foreground">
               {ui.opciones}
             </button>
