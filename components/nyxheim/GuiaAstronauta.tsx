@@ -211,7 +211,7 @@ export function GuiaAstronauta() {
   if (!visible) {
     return (
       <button type="button" onClick={() => setVisible(true)} aria-label="Mostrar guía"
-        className="pointer-events-auto absolute bottom-24 left-3 z-30 md:bottom-28 md:left-6">
+        className="pointer-events-auto absolute bottom-24 left-3 z-[70] md:bottom-28 md:left-6">
         <img src="/img/guia/saludando.webp" alt="" className="w-12 opacity-80 transition hover:opacity-100 md:w-14" />
       </button>
     );
@@ -233,7 +233,7 @@ export function GuiaAstronauta() {
   // Modo bienvenida: guía grande con invitación al tour.
   if (bienvenida && !enTour && prefs.tour && !focusedId) {
     return (
-      <div className="pointer-events-none absolute bottom-24 left-3 z-30 flex items-end gap-3 md:bottom-28 md:left-6">
+      <div className="pointer-events-none absolute bottom-24 left-3 z-[70] flex items-end gap-3 md:bottom-28 md:left-6">
         <motion.img
           src="/img/guia/saludando.webp"
           alt=""
@@ -259,8 +259,9 @@ export function GuiaAstronauta() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.15 }}
-          className="pointer-events-auto relative mb-12 max-w-[calc(100vw-8.5rem)] rounded-2xl border border-hud-border/60 bg-hud-bg/75 p-4 backdrop-blur-xl md:max-w-xs"
+          className="pointer-events-auto relative mb-12 max-w-[calc(100vw-8.5rem)] rounded-2xl border border-hud-cyan/30 bg-[#0a0f1e]/95 shadow-[0_16px_48px_rgba(0,0,0,0.65)] p-4 backdrop-blur-xl md:max-w-xs"
         >
+          <p className="mb-1 font-mono text-[10px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael</p>
           <p className="font-mono text-base font-bold text-foreground">
             {ui.bienvenida}
           </p>
@@ -318,7 +319,7 @@ export function GuiaAstronauta() {
         };
 
   return (
-    <div className={`pointer-events-none absolute left-3 z-30 flex items-end gap-2 md:bottom-28 md:left-6 ${focusedId ? "top-28 md:top-auto" : "bottom-24"}`}>
+    <div className={`pointer-events-none absolute left-3 z-[70] flex items-end gap-2 md:bottom-28 md:left-6 ${focusedId ? "top-28 md:top-auto" : "bottom-24"}`}>
       <motion.img
         key={guia.pose}
         src={`/img/guia/${guia.pose}.webp`}
@@ -348,7 +349,7 @@ export function GuiaAstronauta() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.25 }}
-          className={`pointer-events-auto relative mb-10 rounded-2xl border border-hud-border/60 bg-hud-bg/75 backdrop-blur-xl ${
+          className={`pointer-events-auto relative mb-10 rounded-2xl border border-hud-cyan/30 bg-[#0a0f1e]/95 shadow-[0_16px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl ${
             enTour ? "max-w-[16rem] p-4 md:max-w-sm" : "max-w-[13rem] px-3 py-2 md:max-w-[14rem]"
           }`}
         >
@@ -413,6 +414,13 @@ export function GuiaAstronauta() {
                 </button>
               </div>
             </>
+          )}
+          {!enTour && focusedId === "erebo" && (
+            <button type="button"
+              onClick={() => window.dispatchEvent(new Event("gdarko:open-era-dial"))}
+              className="mt-3 rounded-full bg-[#ffb347]/90 px-4 py-1.5 font-mono text-xs font-bold text-black transition hover:bg-[#ffb347]">
+              {locale === "en" ? "Travel in time" : "Viajar en el tiempo"}
+            </button>
           )}
           {!enTour && (
             <button type="button" onClick={() => setMenu(!menu)}

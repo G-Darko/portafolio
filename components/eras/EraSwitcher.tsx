@@ -189,6 +189,15 @@ function DialModal({
             {t.eras.subtitle}
           </p>
         </div>
+        <div className="flex max-w-[320px] items-end gap-2">
+          <img src="/img/guia/impactado.webp" alt="" className="w-14 shrink-0" />
+          <div className="rounded-2xl rounded-bl-sm border border-hud-cyan/30 bg-[#0a0f1e]/95 px-3 py-2">
+            <p className="mb-0.5 font-mono text-[10px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael</p>
+            <p className="font-mono text-xs leading-relaxed text-foreground">
+              {t.eras.guide}
+            </p>
+          </div>
+        </div>
         <EraDial currentEra={currentEra} onPick={onPick} size="md" />
         <p className="font-mono text-xs text-[#94a3b8]">
           {t.eras.here}:{" "}
@@ -213,6 +222,13 @@ export function EraSwitcher({
   const { travelTo, travelingTo } = useEraTravel();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (variant !== "topbar") return;
+    const openDial = () => setOpen(true);
+    window.addEventListener("gdarko:open-era-dial", openDial);
+    return () => window.removeEventListener("gdarko:open-era-dial", openDial);
+  }, [variant]);
 
   const go = (id: EraId) => {
     if (id === currentEra || travelingTo) return;
