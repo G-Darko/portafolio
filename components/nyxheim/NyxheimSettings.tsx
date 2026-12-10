@@ -72,6 +72,10 @@ export default function NyxheimSettings() {
   const toggleEffectsSound = useHUDStore((s) => s.toggleEffectsSound);
   const labelMode = useNyxheimSettings((s) => s.labelMode);
   const setLabelMode = useNyxheimSettings((s) => s.setLabelMode);
+  const guiaTour = useNyxheimSettings((s) => s.guiaTour);
+  const setGuiaTour = useNyxheimSettings((s) => s.setGuiaTour);
+  const guiaExplicaciones = useNyxheimSettings((s) => s.guiaExplicaciones);
+  const setGuiaExplicaciones = useNyxheimSettings((s) => s.setGuiaExplicaciones);
 
   useEffect(() => {
     if (!open) return;
@@ -147,6 +151,14 @@ export default function NyxheimSettings() {
                     enabled={effectsSoundEnabled}
                     onToggle={onToggleEffectsSound}
                   />
+                </div>
+              </div>
+
+              <div>
+                <SectionLabel>{t.nyxheim.guia}</SectionLabel>
+                <div className="space-y-1.5">
+                  <SoundSwitch label={t.nyxheim.guiaTour} enabled={guiaTour} onToggle={() => { setGuiaTour(!guiaTour); playHUDClick(); }} />
+                  <SoundSwitch label={t.nyxheim.guiaExplicaciones} enabled={guiaExplicaciones} onToggle={() => { setGuiaExplicaciones(!guiaExplicaciones); playHUDClick(); }} />
                 </div>
               </div>
 

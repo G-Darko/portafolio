@@ -195,7 +195,7 @@ export default function NyxheimWorld() {
       </Canvas>
 
       {/* HTML overlay: top bar, welcome card, dock, detail panel. */}
-      <div className="pointer-events-none absolute inset-0 z-10">
+      <div className="pointer-events-none absolute inset-0 z-[70]">
         <NyxheimTopBar />
 
         <div className="absolute top-28 left-3 md:top-16 md:left-6">
