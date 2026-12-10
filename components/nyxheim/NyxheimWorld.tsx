@@ -11,6 +11,7 @@ import { NyxheimScene } from "./NyxheimScene";
 import { NyxheimDock } from "./NyxheimDock";
 import { NyxheimDetailPanel, AvatarImg } from "./NyxheimDetailPanel";
 import { NyxheimTopBar } from "./NyxheimTopBar";
+import { GuiaAstronauta } from "./GuiaAstronauta";
 import { useNyxheimRouting } from "./useNyxheimRouting";
 import { getNyxheimBody } from "@/lib/nyxheim/bodies";
 import { useHUDStore } from "@/lib/store/useHUDStore";
@@ -224,6 +225,8 @@ export default function NyxheimWorld() {
             <NyxheimDock reduced={reduced} />
           </div>
         </div>
+
+        <GuiaAstronauta />
 
         <AnimatePresence mode="wait">
           {focusedBody && <NyxheimDetailPanel key={focusedBody.id} body={focusedBody} />}
