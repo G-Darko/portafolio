@@ -16,6 +16,12 @@ export type LabelMode =
 interface NyxheimSettingsState {
   labelMode: LabelMode;
   setLabelMode: (mode: LabelMode) => void;
+  /** Astronaut guide: welcome tour on/off. */
+  guiaTour: boolean;
+  setGuiaTour: (v: boolean) => void;
+  /** Astronaut guide: per-planet explanations on/off. */
+  guiaExplicaciones: boolean;
+  setGuiaExplicaciones: (v: boolean) => void;
 }
 
 /**
@@ -39,6 +45,10 @@ export const useNyxheimSettings = create<NyxheimSettingsState>()(
     (set) => ({
       labelMode: isCoarsePointer() ? "always" : "hover",
       setLabelMode: (labelMode) => set({ labelMode }),
+      guiaTour: true,
+      setGuiaTour: (guiaTour) => set({ guiaTour }),
+      guiaExplicaciones: true,
+      setGuiaExplicaciones: (guiaExplicaciones) => set({ guiaExplicaciones }),
     }),
     { name: "gdarko-nyxheim-settings" }
   )

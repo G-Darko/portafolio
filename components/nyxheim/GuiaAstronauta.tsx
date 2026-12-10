@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useNyxheimStore, usePrefersReducedMotion } from "@/lib/nyxheim/useNyxheimStore";
 import { useTranslation } from "@/lib/i18n/useTranslation";
+import { useNyxheimSettings } from "@/lib/nyxheim/useNyxheimSettings";
 
 /**
  * Guía astronauta de Exordia: el chibi de Gael da la bienvenida y explica
@@ -124,8 +125,8 @@ const EXPLICACIONES_EN: Record<string, { titulo: string; texto: string }> = {
   erebo: { titulo: "Erebo, time travel", texto: "This portfolio has had several eras: LEGACY, HUD and Exordia. Travel between them from here or with the Era button. Same information, different style." },
 };
 const UI = {
-  es: { bienvenida: "Bienvenido a Exordia", intro: "Soy Gael. Cada planeta es un proyecto mío. ¿Te doy el tour?", empezar: "Empezar tour", solo: "Explorar solo", opciones: "Opciones", opcionesGuia: "Opciones de la guía", tour: "Tour de bienvenida", explicacion: "Explicación por planeta", atras: "Atrás", siguiente: "Siguiente", terminar: "Terminar", salir: "Salir", elige: "Elige un planeta y te lo muestro.", idle: "Sigo aquí cuando quieras seguir el tour." },
-  en: { bienvenida: "Welcome to Exordia", intro: "I am Gael. Every planet is one of my projects. Want the tour?", empezar: "Start tour", solo: "Explore on my own", opciones: "Options", opcionesGuia: "Guide options", tour: "Welcome tour", explicacion: "Explanation per planet", atras: "Back", siguiente: "Next", terminar: "Finish", salir: "Exit", elige: "Pick a planet and I will show you.", idle: "I am here whenever you want to continue the tour." },
+  es: { bienvenida: "Bienvenido a Exordia", intro: "Soy Gael. Cada planeta es un proyecto mío. ¿Te doy el tour?", empezar: "Empezar tour", solo: "Explorar solo", opciones: "Opciones", opcionesGuia: "Opciones de la guía", tour: "Tour de bienvenida", explicacion: "Explicación por planeta", atras: "Atrás", siguiente: "Siguiente", terminar: "Terminar", salir: "Salir", elige: "Elige un planeta y te lo muestro.", idle: "Sigo aquí cuando quieras seguir el tour.", cerrar: "Cerrar diálogo", listo: "Listo", cerrarOpciones: "Cerrar opciones" },
+  en: { bienvenida: "Welcome to Exordia", intro: "I am Gael. Every planet is one of my projects. Want the tour?", empezar: "Start tour", solo: "Explore on my own", opciones: "Options", opcionesGuia: "Guide options", tour: "Welcome tour", explicacion: "Explanation per planet", atras: "Back", siguiente: "Next", terminar: "Finish", salir: "Exit", elige: "Pick a planet and I will show you.", idle: "I am here whenever you want to continue the tour.", cerrar: "Close dialog", listo: "Done", cerrarOpciones: "Close options" },
 } as const;
 
 const POSES_SUELTAS: Record<string, { pose: string; mensaje: string }> = {
@@ -155,16 +156,6 @@ function useTypewriter(texto: string, activo: boolean): string {
 }
 
 
-function Interruptor({ etiqueta, activo, onClick }: { etiqueta: string; activo: boolean; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className="flex w-full items-center justify-between gap-3 py-1 text-left">
-      <span className="font-mono text-xs text-foreground">{etiqueta}</span>
-      <span className={`relative h-5 w-9 shrink-0 rounded-full transition ${activo ? "bg-hud-cyan/80" : "bg-muted-foreground/30"}`}>
-        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${activo ? "left-[18px]" : "left-0.5"}`} />
-      </span>
-    </button>
-  );
-}
 
 export function GuiaAstronauta() {
   const { locale } = useTranslation();
@@ -174,28 +165,12 @@ export function GuiaAstronauta() {
   const goOverview = useNyxheimStore((s) => s.goOverview);
   const reduced = usePrefersReducedMotion();
   const [visible, setVisible] = useState(true);
+  const guiaTour = useNyxheimSettings((s) => s.guiaTour);
+  const guiaExplicaciones = useNyxheimSettings((s) => s.guiaExplicaciones);
+  const prefs = { tour: guiaTour, explicaciones: guiaExplicaciones };
   const [paso, setPaso] = useState<number | null>(null);
   const [bienvenida, setBienvenida] = useState(true);
   
-  const [menu, setMenu] = useState(false);
-  const [prefs, setPrefs] = useState<{ tour: boolean; explicaciones: boolean }>(() => {
-    if (typeof window === "undefined") return { tour: true, explicaciones: true };
-    try {
-      const raw = localStorage.getItem("gdarko-guia-prefs");
-      return raw
-        ? { tour: true, explicaciones: true, ...JSON.parse(raw) }
-        : { tour: true, explicaciones: true };
-    } catch {
-      return { tour: true, explicaciones: true };
-    }
-  });
-  const cambiarPref = (clave: "tour" | "explicaciones") =>
-    setPrefs((prev) => {
-      const next = { ...prev, [clave]: !prev[clave] };
-      try { localStorage.setItem("gdarko-guia-prefs", JSON.stringify(next)); } catch {}
-      if (clave === "tour" && !next.tour) { setPaso(null); setBienvenida(false); }
-      return next;
-    });
   // Idle: a los 30 s sin cambiar de cuerpo ni de paso, la guía se duerme.
   const claveActividad = `${focusedId ?? "overview"}-${paso ?? "libre"}`;
   const [claveIdle, setClaveIdle] = useState<string | null>(null);
@@ -259,46 +234,37 @@ export function GuiaAstronauta() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.15 }}
-          className="pointer-events-auto relative mb-12 max-w-[calc(100vw-8.5rem)] rounded-2xl border border-hud-cyan/30 bg-[#0a0f1e]/95 shadow-[0_16px_48px_rgba(0,0,0,0.65)] p-4 backdrop-blur-xl md:max-w-xs"
+          className="pointer-events-auto relative mb-12 max-w-[calc(100vw-8.5rem)] rounded-[1.6rem] border-2 border-white/70 bg-[#151a26] shadow-[0_16px_48px_rgba(0,0,0,0.65)] p-4 backdrop-blur-xl md:max-w-xs"
         >
+          <span aria-hidden className="absolute -bottom-2 left-8 h-5 w-5 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
           <p className="mb-1 font-mono text-[10px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael</p>
-          <p className="font-mono text-base font-bold text-foreground">
+          <p className="pr-8 font-mono text-base font-bold text-white">
             {ui.bienvenida}
           </p>
-          <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-1 text-sm leading-relaxed text-white/75">
             {ui.intro}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => irAPaso(0)}
-              className="rounded-full bg-hud-cyan/90 px-4 py-1.5 font-mono text-xs font-bold text-black transition hover:bg-hud-cyan"
+              className="rounded-full bg-hud-cyan/90 px-4 py-1.5 font-mono text-xs font-bold text-white transition hover:bg-hud-cyan"
             >
               {ui.empezar}
             </button>
             <button
               type="button"
               onClick={() => setBienvenida(false)}
-              className="rounded-full border border-hud-border/60 px-4 py-1.5 font-mono text-xs text-muted-foreground transition hover:text-foreground"
+              className="rounded-full border-2 border-white/60 px-4 py-1.5 font-mono text-xs font-bold text-white transition hover:bg-white/10"
             >
               {ui.solo}
             </button>
-            <button type="button" onClick={() => setMenu(!menu)} aria-label={ui.opcionesGuia}
-              className="rounded-full border border-hud-border/60 px-3 py-1.5 font-mono text-xs text-muted-foreground transition hover:text-foreground">
-              {ui.opciones}
-            </button>
           </div>
-          {menu && (
-            <div className="mt-3 border-t border-hud-border/40 pt-2">
-              <Interruptor etiqueta={ui.tour} activo={prefs.tour} onClick={() => cambiarPref("tour")} />
-              <Interruptor etiqueta={ui.explicacion} activo={prefs.explicaciones} onClick={() => cambiarPref("explicaciones")} />
-            </div>
-          )}
           <button
             type="button"
             onClick={() => setVisible(false)}
-            aria-label="Ocultar guía"
-            className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full border border-hud-border/60 bg-hud-bg text-[10px] text-muted-foreground"
+            aria-label={ui.cerrar} title={ui.cerrar}
+            className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white/60 bg-[#151a26] text-sm font-bold text-white transition hover:bg-white/10"
           >
             ×
           </button>
@@ -349,18 +315,20 @@ export function GuiaAstronauta() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.25 }}
-          className={`pointer-events-auto relative mb-10 rounded-2xl border border-hud-cyan/30 bg-[#0a0f1e]/95 shadow-[0_16px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl ${
+          className={`pointer-events-auto relative mb-10 rounded-[1.6rem] border-2 border-white/70 bg-[#151a26] shadow-[0_16px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl ${
             enTour ? "max-w-[16rem] p-4 md:max-w-sm" : "max-w-[13rem] px-3 py-2 md:max-w-[14rem]"
           }`}
         >
+          <span aria-hidden className="absolute -bottom-2 left-8 h-5 w-5 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
+          <p className="mb-0.5 font-mono text-[10px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael</p>
           {enTour && (
-            <p className="font-mono text-sm font-bold text-hud-cyan">{actual!.titulo}</p>
+            <p className="font-mono text-sm font-bold text-white">{actual!.titulo}</p>
           )}
           {!enTour && prefs.explicaciones && focusedId && EXPLICACIONES[focusedId] && (
-            <p className="font-mono text-sm font-bold text-hud-cyan">{(locale === "en" ? EXPLICACIONES_EN[focusedId] : EXPLICACIONES[focusedId]).titulo}</p>
+            <p className="font-mono text-sm font-bold text-white">{(locale === "en" ? EXPLICACIONES_EN[focusedId] : EXPLICACIONES[focusedId]).titulo}</p>
           )}
           <p
-            className={`font-mono leading-relaxed text-foreground ${
+            className={`font-mono leading-relaxed text-white/85 ${
               enTour ? "mt-1 text-sm" : "text-xs md:text-sm"
             }`}
           >
@@ -383,7 +351,7 @@ export function GuiaAstronauta() {
                   <button
                     type="button"
                     onClick={() => irAPaso(paso! - 1)}
-                    className="rounded-full border border-hud-border/60 px-3 py-1.5 font-mono text-xs text-muted-foreground transition hover:text-foreground"
+                    className="rounded-full border-2 border-white/60 px-3 py-1.5 font-mono text-xs font-bold text-white transition hover:bg-white/10"
                   >
                     {ui.atras}
                   </button>
@@ -392,7 +360,7 @@ export function GuiaAstronauta() {
                   <button
                     type="button"
                     onClick={() => irAPaso(paso! + 1)}
-                    className="rounded-full bg-hud-cyan/90 px-4 py-1.5 font-mono text-xs font-bold text-black transition hover:bg-hud-cyan"
+                    className="rounded-full bg-hud-cyan/90 px-4 py-1.5 font-mono text-xs font-bold text-white transition hover:bg-hud-cyan"
                   >
                     {ui.siguiente}
                   </button>
@@ -400,7 +368,7 @@ export function GuiaAstronauta() {
                   <button
                     type="button"
                     onClick={salirTour}
-                    className="rounded-full bg-hud-cyan/90 px-4 py-1.5 font-mono text-xs font-bold text-black transition hover:bg-hud-cyan"
+                    className="rounded-full bg-hud-cyan/90 px-4 py-1.5 font-mono text-xs font-bold text-white transition hover:bg-hud-cyan"
                   >
                     {ui.terminar}
                   </button>
@@ -408,7 +376,7 @@ export function GuiaAstronauta() {
                 <button
                   type="button"
                   onClick={salirTour}
-                  className="rounded-full px-3 py-1.5 font-mono text-xs text-muted-foreground transition hover:text-foreground"
+                  className="rounded-full px-3 py-1.5 font-mono text-xs font-bold text-white/60 transition hover:text-black"
                 >
                   {ui.salir}
                 </button>
@@ -418,28 +386,16 @@ export function GuiaAstronauta() {
           {!enTour && focusedId === "erebo" && (
             <button type="button"
               onClick={() => window.dispatchEvent(new Event("gdarko:open-era-dial"))}
-              className="mt-3 rounded-full bg-[#ffb347]/90 px-4 py-1.5 font-mono text-xs font-bold text-black transition hover:bg-[#ffb347]">
+              className="mt-3 rounded-full bg-[#ffb347]/90 px-4 py-1.5 font-mono text-xs font-bold text-white transition hover:bg-[#ffb347]">
               {locale === "en" ? "Travel in time" : "Viajar en el tiempo"}
             </button>
-          )}
-          {!enTour && (
-            <button type="button" onClick={() => setMenu(!menu)}
-              className="mt-2 font-mono text-[11px] text-muted-foreground underline-offset-2 transition hover:text-foreground hover:underline">
-              {ui.opcionesGuia}
-            </button>
-          )}
-          {menu && !enTour && (
-            <div className="mt-2 border-t border-hud-border/40 pt-2">
-              <Interruptor etiqueta={ui.tour} activo={prefs.tour} onClick={() => cambiarPref("tour")} />
-              <Interruptor etiqueta={ui.explicacion} activo={prefs.explicaciones} onClick={() => cambiarPref("explicaciones")} />
-            </div>
           )}
           {!enTour && (
             <button
               type="button"
               onClick={() => setVisible(false)}
-              aria-label="Ocultar guía"
-              className="absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full border border-hud-border/60 bg-hud-bg text-[10px] text-muted-foreground"
+              aria-label={ui.cerrar} title={ui.cerrar}
+              className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white/60 bg-[#151a26] text-sm font-bold text-white transition hover:bg-white/10"
             >
               ×
             </button>
