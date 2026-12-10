@@ -271,6 +271,7 @@ const es = {
     eras: {
       title: "Viajar en el tiempo",
       subtitle: "El mismo portafolio, en otra era",
+      guide: "Esto es Erebo, el agujero negro que conecta las eras. Elige una y viajas: LEGACY es el diseño original, HUD la interfaz de comandos y Exordia este sistema solar. La información es la misma, cambia el estilo.",
       era: "Era",
       here: "Estás aquí",
       travelTo: "Viajar",
@@ -585,6 +586,7 @@ const en: Copy = {
     eras: {
       title: "Travel in time",
       subtitle: "The same portfolio, in another era",
+      guide: "This is Erebo, the black hole connecting the eras. Pick one and travel: LEGACY is the original design, HUD the command interface and Exordia this solar system. Same information, different style.",
       era: "Era",
       here: "You are here",
       travelTo: "Travel",
