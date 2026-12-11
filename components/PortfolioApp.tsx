@@ -1,20 +1,15 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { usePathname } from "next/navigation";
 import { useHUDStore } from "@/lib/store/useHUDStore";
-import BootupSequence from "@/components/hud/BootupSequence";
 import HUDShell from "@/components/hud/HUDShell";
 import HudThemeProvider from "@/components/HudThemeProvider";
 import EasterEggManager from "@/components/hud/EasterEggManager";
-import { parseNyxheimPath } from "@/lib/nyxheim/routes";
 import { initHudAudio, syncHudAudioEnabled } from "@/lib/audio/audio";
 
 export default function PortfolioApp() {
-  const pathname = usePathname();
-  const sessionActive = useHUDStore((s) => s.sessionActive);
+    const sessionActive = useHUDStore((s) => s.sessionActive);
   const bootupDone = useHUDStore((s) => s.bootupDone);
-  const bootEpoch = useHUDStore((s) => s.bootEpoch);
   const completeBoot = useHUDStore((s) => s.completeBoot);
   const effectsSoundEnabled = useHUDStore((s) => s.effectsSoundEnabled);
   const hydrated = useSyncExternalStore(
@@ -36,23 +31,20 @@ export default function PortfolioApp() {
   // Deep links skip the boot gate so shared URLs open the destination directly
   useEffect(() => {
     if (!hydrated) return;
-    const dest = parseNyxheimPath(pathname);
-    if (dest.valid && pathname !== "/" && !sessionActive && !bootupDone) {
-      completeBoot();
-    }
-  }, [hydrated, pathname, sessionActive, bootupDone, completeBoot]);
+    if (!sessionActive && !bootupDone) completeBoot();
+  }, [hydrated, sessionActive, bootupDone, completeBoot]);
 
-  const showHUD = sessionActive || bootupDone;
+  // Exordia has no boot gate: the ENTER/intro sequence belongs to the
+  // HUD era (HudEraApp). First visit lands straight in the system and
+  // the astronaut guide gives the welcome.
 
   return (
     <HudThemeProvider>
       <EasterEggManager />
       {!hydrated ? (
         <div className="fixed inset-0 bg-background" />
-      ) : showHUD ? (
-        <HUDShell />
       ) : (
-        <BootupSequence key={bootEpoch} />
+        <HUDShell />
       )}
     </HudThemeProvider>
   );

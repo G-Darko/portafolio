@@ -125,8 +125,8 @@ const EXPLICACIONES_EN: Record<string, { titulo: string; texto: string }> = {
   erebo: { titulo: "Erebo, time travel", texto: "This portfolio has had several eras: LEGACY, HUD and Exordia. Travel between them from here or with the Era button. Same information, different style." },
 };
 const UI = {
-  es: { bienvenida: "Bienvenido a Exordia", intro: "Soy Gael. Cada planeta es un proyecto mío. ¿Te doy el tour?", empezar: "Empezar tour", solo: "Explorar solo", opciones: "Opciones", opcionesGuia: "Opciones de la guía", tour: "Tour de bienvenida", explicacion: "Explicación por planeta", atras: "Atrás", siguiente: "Siguiente", terminar: "Terminar", salir: "Salir", elige: "Elige un planeta y te lo muestro.", idle: "Sigo aquí cuando quieras seguir el tour.", cerrar: "Cerrar diálogo", listo: "Listo", cerrarOpciones: "Cerrar opciones" },
-  en: { bienvenida: "Welcome to Exordia", intro: "I am Gael. Every planet is one of my projects. Want the tour?", empezar: "Start tour", solo: "Explore on my own", opciones: "Options", opcionesGuia: "Guide options", tour: "Welcome tour", explicacion: "Explanation per planet", atras: "Back", siguiente: "Next", terminar: "Finish", salir: "Exit", elige: "Pick a planet and I will show you.", idle: "I am here whenever you want to continue the tour.", cerrar: "Close dialog", listo: "Done", cerrarOpciones: "Close options" },
+  es: { bienvenida: "Bienvenido a Exordia", intro: "Soy Gael. Cada planeta es un proyecto mío. ¿Te doy el tour?", empezar: "Empezar tour", solo: "Explorar solo", opciones: "Opciones", opcionesGuia: "Opciones de la guía", tour: "Tour de bienvenida", explicacion: "Explicación por planeta", atras: "Atrás", siguiente: "Siguiente", terminar: "Terminar", salir: "Salir", elige: "Elige un planeta y te lo explico, o repite el tour cuando quieras.", repetir: "Repetir tour", idle: "Sigo aquí cuando quieras seguir el tour.", cerrar: "Cerrar diálogo", listo: "Listo", cerrarOpciones: "Cerrar opciones" },
+  en: { bienvenida: "Welcome to Exordia", intro: "I am Gael. Every planet is one of my projects. Want the tour?", empezar: "Start tour", solo: "Explore on my own", opciones: "Options", opcionesGuia: "Guide options", tour: "Welcome tour", explicacion: "Explanation per planet", atras: "Back", siguiente: "Next", terminar: "Finish", salir: "Exit", elige: "Pick a planet and I will explain it, or repeat the tour anytime.", repetir: "Repeat tour", idle: "I am here whenever you want to continue the tour.", cerrar: "Close dialog", listo: "Done", cerrarOpciones: "Close options" },
 } as const;
 
 const POSES_SUELTAS: Record<string, { pose: string; mensaje: string }> = {
@@ -187,7 +187,7 @@ export function GuiaAstronauta() {
     return (
       <button type="button" onClick={() => setVisible(true)} aria-label="Mostrar guía"
         className="pointer-events-auto absolute bottom-24 left-3 z-[70] md:bottom-28 md:left-6">
-        <img src="/img/guia/saludando.webp" alt="" className="w-12 opacity-80 transition hover:opacity-100 md:w-14" />
+        <img src="/img/guia/dormido.webp" alt="" className="w-20 drop-shadow-[0_8px_20px_rgba(0,0,0,0.7)] transition hover:scale-105 md:w-24" />
       </button>
     );
   }
@@ -236,7 +236,7 @@ export function GuiaAstronauta() {
           transition={{ duration: 0.35, delay: 0.15 }}
           className="pointer-events-auto relative mb-12 max-w-[calc(100vw-8.5rem)] rounded-[1.6rem] border-2 border-white/70 bg-[#151a26] shadow-[0_16px_48px_rgba(0,0,0,0.65)] p-4 backdrop-blur-xl md:max-w-xs"
         >
-          <span aria-hidden className="absolute -bottom-2 left-8 h-5 w-5 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
+          <span aria-hidden className="absolute -bottom-[9px] left-10 -z-10 h-4 w-4 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
           <p className="mb-1 font-mono text-[10px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael</p>
           <p className="pr-8 font-mono text-base font-bold text-white">
             {ui.bienvenida}
@@ -264,7 +264,7 @@ export function GuiaAstronauta() {
             type="button"
             onClick={() => setVisible(false)}
             aria-label={ui.cerrar} title={ui.cerrar}
-            className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white/60 bg-[#151a26] text-sm font-bold text-white transition hover:bg-white/10"
+            className="absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white/60 bg-[#151a26] text-sm font-bold text-white transition hover:bg-white/10"
           >
             ×
           </button>
@@ -319,13 +319,13 @@ export function GuiaAstronauta() {
             enTour ? "max-w-[16rem] p-4 md:max-w-sm" : "max-w-[13rem] px-3 py-2 md:max-w-[14rem]"
           }`}
         >
-          <span aria-hidden className="absolute -bottom-2 left-8 h-5 w-5 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
+          <span aria-hidden className="absolute -bottom-[9px] left-10 -z-10 h-4 w-4 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
           <p className="mb-0.5 font-mono text-[10px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael</p>
           {enTour && (
-            <p className="font-mono text-sm font-bold text-white">{actual!.titulo}</p>
+            <p className="pr-8 font-mono text-sm font-bold text-white">{actual!.titulo}</p>
           )}
-          {!enTour && prefs.explicaciones && focusedId && EXPLICACIONES[focusedId] && (
-            <p className="font-mono text-sm font-bold text-white">{(locale === "en" ? EXPLICACIONES_EN[focusedId] : EXPLICACIONES[focusedId]).titulo}</p>
+          {!enTour && claveIdle !== claveActividad && prefs.explicaciones && focusedId && EXPLICACIONES[focusedId] && (
+            <p className="pr-8 font-mono text-sm font-bold text-white">{(locale === "en" ? EXPLICACIONES_EN[focusedId] : EXPLICACIONES[focusedId]).titulo}</p>
           )}
           <p
             className={`font-mono leading-relaxed text-white/85 ${
@@ -383,6 +383,12 @@ export function GuiaAstronauta() {
               </div>
             </>
           )}
+          {!enTour && !focusedId && prefs.tour && (
+            <button type="button" onClick={() => irAPaso(0)}
+              className="mt-3 rounded-full bg-hud-cyan/90 px-4 py-1.5 font-mono text-xs font-bold text-black transition hover:bg-hud-cyan">
+              {ui.repetir}
+            </button>
+          )}
           {!enTour && focusedId === "erebo" && (
             <button type="button"
               onClick={() => window.dispatchEvent(new Event("gdarko:open-era-dial"))}
@@ -395,7 +401,7 @@ export function GuiaAstronauta() {
               type="button"
               onClick={() => setVisible(false)}
               aria-label={ui.cerrar} title={ui.cerrar}
-              className="absolute top-2 right-2 flex h-7 w-7 items-center justify-center rounded-full border-2 border-white/60 bg-[#151a26] text-sm font-bold text-white transition hover:bg-white/10"
+              className="absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white/60 bg-[#151a26] text-sm font-bold text-white transition hover:bg-white/10"
             >
               ×
             </button>
