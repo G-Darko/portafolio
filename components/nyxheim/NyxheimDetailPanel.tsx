@@ -685,13 +685,15 @@ function EreboPanel() {
         <Reveal>
           <p className="text-base leading-relaxed text-pretty text-muted-foreground">{t.nyxheim.ereboAbout}</p>
         </Reveal>
-        <button
-          type="button"
-          onClick={() => goOverview()}
-          className="hud-focus-ring inline-flex min-h-11 items-center rounded-lg border border-hud-cyan/40 bg-hud-cyan/10 px-4 py-2.5 text-base font-medium text-hud-cyan transition-colors hover:bg-hud-cyan/20"
-        >
-          {t.nyxheim.backToOverview}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("gdarko:open-era-dial"))}
+            className="hud-focus-ring inline-flex min-h-11 items-center rounded-lg bg-[#ffb347]/90 px-4 py-2.5 text-base font-bold text-black transition-colors hover:bg-[#ffb347]"
+          >
+            {t.eras.title}
+          </button>
+        </div>
       </div>
     </div>
   );

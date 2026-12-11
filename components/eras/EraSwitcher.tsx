@@ -191,9 +191,10 @@ function DialModal({
         </div>
         <div className="flex max-w-[320px] items-end gap-2">
           <img src="/img/guia/impactado.webp" alt="" className="w-14 shrink-0" />
-          <div className="rounded-2xl rounded-bl-sm border border-hud-cyan/30 bg-[#0a0f1e]/95 px-3 py-2">
+          <div className="relative rounded-[1.4rem] border-2 border-white/70 bg-[#151a26] px-3 py-2">
             <p className="mb-0.5 font-mono text-[10px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael</p>
-            <p className="font-mono text-xs leading-relaxed text-foreground">
+            <span aria-hidden className="absolute -bottom-[9px] left-10 -z-10 h-4 w-4 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
+            <p className="font-mono text-xs leading-relaxed text-white/85">
               {t.eras.guide}
             </p>
           </div>
