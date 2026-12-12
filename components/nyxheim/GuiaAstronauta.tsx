@@ -273,6 +273,7 @@ export function GuiaAstronauta() {
     );
   }
 
+  const dormido = !enTour && claveIdle === claveActividad;
   const guia = enTour
     ? { pose: actual!.pose, mensaje: textoVisible }
     : claveIdle === claveActividad
@@ -285,7 +286,7 @@ export function GuiaAstronauta() {
         };
 
   return (
-    <div className={`pointer-events-none absolute left-3 z-[70] flex items-end gap-2 md:bottom-28 md:left-6 ${focusedId ? "top-28 md:top-auto" : "bottom-24"}`}>
+    <div className={`pointer-events-none absolute left-3 z-[70] flex items-end gap-2 md:bottom-28 md:left-6 ${focusedId && !dormido ? "top-28 md:top-auto" : "bottom-24"}`}>
       <motion.img
         key={guia.pose}
         src={`/img/guia/${guia.pose}.webp`}
@@ -294,7 +295,7 @@ export function GuiaAstronauta() {
         animate={
           reduced
             ? { opacity: 1, scale: 1, rotate: 0 }
-            : { opacity: 1, scale: 1, rotate: [0, -2, 2, 0], y: [0, -8, 0] }
+            : { opacity: 1, scale: 1, rotate: dormido ? 0 : [0, -2, 2, 0], y: dormido ? 0 : [0, -8, 0] }
         }
         transition={
           reduced
@@ -306,7 +307,7 @@ export function GuiaAstronauta() {
                 y: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
               }
         }
-        className={`${enTour ? "w-24 md:w-36" : "w-20 md:w-28"} drop-shadow-[0_8px_24px_rgba(0,0,0,0.55)]`}
+        className={`${enTour ? "w-16 md:w-36" : "w-20 md:w-28"} drop-shadow-[0_8px_24px_rgba(0,0,0,0.55)]`}
       />
       <AnimatePresence mode="wait">
         <motion.div
@@ -316,7 +317,7 @@ export function GuiaAstronauta() {
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.25 }}
           className={`pointer-events-auto relative mb-10 rounded-[1.6rem] border-2 border-white/70 bg-[#151a26] shadow-[0_16px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl ${
-            enTour ? "max-w-[16rem] p-4 md:max-w-sm" : "max-w-[13rem] px-3 py-2 md:max-w-[14rem]"
+            enTour ? "max-w-[13.5rem] p-3 md:max-w-sm md:p-4" : "max-w-[13rem] px-3 py-2 md:max-w-[14rem]"
           }`}
         >
           <span aria-hidden className="absolute -bottom-[9px] left-10 -z-10 h-4 w-4 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
@@ -329,7 +330,7 @@ export function GuiaAstronauta() {
           )}
           <p
             className={`font-mono leading-relaxed text-white/85 ${
-              enTour ? "mt-1 text-sm" : "text-xs md:text-sm"
+              enTour ? "mt-1 text-sm" : "pr-8 text-xs md:text-sm"
             }`}
           >
             {guia.mensaje}
