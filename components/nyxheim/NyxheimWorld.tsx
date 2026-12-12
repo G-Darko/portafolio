@@ -17,7 +17,6 @@ import { getNyxheimBody } from "@/lib/nyxheim/bodies";
 import { useHUDStore } from "@/lib/store/useHUDStore";
 import { hasAmbientInteracted, noteAmbientGesture, setAmbientEnabled, startAmbient, stopAmbient } from "@/lib/audio/ambient";
 import HudStatusDot from "@/components/hud/HudStatusDot";
-import { EraSwitcher } from "@/components/eras/EraSwitcher";
 import { useEraTravel } from "@/components/eras/EraTravel";
 
 /**
@@ -71,8 +70,6 @@ function OverviewCard() {
           <strong className="text-hud-cyan">{NYXHEIM_STATS.certifications}</strong> {t.nyxheim.certs}
         </span>
       </div>
-      {/* Era switcher (Ronda 7): the same portfolio, in another era. */}
-      <EraSwitcher currentEra="exordia" variant="card" />
     </motion.div>
   );
 }
