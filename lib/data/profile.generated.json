@@ -754,6 +754,10 @@
           "liveUrl": "https://duplicamlm.app/",
           "playStoreUrl": "https://play.google.com/store/apps/details?id=com.blacksheep.duplica",
           "appStoreUrl": "https://apps.apple.com/mx/app/duplica/id6763321394",
+          "ratings": {
+            "ios": 4.9,
+            "android": 5
+          },
           "video": "/video/duplica/tour.webm",
           "images": [
             "/img/duplica/1.webp",
@@ -845,18 +849,18 @@
           },
           "liveUrl": "https://skool.com.mx/",
           "tenantUrl": "https://universidadfyttsa.com/login",
-          "video": "/video/skool/tour.webm",
+          "video": "/video/skool/tour-v1.webm",
           "images": [
-            "/img/skool/app-dashboard.webp",
-            "/img/skool/app-cursos.webp",
-            "/img/skool/app-curso-contenido.webp",
-            "/img/skool/app-gestion.webp",
-            "/img/skool/app-usuarios.webp",
-            "/img/skool/app-reportes.webp",
-            "/img/skool/app-certificados.webp",
-            "/img/skool/app-perfil.webp",
-            "/img/skool/1.webp",
-            "/img/skool/2.webp"
+            "/img/skool/skool-v1-app-dashboard.webp",
+            "/img/skool/skool-v1-app-cursos.webp",
+            "/img/skool/skool-v1-app-curso-contenido.webp",
+            "/img/skool/skool-v1-app-gestion.webp",
+            "/img/skool/skool-v1-app-usuarios.webp",
+            "/img/skool/skool-v1-app-reportes.webp",
+            "/img/skool/skool-v1-app-certificados.webp",
+            "/img/skool/skool-v1-app-perfil.webp",
+            "/img/skool/skool-v1-1.webp",
+            "/img/skool/skool-v1-2.webp"
           ],
           "stack": [
             {
@@ -1691,9 +1695,10 @@
       "name": "Desarrollo de Código de Software (EC0160)",
       "issuer": "CONOCER",
       "issuedAt": "2022-09-01",
-      "url": "https://www.renap.edu.mx/EC0160/16955622",
+      "url": "https://conocer.gob.mx/conocer/#/renap",
       "emblem": "EC0160",
-      "color": "#0f766e"
+      "color": "#0f766e",
+      "yearOnly": true
     }
   ]
 }
