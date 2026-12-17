@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useNyxheimStore, usePrefersReducedMotion } from "@/lib/nyxheim/useNyxheimStore";
 import { useTranslation } from "@/lib/i18n/useTranslation";
-import { useNyxheimSettings } from "@/lib/nyxheim/useNyxheimSettings";
+import { useNarrowViewport, useNyxheimSettings } from "@/lib/nyxheim/useNyxheimSettings";
 
 /**
  * Guía astronauta de Exordia: el chibi de Gael da la bienvenida y explica
@@ -53,7 +53,7 @@ const TOUR: Paso[] = [
     foco: "certificaciones",
     pose: "bandera",
     titulo: "Certificaciones",
-    texto: "Credenciales de Cisco y CONOCER, verificables. Sin humo.",
+    texto: "Credenciales de Cisco, verificables en Credly. CONOCER EC0160 figura en el registro, sin portal en línea.",
   },
   {
     foco: "erebo",
@@ -78,7 +78,7 @@ const EXPLICACIONES: Record<string, { pose: string; titulo: string; texto: strin
   "project-black-sync": { pose: "herramienta", titulo: "Black Sync", texto: "El satélite puente entre WhatsApp y el ERP Microsip. Mensajes que se convierten en pedidos sin captura manual." },
   "project-duplica": { pose: "planeta", titulo: "Duplica", texto: "Mi proyecto principal: plataforma MLM en producción, monorepo con API Next y app Expo, aula, comunidad, DupliBot y pagos." },
   "project-zermat": { pose: "estrella", titulo: "Zermat", texto: "La luna de Duplica: su marca blanca para Zermat Internacional, con su propio branding y apps en tiendas." },
-  certificaciones: { pose: "bandera", titulo: "Certificaciones", texto: "Credenciales de Cisco y CONOCER EC0160, verificables en el registro oficial." },
+  certificaciones: { pose: "bandera", titulo: "Certificaciones", texto: "Cisco se verifica en Credly. CONOCER EC0160 está en el registro; el portal oficial no está disponible." },
   "project-skool": { pose: "tablet", titulo: "Skool", texto: "Plataforma de cursos multi-tenant: roles, programas, certificados, SCORM y reportes." },
   "project-krkn": { pose: "herramienta", titulo: "KRKN WMS", texto: "Gestión de almacén sobre Microsip: layout, rutas de picking e impresión de etiquetas." },
   cv: { pose: "pensando", titulo: "CV", texto: "Mi currículum en una página, listo para descargar en PDF." },
@@ -100,7 +100,7 @@ const TOUR_EN: { titulo: string; texto: string }[] = [
   { titulo: "Nyxheim, the station", texto: "This is me: Full-Stack and Mobile at Black Sheep Labs. The whole system is coordinated from this station." },
   { titulo: "Duplica", texto: "The ringed planet is my main project: an MLM platform in production with over 1,200 users and active subscriptions. Zermat is its moon, the white label." },
   { titulo: "Sinistra", texto: "The constellation holds my technologies: Next.js, React Native, Node.js and everything I build products with." },
-  { titulo: "Certifications", texto: "Cisco and CONOCER credentials, verifiable. No smoke." },
+  { titulo: "Certifications", texto: "Cisco credentials, verifiable on Credly. CONOCER EC0160 is on record, with no portal online." },
   { titulo: "Erebo", texto: "Erebo is time travel: this portfolio has had several eras, LEGACY, HUD and Exordia. Travel between them from here or with the Era button. Same information, different style." },
   { titulo: "Contact", texto: "And here the tour ends: if you have a project in mind, write to me. Contact is the win." },
 ];
@@ -109,7 +109,7 @@ const EXPLICACIONES_EN: Record<string, { titulo: string; texto: string }> = {
   "project-black-sync": { titulo: "Black Sync", texto: "The satellite bridge between WhatsApp and the Microsip ERP. Messages become orders with no manual capture." },
   "project-duplica": { titulo: "Duplica", texto: "My main project: an MLM platform in production, monorepo with a Next API and Expo app, classroom, community, DupliBot and payments." },
   "project-zermat": { titulo: "Zermat", texto: "Duplica's moon: its white label for Zermat Internacional, with its own branding and store apps." },
-  certificaciones: { titulo: "Certifications", texto: "Cisco and CONOCER EC0160 credentials, verifiable in the official registry." },
+  certificaciones: { titulo: "Certifications", texto: "Cisco verifies on Credly. CONOCER EC0160 is on record; the official portal is unavailable." },
   "project-skool": { titulo: "Skool", texto: "Multi-tenant course platform: roles, programs, certificates, SCORM and reports." },
   "project-krkn": { titulo: "KRKN WMS", texto: "Warehouse management on Microsip: layout, picking routes and label printing." },
   cv: { titulo: "CV", texto: "My one-page résumé, ready to download as PDF." },
@@ -125,9 +125,18 @@ const EXPLICACIONES_EN: Record<string, { titulo: string; texto: string }> = {
   erebo: { titulo: "Erebo, time travel", texto: "This portfolio has had several eras: LEGACY, HUD and Exordia. Travel between them from here or with the Era button. Same information, different style." },
 };
 const UI = {
-  es: { bienvenida: "Bienvenido a Exordia", intro: "Soy Gael. Cada planeta es un proyecto mío. ¿Te doy el tour?", empezar: "Empezar tour", solo: "Explorar solo", opciones: "Opciones", opcionesGuia: "Opciones de la guía", tour: "Tour de bienvenida", explicacion: "Explicación por planeta", atras: "Atrás", siguiente: "Siguiente", terminar: "Terminar", salir: "Salir", elige: "Elige un planeta y te lo explico, o repite el tour cuando quieras.", repetir: "Repetir tour", idle: "Sigo aquí cuando quieras seguir el tour.", cerrar: "Cerrar diálogo", listo: "Listo", cerrarOpciones: "Cerrar opciones" },
-  en: { bienvenida: "Welcome to Exordia", intro: "I am Gael. Every planet is one of my projects. Want the tour?", empezar: "Start tour", solo: "Explore on my own", opciones: "Options", opcionesGuia: "Guide options", tour: "Welcome tour", explicacion: "Explanation per planet", atras: "Back", siguiente: "Next", terminar: "Finish", salir: "Exit", elige: "Pick a planet and I will explain it, or repeat the tour anytime.", repetir: "Repeat tour", idle: "I am here whenever you want to continue the tour.", cerrar: "Close dialog", listo: "Done", cerrarOpciones: "Close options" },
+  es: { bienvenida: "Bienvenido a Exordia", intro: "Soy Gael. Cada planeta es un proyecto mío. ¿Te doy el tour?", empezar: "Empezar tour", solo: "Explorar solo", opciones: "Opciones", opcionesGuia: "Opciones de la guía", tour: "Tour de bienvenida", explicacion: "Explicación por planeta", atras: "Atrás", siguiente: "Siguiente", terminar: "Terminar", salir: "Salir", elige: "Elige un planeta y te lo explico, o repite el tour cuando quieras.", repetir: "Repetir tour", idle: "Sigo aquí cuando quieras seguir el tour.", cerrar: "Cerrar diálogo", listo: "Listo", cerrarOpciones: "Cerrar opciones", mostrar: "Mostrar guía" },
+  en: { bienvenida: "Welcome to Exordia", intro: "I am Gael. Every planet is one of my projects. Want the tour?", empezar: "Start tour", solo: "Explore on my own", opciones: "Options", opcionesGuia: "Guide options", tour: "Welcome tour", explicacion: "Explanation per planet", atras: "Back", siguiente: "Next", terminar: "Finish", salir: "Exit", elige: "Pick a planet and I will explain it, or repeat the tour anytime.", repetir: "Repeat tour", idle: "I am here whenever you want to continue the tour.", cerrar: "Close dialog", listo: "Done", cerrarOpciones: "Close options", mostrar: "Show guide" },
 } as const;
+
+/** Dark text on the cyan fill. White on this fill fails WCAG AA. */
+const TOUR_PRIMARY =
+  "rounded-full bg-hud-cyan px-4 py-2 font-mono text-xs font-bold text-[#0b1020] transition hover:brightness-110";
+const TOUR_GHOST =
+  "rounded-full border-2 border-white/60 px-4 py-2 font-mono text-xs font-bold text-white transition hover:bg-white/10";
+/** Square tap target. Coarse-pointer min-height must not stretch it. */
+const CLOSE_BTN =
+  "hud-close-btn absolute top-2 right-2 z-10 flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-white/70 bg-[#151a26] text-lg leading-none font-bold text-white transition hover:bg-white/10";
 
 const POSES_SUELTAS: Record<string, { pose: string; mensaje: string }> = {
   base: { pose: "saludando", mensaje: "Nyxheim, mi estación." },
@@ -136,7 +145,7 @@ const POSES_SUELTAS: Record<string, { pose: string; mensaje: string }> = {
   sinistra: { pose: "tablet", mensaje: "Sinistra, mis tecnologías." },
   erebo: { pose: "impactado", mensaje: "Erebo. Mejor no acercarse mucho." },
   contacto: { pose: "pulgar", mensaje: "¿Hablamos de tu proyecto?" },
-  certificaciones: { pose: "bandera", mensaje: "Certificaciones verificadas." },
+  certificaciones: { pose: "bandera", mensaje: "Certificaciones de Cisco." },
 };
 
 function useTypewriter(texto: string, activo: boolean): string {
@@ -163,8 +172,12 @@ export function GuiaAstronauta() {
   const focusedId = useNyxheimStore((s) => s.focusedId);
   const focus = useNyxheimStore((s) => s.focus);
   const goOverview = useNyxheimStore((s) => s.goOverview);
+  const setGuideChrome = useNyxheimStore((s) => s.setGuideChrome);
   const reduced = usePrefersReducedMotion();
+  const narrow = useNarrowViewport();
   const [visible, setVisible] = useState(true);
+  const reopenRef = useRef<HTMLButtonElement>(null);
+  const wasVisible = useRef(true);
   const guiaTour = useNyxheimSettings((s) => s.guiaTour);
   const guiaExplicaciones = useNyxheimSettings((s) => s.guiaExplicaciones);
   const prefs = { tour: guiaTour, explicaciones: guiaExplicaciones };
@@ -179,14 +192,49 @@ export function GuiaAstronauta() {
     return () => clearTimeout(timer);
   }, [claveActividad]);
 
+  // Tell the camera the guide is sitting in the bottom band, so the
+  // system can lift clear of it on a phone.
+  useEffect(() => {
+    const occupies = visible && !focusedId;
+    setGuideChrome(occupies);
+    return () => setGuideChrome(false);
+  }, [visible, focusedId, setGuideChrome]);
+
+  useEffect(() => {
+    if (wasVisible.current && !visible) reopenRef.current?.focus();
+    wasVisible.current = visible;
+  }, [visible]);
+
+  useEffect(() => {
+    if (!visible) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      const { focusedId: focused, overviewOpen } = useNyxheimStore.getState();
+      if (focused || overviewOpen) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      setBienvenida(false);
+      setVisible(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [visible]);
+
   const enTour = paso !== null;
   const actual = enTour ? (locale === "en" ? { ...TOUR[paso], ...TOUR_EN[paso] } : TOUR[paso]) : null;
   const textoVisible = useTypewriter(actual?.texto ?? "", enTour && !reduced);
 
   if (!visible) {
     return (
-      <button type="button" onClick={() => setVisible(true)} aria-label="Mostrar guía"
-        className="pointer-events-auto absolute bottom-24 left-3 z-[70] md:bottom-28 md:left-6">
+      <button
+        ref={reopenRef}
+        type="button"
+        onClick={() => setVisible(true)}
+        aria-label={ui.mostrar}
+        className="pointer-events-auto absolute bottom-[5.25rem] left-3 z-[70] md:bottom-28 md:left-6"
+      >
+        {/* Local illustrated sprite, same as the other guide poses. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/img/guia/dormido.webp" alt="" className="w-20 drop-shadow-[0_8px_20px_rgba(0,0,0,0.7)] transition hover:scale-105 md:w-24" />
       </button>
     );
@@ -208,7 +256,7 @@ export function GuiaAstronauta() {
   // Modo bienvenida: guía grande con invitación al tour.
   if (bienvenida && !enTour && prefs.tour && !focusedId) {
     return (
-      <div className="pointer-events-none absolute bottom-24 left-3 z-[70] flex items-end gap-3 md:bottom-28 md:left-6">
+      <div className="pointer-events-none absolute inset-x-3 bottom-[5.25rem] z-[70] flex items-end gap-2 md:inset-x-auto md:bottom-28 md:left-6 md:gap-3">
         <motion.img
           src="/img/guia/saludando.webp"
           alt=""
@@ -228,45 +276,41 @@ export function GuiaAstronauta() {
                   rotate: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
                 }
           }
-          className="w-28 drop-shadow-[0_12px_32px_rgba(0,0,0,0.6)] md:w-40"
+          className="w-16 shrink-0 drop-shadow-[0_12px_32px_rgba(0,0,0,0.6)] md:w-40"
         />
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.15 }}
-          className="pointer-events-auto relative mb-12 max-w-[calc(100vw-8.5rem)] rounded-[1.6rem] border-2 border-white/70 bg-[#151a26] shadow-[0_16px_48px_rgba(0,0,0,0.65)] p-4 backdrop-blur-xl md:max-w-xs"
+          role="dialog"
+          aria-labelledby="guia-welcome-title"
+          aria-describedby="guia-welcome-body"
+          className="pointer-events-auto relative mb-1 min-w-0 flex-1 rounded-[1.6rem] border-2 border-white/70 bg-[#151a26] py-3 pr-14 pl-3 shadow-[0_16px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl md:mb-12 md:max-w-xs md:flex-none md:py-4 md:pl-4"
         >
           <span aria-hidden className="absolute -bottom-[9px] left-10 -z-10 h-4 w-4 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
-          <p className="mb-1 font-mono text-[10px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael</p>
-          <p className="pr-8 font-mono text-base font-bold text-white">
+          <p className="mb-1 font-mono text-[11px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael</p>
+          <p id="guia-welcome-title" className="font-mono text-base font-bold text-white">
             {ui.bienvenida}
           </p>
-          <p className="mt-1 text-sm leading-relaxed text-white/75">
+          <p id="guia-welcome-body" className="mt-1 text-sm leading-relaxed text-white/90">
             {ui.intro}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => irAPaso(0)}
-              className="rounded-full bg-hud-cyan/90 px-4 py-1.5 font-mono text-xs font-bold text-white transition hover:bg-hud-cyan"
-            >
+            <button type="button" onClick={() => irAPaso(0)} className={TOUR_PRIMARY}>
               {ui.empezar}
             </button>
-            <button
-              type="button"
-              onClick={() => setBienvenida(false)}
-              className="rounded-full border-2 border-white/60 px-4 py-1.5 font-mono text-xs font-bold text-white transition hover:bg-white/10"
-            >
+            <button type="button" onClick={() => setBienvenida(false)} className={TOUR_GHOST}>
               {ui.solo}
             </button>
           </div>
           <button
             type="button"
             onClick={() => setVisible(false)}
-            aria-label={ui.cerrar} title={ui.cerrar}
-            className="absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white/60 bg-[#151a26] text-sm font-bold text-white transition hover:bg-white/10"
+            aria-label={ui.cerrar}
+            title={ui.cerrar}
+            className={CLOSE_BTN}
           >
-            ×
+            <span aria-hidden>×</span>
           </button>
         </motion.div>
       </div>
@@ -286,7 +330,7 @@ export function GuiaAstronauta() {
         };
 
   return (
-    <div className={`pointer-events-none absolute left-3 z-[70] flex items-end gap-2 md:bottom-28 md:left-6 ${focusedId && !dormido ? "top-28 md:top-auto" : "bottom-24"}`}>
+    <div className={`pointer-events-none absolute z-[70] flex items-end gap-2 md:bottom-28 md:left-6 ${focusedId && !dormido ? "top-[7.6rem] right-3 left-3 md:top-auto md:right-auto md:left-6" : "inset-x-3 bottom-[5.25rem] md:inset-x-auto"}`}>
       <motion.img
         key={guia.pose}
         src={`/img/guia/${guia.pose}.webp`}
@@ -307,7 +351,7 @@ export function GuiaAstronauta() {
                 y: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
               }
         }
-        className={`${enTour ? "w-16 md:w-36" : "w-20 md:w-28"} drop-shadow-[0_8px_24px_rgba(0,0,0,0.55)]`}
+        className={`${enTour ? "w-12 md:w-36" : "w-14 md:w-28"} shrink-0 drop-shadow-[0_8px_24px_rgba(0,0,0,0.55)] ${narrow && focusedId ? "max-md:w-10" : ""}`}
       />
       <AnimatePresence mode="wait">
         <motion.div
@@ -316,12 +360,19 @@ export function GuiaAstronauta() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -4 }}
           transition={{ duration: 0.25 }}
-          className={`pointer-events-auto relative mb-10 rounded-[1.6rem] border-2 border-white/70 bg-[#151a26] shadow-[0_16px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl ${
-            enTour ? "max-w-[13.5rem] p-3 md:max-w-sm md:p-4" : "max-w-[13rem] px-3 py-2 md:max-w-[14rem]"
-          }`}
+          role={focusedId ? "status" : "dialog"}
+          aria-labelledby="guia-bubble-title"
+          className={`pointer-events-auto relative mb-1 min-w-0 flex-1 rounded-[1.6rem] border-2 border-white/70 bg-[#151a26] py-2 pr-14 pl-3 shadow-[0_16px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl md:mb-10 md:flex-none md:max-w-[14rem] ${
+            enTour ? "max-w-[16rem] md:max-w-sm md:py-4 md:pl-4" : ""
+          } ${focusedId ? "max-md:max-h-[5.5rem] max-md:overflow-hidden" : ""}`}
         >
           <span aria-hidden className="absolute -bottom-[9px] left-10 -z-10 h-4 w-4 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
-          <p className="mb-0.5 font-mono text-[10px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael</p>
+          <p id="guia-bubble-title" className="mb-0.5 font-mono text-[11px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael</p>
+          {enTour && (
+            <p className="sr-only" aria-live="polite">
+              {actual!.texto}
+            </p>
+          )}
           {enTour && (
             <p className="pr-8 font-mono text-sm font-bold text-white">{actual!.titulo}</p>
           )}
@@ -329,8 +380,9 @@ export function GuiaAstronauta() {
             <p className="pr-8 font-mono text-sm font-bold text-white">{(locale === "en" ? EXPLICACIONES_EN[focusedId] : EXPLICACIONES[focusedId]).titulo}</p>
           )}
           <p
-            className={`font-mono leading-relaxed text-white/85 ${
-              enTour ? "mt-1 text-sm" : "pr-8 text-xs md:text-sm"
+            aria-hidden={enTour ? true : undefined}
+            className={`font-mono leading-relaxed text-white/90 ${
+              enTour ? "mt-1 text-sm" : "text-xs md:text-sm"
             }`}
           >
             {guia.mensaje}
@@ -352,7 +404,7 @@ export function GuiaAstronauta() {
                   <button
                     type="button"
                     onClick={() => irAPaso(paso! - 1)}
-                    className="rounded-full border-2 border-white/60 px-3 py-1.5 font-mono text-xs font-bold text-white transition hover:bg-white/10"
+                    className={TOUR_GHOST}
                   >
                     {ui.atras}
                   </button>
@@ -361,7 +413,7 @@ export function GuiaAstronauta() {
                   <button
                     type="button"
                     onClick={() => irAPaso(paso! + 1)}
-                    className="rounded-full bg-hud-cyan/90 px-4 py-1.5 font-mono text-xs font-bold text-white transition hover:bg-hud-cyan"
+                    className={TOUR_PRIMARY}
                   >
                     {ui.siguiente}
                   </button>
@@ -369,7 +421,7 @@ export function GuiaAstronauta() {
                   <button
                     type="button"
                     onClick={salirTour}
-                    className="rounded-full bg-hud-cyan/90 px-4 py-1.5 font-mono text-xs font-bold text-white transition hover:bg-hud-cyan"
+                    className={TOUR_PRIMARY}
                   >
                     {ui.terminar}
                   </button>
@@ -377,7 +429,7 @@ export function GuiaAstronauta() {
                 <button
                   type="button"
                   onClick={salirTour}
-                  className="rounded-full px-3 py-1.5 font-mono text-xs font-bold text-white/60 transition hover:text-black"
+                  className="rounded-full px-3 py-2 font-mono text-xs font-bold text-white transition hover:bg-white/10"
                 >
                   {ui.salir}
                 </button>
@@ -386,14 +438,14 @@ export function GuiaAstronauta() {
           )}
           {!enTour && !focusedId && prefs.tour && (
             <button type="button" onClick={() => irAPaso(0)}
-              className="mt-3 rounded-full bg-hud-cyan/90 px-4 py-1.5 font-mono text-xs font-bold text-black transition hover:bg-hud-cyan">
+              className={`mt-3 ${TOUR_PRIMARY}`}>
               {ui.repetir}
             </button>
           )}
           {!enTour && focusedId === "erebo" && (
             <button type="button"
               onClick={() => window.dispatchEvent(new Event("gdarko:open-era-dial"))}
-              className="mt-3 rounded-full bg-[#ffb347]/90 px-4 py-1.5 font-mono text-xs font-bold text-white transition hover:bg-[#ffb347]">
+              className="mt-3 rounded-full bg-[#ffb347] px-4 py-2 font-mono text-xs font-bold text-[#0b1020] transition hover:brightness-110">
               {locale === "en" ? "Travel in time" : "Viajar en el tiempo"}
             </button>
           )}
@@ -401,10 +453,11 @@ export function GuiaAstronauta() {
             <button
               type="button"
               onClick={() => setVisible(false)}
-              aria-label={ui.cerrar} title={ui.cerrar}
-              className="absolute top-2 right-2 z-10 flex h-6 w-6 items-center justify-center rounded-full border-2 border-white/60 bg-[#151a26] text-sm font-bold text-white transition hover:bg-white/10"
+              aria-label={ui.cerrar}
+              title={ui.cerrar}
+              className={CLOSE_BTN}
             >
-              ×
+              <span aria-hidden>×</span>
             </button>
           )}
         </motion.div>

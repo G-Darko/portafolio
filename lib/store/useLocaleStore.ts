@@ -11,10 +11,37 @@ interface LocaleState {
   toggleLocale: () => void;
 }
 
-function detectLocale(): Locale {
+const LOCALE_STORAGE_KEY = "gdarko-hud-locale";
+
+/** Locale saved by the persist middleware, if it is a real choice. */
+export function readStoredLocale(): Locale | null {
+  if (typeof localStorage === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(LOCALE_STORAGE_KEY);
+    if (!raw) return null;
+    const locale = JSON.parse(raw)?.state?.locale;
+    if (locale === "es" || locale === "en") return locale;
+  } catch {
+    /* ignore broken storage */
+  }
+  return null;
+}
+
+/** Browser language. Spanish for `es*`, English otherwise. SSR has no navigator. */
+export function detectNavigatorLocale(): Locale {
   if (typeof navigator === "undefined") return "es";
-  const lang = navigator.language.toLowerCase();
-  return lang.startsWith("es") ? "es" : "en";
+  return navigator.language.toLowerCase().startsWith("es") ? "es" : "en";
+}
+
+/**
+ * Locale the visitor should see: an explicit saved choice, otherwise the
+ * browser language. The store itself always *starts* at `"es"` so the
+ * server HTML and the first client render match (static export is built
+ * without `navigator`). `LocaleBootstrap` applies this value in a layout
+ * effect, before paint.
+ */
+export function resolveLocale(): Locale {
+  return readStoredLocale() ?? detectNavigatorLocale();
 }
 
 /** Keep <html lang> in sync so screen readers and search engines see the
@@ -29,7 +56,9 @@ function applyHtmlLang(l: Locale) {
 export const useLocaleStore = create<LocaleState>()(
   persist(
     (set, get) => ({
-      locale: detectLocale(),
+      // Stable across SSR and hydration. LocaleBootstrap applies the real
+      // locale (storage, else navigator) before the browser paints.
+      locale: "es",
       setLocale: (l) => {
         applyHtmlLang(l);
         set({ locale: l });
@@ -41,11 +70,9 @@ export const useLocaleStore = create<LocaleState>()(
       },
     }),
     {
-      name: "gdarko-hud-locale",
+      name: LOCALE_STORAGE_KEY,
       onRehydrateStorage: () => (state) => {
         if (!state) return;
-        const detected = detectLocale();
-        if (!state.locale) state.locale = detected;
         applyHtmlLang(state.locale);
       },
     }

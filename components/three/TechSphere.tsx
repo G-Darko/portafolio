@@ -313,6 +313,7 @@ const TechSphere = forwardRef<TechSphereHandle, TechSphereProps>(function TechSp
   return (
     <div ref={wrapperRef} className="relative h-full w-full">
       <Canvas
+        aria-hidden
         className="pointer-events-none"
         camera={{ position: [0, 0, 6], fov: 50 }}
         frameloop={loopPaused ? "never" : "always"}

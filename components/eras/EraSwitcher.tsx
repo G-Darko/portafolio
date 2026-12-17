@@ -190,6 +190,7 @@ function DialModal({
           </p>
         </div>
         <div className="flex max-w-[320px] items-end gap-2">
+          {/* eslint-disable-next-line @next/next/no-img-element -- local guide sprite */}
           <img src="/img/guia/impactado.webp" alt="" className="w-14 shrink-0" />
           <div className="relative rounded-[1.4rem] border-2 border-white/70 bg-[#151a26] px-3 py-2">
             <p className="mb-0.5 font-mono text-[10px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael</p>

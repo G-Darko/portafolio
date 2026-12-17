@@ -58,7 +58,7 @@ export default function LegacyContactModal({
             type="button"
             onClick={onClose}
             aria-label={t.eras.close}
-            className="absolute top-[15px] right-[15px] flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#f00] text-2xl text-[#f0f0f0] transition-colors hover:bg-[#f5c1bb] hover:text-[#c72f1d]"
+            className="absolute top-[15px] right-[15px] flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-[#7f1d1d] text-2xl text-white transition-colors hover:bg-white hover:text-[#7f1d1d]"
           >
             <X size={22} aria-hidden />
           </button>
@@ -99,7 +99,7 @@ export default function LegacyContactModal({
               {t.legacy.send}
             </button>
           </form>
-          <p className="text-center text-sm text-[#f0f0f0]/70">
+          <p className="text-center text-sm text-[#f4f4f4]">
             {t.legacy.writeDirect}{" "}
             <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center gap-1 text-[#66ccff] hover:underline">
               <Mail size={14} aria-hidden />

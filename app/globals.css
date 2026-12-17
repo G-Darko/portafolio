@@ -223,16 +223,37 @@ html[data-magicui-theme-vt="active"]::view-transition-new(root) {
   }
 }
 
+/* English (or any non-SSR locale) stays invisible until LocaleBootstrap
+   has swapped the copy, so the Spanish static HTML never flashes. */
+html.locale-pending body {
+  visibility: hidden;
+}
+
 @media (pointer: coarse) {
   .hud-shell button,
   .hud-shell a,
   .hud-shell [role="menuitem"] {
     min-height: 2.75rem;
   }
-  /* Carousel dots are indicators, not touch targets: they keep their dot
-     size instead of stretching into tall bars. */
+  /* Dots keep a 32px square hit target. The coarse min-height would
+     otherwise stretch a short button into a tall pill. */
   .hud-shell button.carousel-indicator {
-    min-height: 0;
+    width: 2rem;
+    height: 2rem;
+    min-width: 2rem;
+    min-height: 2rem;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  /* Icon buttons (guide close) stay square. min-height alone was
+     stretching a 24px-wide control into a tall oval. */
+  .hud-shell button.hud-close-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    flex-shrink: 0;
+    padding: 0;
   }
 }
 

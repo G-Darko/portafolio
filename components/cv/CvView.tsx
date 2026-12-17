@@ -84,7 +84,7 @@ export function CvView() {
 
   return (
     <div className="cv-body min-h-screen bg-background text-foreground selection:bg-hud-cyan/30">
-      <div className="cv-ignore-print sticky top-0 z-20 border-b border-hud-border/50 bg-background/90 backdrop-blur-lg">
+      <header className="cv-ignore-print sticky top-0 z-20 border-b border-hud-border/50 bg-background/90 backdrop-blur-lg">
         <div className="mx-auto flex max-w-prose flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-8">
           <Link href="/" className={`${TOOLBAR_BUTTON} border-hud-cyan/40 text-hud-cyan hover:bg-hud-cyan/10`}>
             {ui.back}
@@ -95,7 +95,8 @@ export function CvView() {
               type="button"
               onClick={toggleLocale}
               className={`${TOOLBAR_BUTTON} min-w-11 border-hud-border px-3 text-muted-foreground hover:border-hud-cyan/40 hover:text-hud-cyan`}
-              aria-label={locale === "es" ? "Switch to English" : "Cambiar a español"}
+              aria-label={locale === "es" ? "ES, Switch to English" : "EN, Cambiar a español"}
+              title={locale === "es" ? "Switch to English" : "Cambiar a español"}
             >
               {locale.toUpperCase()}
             </button>
@@ -110,9 +111,9 @@ export function CvView() {
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
-      <main className="mx-auto max-w-prose px-4 py-8 md:px-8 md:py-10">
+      <main id="main" className="mx-auto max-w-prose px-4 py-8 md:px-8 md:py-10">
         <header className="mb-8">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <h1 className="font-sans text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">{content.legalName}</h1>

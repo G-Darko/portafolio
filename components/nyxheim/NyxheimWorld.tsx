@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { NYXHEIM_STATS } from "@/lib/nyxheim/bodies";
 import { useNyxheimStore, usePrefersReducedMotion } from "@/lib/nyxheim/useNyxheimStore";
+import { useNarrowViewport } from "@/lib/nyxheim/useNyxheimSettings";
 import { framingFov } from "@/lib/nyxheim/cameraFraming";
 import { NyxheimScene } from "./NyxheimScene";
 import { NyxheimDock } from "./NyxheimDock";
@@ -31,7 +32,9 @@ function OverviewCard() {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-      className="pointer-events-auto w-[calc(100vw-1.5rem)] max-w-xs rounded-xl border border-hud-border/60 bg-hud-bg/60 p-4 backdrop-blur-xl md:w-auto md:max-w-sm md:p-5"
+      role="dialog"
+      aria-labelledby="overview-title"
+      className="pointer-events-auto w-full max-w-xs rounded-xl border border-hud-border/60 bg-hud-bg/60 p-4 backdrop-blur-xl md:w-auto md:max-w-sm md:p-5"
     >
       <div className="flex items-center gap-3">
         <AvatarImg size={52} />
@@ -40,7 +43,7 @@ function OverviewCard() {
             <HudStatusDot color="green" />
             {t.bootup.granted}
           </p>
-          <h2 className="mt-1 font-mono text-2xl font-bold tracking-[0.18em] text-foreground md:text-3xl">
+          <h2 id="overview-title" className="mt-1 font-mono text-2xl font-bold tracking-[0.18em] text-foreground md:text-3xl">
             {t.nyxheim.systemName}
           </h2>
         </div>
@@ -100,6 +103,8 @@ export default function NyxheimWorld() {
   const focusedId = useNyxheimStore((s) => s.focusedId);
   const overviewOpen = useNyxheimStore((s) => s.overviewOpen);
   const goOverview = useNyxheimStore((s) => s.goOverview);
+  const toggleOverview = useNyxheimStore((s) => s.toggleOverview);
+  const narrow = useNarrowViewport();
   const { t } = useTranslation();
   const wrapperRef = useRef<HTMLDivElement>(null);
   // Pause the WebGL loop when the tab is hidden or the world is offscreen,
@@ -137,11 +142,22 @@ export default function NyxheimWorld() {
   // Esc returns to the overview. Arrows/WASD fly the camera (camera rig).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && focusedId) goOverview();
+      if (e.key !== "Escape") return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (focusedId) {
+        e.preventDefault();
+        goOverview();
+        return;
+      }
+      if (overviewOpen) {
+        e.preventDefault();
+        toggleOverview();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [focusedId, goOverview]);
+  }, [focusedId, overviewOpen, goOverview, toggleOverview]);
 
   // Ambient drone: browsers block audio until the user interacts, so it
   // only starts on the first pointer/key gesture — and only if background
@@ -182,6 +198,7 @@ export default function NyxheimWorld() {
   return (
     <div ref={wrapperRef} className="absolute inset-0 overflow-hidden bg-[#05070d]">
       <Canvas
+        aria-hidden
         camera={{ position: [0, 9, 34], fov: framingFov(aspect), near: 0.1, far: 400 }}
         dpr={[1, 2]}
         gl={{ antialias: true }}
@@ -194,8 +211,9 @@ export default function NyxheimWorld() {
       {/* HTML overlay: top bar, welcome card, dock, detail panel. */}
       <div className="pointer-events-none absolute inset-0 z-[70]">
         <NyxheimTopBar />
+        <main id="main" className="pointer-events-none absolute inset-0">
 
-        <div className="absolute top-28 left-3 md:top-16 md:left-6">
+        <div className="absolute top-28 left-3 max-md:right-3 md:top-16 md:left-6">
           <AnimatePresence>
             {overviewOpen && !focusedBody && <OverviewCard key="overview" />}
           </AnimatePresence>
@@ -223,11 +241,14 @@ export default function NyxheimWorld() {
           </div>
         </div>
 
-        <GuiaAstronauta />
+        <div inert={focusedBody && narrow ? true : undefined}>
+          <GuiaAstronauta />
+        </div>
 
         <AnimatePresence mode="wait">
           {focusedBody && <NyxheimDetailPanel key={focusedBody.id} body={focusedBody} />}
         </AnimatePresence>
+        </main>
       </div>
     </div>
   );

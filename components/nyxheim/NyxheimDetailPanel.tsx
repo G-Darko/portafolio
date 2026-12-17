@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
@@ -23,6 +23,7 @@ import {
   type NyxheimBody,
 } from "@/lib/nyxheim/bodies";
 import { useNyxheimStore, usePrefersReducedMotion } from "@/lib/nyxheim/useNyxheimStore";
+import { useNarrowViewport } from "@/lib/nyxheim/useNyxheimSettings";
 import { playSuccess } from "@/lib/audio/audio";
 import SkillIcon from "@/components/SkillIcon";
 import MissionMediaViewer from "@/components/missions/MissionMediaViewer";
@@ -170,7 +171,7 @@ function ProjectPanel({ body, project }: { body: NyxheimBody; project: SubMissio
   const isWhiteLabel = project.parentSlug !== undefined;
 
   return (
-    <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-4 md:p-5">
+    <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-4 pb-16 md:p-5">
       <div className="flex flex-wrap gap-2">
         {[
           { id: "nyx-media", label: t.nyxheim.media },
@@ -360,17 +361,17 @@ function SkillsPanel() {
             <SectionTitle>{t.skills[SKILL_GROUP_LABEL[category] ?? "environment"]}</SectionTitle>
             <ul className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
               {skills.map((skill) => (
-                <li key={skill.id}>
+                <li key={skill.id} className="flex items-stretch gap-1.5">
                   <button
                     type="button"
                     onClick={() => focusSkill(skill.id)}
                     title={t.nyxheim.goToStar}
-                    aria-label={`${skill.name} — ${t.nyxheim.goToStar}`}
+                    aria-label={`${skill.name}, ${t.nyxheim.goToStar}`}
                     onPointerEnter={() => setHoveredSkill(skill.id)}
                     onPointerLeave={() => setHoveredSkill(null)}
                     onFocus={() => setHoveredSkill(skill.id)}
                     onBlur={() => setHoveredSkill(null)}
-                    className={`hud-focus-ring flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-base transition-colors ${
+                    className={`hud-focus-ring flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-base transition-colors ${
                       hoveredSkillId === skill.id || focusedSkillId === skill.id
                         ? "border-hud-cyan/60 bg-hud-cyan/10 text-foreground"
                         : "border-hud-border/50 text-muted-foreground hover:text-foreground"
@@ -378,19 +379,19 @@ function SkillsPanel() {
                   >
                     <SkillIcon skill={skill} size={20} />
                     <span className="min-w-0 truncate">{skill.name}</span>
-                    {skill.url && (
-                      <a
-                        href={skill.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        aria-label={`${skill.name} — ${t.missionsUI.live}`}
-                        className="ml-auto shrink-0 text-hud-cyan/70 hover:text-hud-cyan"
-                      >
-                        <ExternalLink size={14} aria-hidden />
-                      </a>
-                    )}
                   </button>
+                  {skill.url && (
+                    <a
+                      href={skill.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${skill.name}, ${t.missionsUI.live}`}
+                      title={t.missionsUI.live}
+                      className="hud-focus-ring inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-hud-border/50 text-hud-cyan hover:border-hud-cyan/60 hover:bg-hud-cyan/10"
+                    >
+                      <ExternalLink size={16} aria-hidden />
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>
@@ -678,7 +679,6 @@ function ContactPanel() {
 
 function EreboPanel() {
   const { t } = useTranslation();
-  const goOverview = useNyxheimStore((s) => s.goOverview);
   return (
     <div className="min-h-0 flex-1 overflow-y-auto p-4 md:p-5">
       <div className="space-y-5">
@@ -705,6 +705,20 @@ export function NyxheimDetailPanel({ body }: { body: NyxheimBody }) {
   const { t, locale } = useTranslation();
   const goOverview = useNyxheimStore((s) => s.goOverview);
   const focus = useNyxheimStore((s) => s.focus);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const narrow = useNarrowViewport();
+
+  useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeRef.current?.focus();
+    return () => {
+      if (previous && document.contains(previous) && previous.getClientRects().length > 0) {
+        previous.focus();
+      } else {
+        document.getElementById("exordia-welcome-toggle")?.focus();
+      }
+    };
+  }, [body.id]);
 
   const { title, subtitle } = (() => {
     const project = getBodyProject(body);
@@ -718,7 +732,7 @@ export function NyxheimDetailPanel({ body }: { body: NyxheimBody }) {
         // (The sun does nothing: it is not a destination and never opens a panel.)
         return { title: t.nyxheim.base, subtitle: t.nyxheim.station };
       case "certs":
-        return { title: t.header.certifications, subtitle: t.nyxheim.certs };
+        return { title: t.header.certifications, subtitle: t.nyxheim.certsLead };
       case "cv":
         return { title: "CV", subtitle: t.profile.name };
       case "contact":
@@ -766,8 +780,10 @@ export function NyxheimDetailPanel({ body }: { body: NyxheimBody }) {
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 24 }}
       transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-      aria-label={title}
-      className="pointer-events-auto absolute z-30 flex flex-col overflow-hidden rounded-2xl border border-hud-border/80 bg-hud-bg/85 shadow-[0_0_40px_oklch(0.65_0.18_255/0.18)] backdrop-blur-xl max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[55vh] max-md:rounded-b-none max-md:[padding-bottom:env(safe-area-inset-bottom)] md:top-20 md:right-4 md:bottom-24 md:w-[min(30rem,44vw)]"
+      role="dialog"
+      aria-modal={narrow}
+      aria-labelledby="nyx-panel-title"
+      className="pointer-events-auto absolute z-30 flex flex-col overflow-hidden rounded-2xl border border-hud-border/80 bg-hud-bg/85 shadow-[0_0_40px_oklch(0.65_0.18_255/0.18)] backdrop-blur-xl max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[calc(55vh+2.75rem)] max-md:rounded-b-none max-md:[padding-bottom:env(safe-area-inset-bottom)] md:top-20 md:right-4 md:bottom-24 md:w-[min(30rem,44vw)]"
       style={{ boxShadow: `0 0 48px ${body.color}30, 0 0 40px oklch(0.65 0.18 255 / 0.15)` }}
     >
       {/* Orbit accent: the panel is part of the world — its top edge glows
@@ -797,23 +813,24 @@ export function NyxheimDetailPanel({ body }: { body: NyxheimBody }) {
             )}
           </motion.span>
           <div className="min-w-0">
-            <span className="block font-mono text-[10px] tracking-[0.24em] text-hud-cyan/70 uppercase">
+            <span className="block font-mono text-xs tracking-[0.2em] text-hud-cyan uppercase">
               {t.nyxheim.systemName}
             </span>
-            <span className="block truncate text-base leading-snug font-bold tracking-[0.12em] text-foreground">
+            <h2 id="nyx-panel-title" className="truncate text-base leading-snug font-bold tracking-[0.12em] text-foreground">
               {title}
-            </span>
+            </h2>
             {subtitle && (
-              <span className="block font-mono text-sm leading-snug text-muted-foreground max-md:line-clamp-2 md:truncate">
+              <p className="font-mono text-sm leading-snug text-pretty text-muted-foreground">
                 {subtitle}
-              </span>
+              </p>
             )}
           </div>
         </div>
         <button
+          ref={closeRef}
           type="button"
           onClick={goOverview}
-          className="hud-focus-ring flex h-10 w-10 shrink-0 items-center justify-center rounded font-mono text-sm text-muted-foreground transition-colors hover:bg-hud-cyan/10 hover:text-hud-red"
+          className="hud-focus-ring flex h-11 w-11 shrink-0 items-center justify-center rounded font-mono text-sm text-muted-foreground transition-colors hover:bg-hud-cyan/10 hover:text-hud-red"
           aria-label={t.nyxheim.close}
         >
           <X size={16} aria-hidden />
@@ -822,7 +839,8 @@ export function NyxheimDetailPanel({ body }: { body: NyxheimBody }) {
 
       {content}
 
-      <div className="flex items-center justify-between gap-2 border-t border-hud-border/50 px-3 py-2">
+      <div aria-hidden className="h-2 shrink-0 bg-hud-bg/95" />
+      <div className="relative z-10 flex shrink-0 items-center justify-between gap-2 border-t border-hud-border/50 bg-hud-bg/95 px-3 py-2">
         <button
           type="button"
           onClick={() => goOverview()}

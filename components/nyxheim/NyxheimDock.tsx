@@ -46,7 +46,7 @@ function DockItem({ body }: { body: NyxheimBody }) {
       onPointerLeave={() => setHovered(null)}
       aria-label={label}
       aria-current={focused ? true : undefined}
-      className="hud-focus-ring group relative flex h-10 w-10 shrink-0 snap-start items-center justify-center rounded-xl border backdrop-blur-md transition-colors will-change-transform md:h-12 md:w-12"
+      className="hud-focus-ring group relative flex h-auto w-auto min-w-11 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl border px-2 py-1.5 backdrop-blur-md transition-colors will-change-transform md:h-12 md:w-12 md:flex-row md:gap-0 md:p-0"
       style={{
         borderColor: focused ? body.color : "oklch(0.65 0.18 255 / 0.25)",
         backgroundColor: focused ? `${body.color}33` : "oklch(0.08 0.02 240 / 0.7)",
@@ -59,31 +59,35 @@ function DockItem({ body }: { body: NyxheimBody }) {
           its icon. */}
       <span
         aria-hidden
-        className="absolute top-1/2 left-1/2 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full font-mono text-xs font-bold md:h-8 md:w-8"
+        className="flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-bold md:absolute md:top-1/2 md:left-1/2 md:h-8 md:w-8 md:-translate-x-1/2 md:-translate-y-1/2"
         style={{ backgroundColor: `${body.color}22`, color: body.color }}
       >
         {body.projectSlug ? (
           <ProjectLogo slug={body.projectSlug} label={label} color={body.color} size={26} />
         ) : (
-          label.charAt(0)
+          <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: body.color }} />
         )}
       </span>
       {/* Shared element: this chip morphs into the detail panel header. */}
       <motion.span
         layoutId={`nyx-chip-${body.id}`}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-bold md:h-8 md:w-8"
+        aria-hidden
+        className="flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-bold max-md:hidden md:h-8 md:w-8"
         style={{ backgroundColor: `${body.color}22`, color: body.color }}
       >
         {body.projectSlug ? (
           <ProjectLogo slug={body.projectSlug} label={label} color={body.color} size={26} />
         ) : (
-          label.charAt(0)
+          <span className="size-2.5 rounded-full" style={{ backgroundColor: body.color }} />
         )}
       </motion.span>
+      <span className="whitespace-nowrap text-center font-mono text-xs leading-none font-bold text-foreground md:sr-only">
+        {label}
+      </span>
       <span
         aria-hidden
-        className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 rounded-full border border-hud-border/70 bg-hud-bg/95 px-2 py-0.5 font-mono text-xs whitespace-nowrap text-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+        className="pointer-events-none absolute -top-9 left-1/2 hidden -translate-x-1/2 rounded-full border border-hud-border/70 bg-hud-bg/95 px-2 py-0.5 font-mono text-xs whitespace-nowrap text-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 md:block"
       >
         {label}
       </span>
@@ -158,7 +162,7 @@ export function NyxheimDock({ reduced }: { reduced: boolean }) {
       onMouseLeave={resetMagnification}
       role="navigation"
       aria-label={t.nyxheim.destinations}
-      className="flex w-full snap-x items-end gap-1.5 overflow-x-auto rounded-2xl border border-hud-border/60 bg-hud-bg/60 px-2 py-2 shadow-[0_0_30px_oklch(0.65_0.18_255/0.15)] backdrop-blur-xl max-md:[mask-image:linear-gradient(to_right,black_55%,transparent_100%)] max-md:pr-10 md:w-auto md:gap-2 md:overflow-visible md:px-3"
+      className="flex w-full snap-x items-end gap-1.5 overflow-x-auto rounded-2xl border border-hud-border/60 bg-hud-bg/60 px-2 py-2 shadow-[0_0_30px_oklch(0.65_0.18_255/0.15)] backdrop-blur-xl md:w-auto md:gap-2 md:overflow-visible md:px-3"
       style={{ scrollbarWidth: "none" }}
     >
       {DOCK_BODIES.map((body) => (

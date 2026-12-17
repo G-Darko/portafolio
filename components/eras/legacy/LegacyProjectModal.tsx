@@ -78,7 +78,7 @@ export default function LegacyProjectModal({
             type="button"
             onClick={onClose}
             aria-label={t.eras.close}
-            className="absolute top-[15px] right-[15px] flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#f00] text-2xl text-[#f0f0f0] transition-colors hover:bg-[#f5c1bb] hover:text-[#c72f1d]"
+            className="absolute top-[15px] right-[15px] flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] bg-[#7f1d1d] text-2xl text-white transition-colors hover:bg-white hover:text-[#7f1d1d]"
           >
             <X size={22} aria-hidden />
           </button>
@@ -89,7 +89,7 @@ export default function LegacyProjectModal({
 
           <article className="mt-7">
             <p className="text-[1.1em] leading-relaxed">{project.description}</p>
-            {project.period && <p className="mt-2 text-sm text-[#f0f0f0]/70 italic">{project.period}</p>}
+            {project.period && <p className="mt-2 text-sm text-[#f4f4f4] italic">{project.period}</p>}
             {project.contextTag && <p className="mt-1 text-sm text-[#0df8f9]">{project.contextTag}</p>}
 
             <section className="mt-2.5">
@@ -202,7 +202,7 @@ function ProjectSlider({ project }: { project: LegacyProject }) {
                   <video
                     src={slide.src}
                     controls
-                    preload="metadata"
+                    preload="none"
                     className="aspect-video w-full object-contain"
                   />
                 )

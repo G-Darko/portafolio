@@ -1,6 +1,7 @@
 "use client";
 
-import { Globe } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronRight, Globe } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { useLocaleStore } from "@/lib/store/useLocaleStore";
 import { useNyxheimStore } from "@/lib/nyxheim/useNyxheimStore";
@@ -31,6 +32,28 @@ export function NyxheimTopBar() {
   const overviewOpen = useNyxheimStore((s) => s.overviewOpen);
   const toggleOverview = useNyxheimStore((s) => s.toggleOverview);
 
+  const navRef = useRef<HTMLElement>(null);
+  const [navOverflow, setNavOverflow] = useState(false);
+  const [navAtEnd, setNavAtEnd] = useState(true);
+
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      setNavOverflow(max > 8);
+      setNavAtEnd(el.scrollLeft >= max - 8);
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, []);
+
   const sectionLabel = (id: string): string => {
     switch (id) {
       case "base":
@@ -49,7 +72,7 @@ export function NyxheimTopBar() {
   };
 
   return (
-    <div
+    <header
       className="pointer-events-none absolute inset-x-0 top-0 z-20 px-3 pt-3 md:px-6"
       style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
     >
@@ -61,9 +84,10 @@ export function NyxheimTopBar() {
           onClick={() => {
             toggleOverview();
           }}
+          id="exordia-welcome-toggle"
           aria-expanded={overviewOpen}
-          aria-label={overviewOpen ? t.nyxheim.closeWelcome : t.nyxheim.openWelcome}
-          title={t.nyxheim.systemSubtitle}
+          aria-label={`${t.nyxheim.systemName}, ${t.nyxheim.systemSubtitle}, ${overviewOpen ? t.nyxheim.closeWelcome : t.nyxheim.openWelcome}`}
+          title={overviewOpen ? t.nyxheim.closeWelcome : t.nyxheim.openWelcome}
           className="hud-focus-ring pointer-events-auto flex min-h-11 items-center gap-2 rounded-xl border border-hud-border/60 bg-hud-bg/60 px-3 py-2 backdrop-blur-xl transition-colors hover:border-hud-cyan/50"
         >
           <span
@@ -79,38 +103,53 @@ export function NyxheimTopBar() {
           </span>
         </button>
 
-        {/* Section navigator: the important destinations, always visible.
-            Scrollable with snap on mobile so no pill is ever cut in half;
-            the fade starts earlier at the right edge to hint the row
-            scrolls, and the end padding lets the last pill scroll fully
-            into view; the pills tighten below 380px so the 5th one is
-            less clipped. */}
-        <nav
-          aria-label={t.nyxheim.sections}
-          className="order-3 flex w-full snap-x gap-1.5 overflow-x-auto px-0.5 pb-1 max-md:[mask-image:linear-gradient(to_right,black_55%,transparent_100%)] max-md:pr-10 max-[380px]:gap-1 md:order-2 md:w-auto md:flex-1 md:justify-center md:overflow-visible md:pb-0"
-          style={{ scrollbarWidth: "none" }}
-        >
-          {SECTIONS.map(({ id }) => {
-            const active = focusedId === id;
-            return (
+        {/* Section navigator. On a phone the row scrolls; a chevron and a
+            short edge fade say so, instead of dissolving the last label. */}
+        <div className="relative order-3 w-full min-w-0 md:order-2 md:w-auto md:flex-1">
+          <nav
+            ref={navRef}
+            aria-label={t.nyxheim.sections}
+            className="flex snap-x gap-1.5 overflow-x-auto px-0.5 pb-1 max-md:pr-11 md:justify-center md:overflow-visible md:pb-0"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {SECTIONS.map(({ id }) => {
+              const active = focusedId === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    focus(id);
+                  }}
+                  aria-current={active ? "page" : undefined}
+                  className={`hud-focus-ring pointer-events-auto shrink-0 snap-start rounded-full border px-3 py-2 font-mono text-xs font-bold tracking-wide whitespace-nowrap backdrop-blur-xl transition-colors md:text-sm ${
+                    active
+                      ? "border-hud-cyan/70 bg-hud-cyan/15 text-hud-cyan"
+                      : "border-hud-border/60 bg-hud-bg/60 text-muted-foreground hover:border-hud-cyan/50 hover:text-foreground"
+                  }`}
+                >
+                  {sectionLabel(id)}
+                </button>
+              );
+            })}
+          </nav>
+          {navOverflow && !navAtEnd && (
+            <>
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-[#05070d] via-[#05070d]/80 to-transparent md:hidden"
+              />
               <button
-                key={id}
                 type="button"
-                onClick={() => {
-                  focus(id);
-                }}
-                aria-current={active ? "page" : undefined}
-                className={`hud-focus-ring pointer-events-auto shrink-0 snap-start rounded-full border px-3 py-2 font-mono text-xs font-bold tracking-wide whitespace-nowrap backdrop-blur-xl transition-colors max-[380px]:px-2 md:text-sm ${
-                  active
-                    ? "border-hud-cyan/70 bg-hud-cyan/15 text-hud-cyan"
-                    : "border-hud-border/60 bg-hud-bg/60 text-muted-foreground hover:border-hud-cyan/50 hover:text-foreground"
-                }`}
+                aria-label={t.nyxheim.scrollSections}
+                onClick={() => navRef.current?.scrollBy({ left: 148, behavior: "smooth" })}
+                className="hud-focus-ring pointer-events-auto absolute top-1/2 right-0 z-10 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-hud-border/70 bg-hud-bg/90 text-foreground md:hidden"
               >
-                {sectionLabel(id)}
+                <ChevronRight size={16} aria-hidden />
               </button>
-            );
-          })}
-        </nav>
+            </>
+          )}
+        </div>
 
         {/* Settings: palette + sound + labels, in one popover. No theme
             toggle: dark is the only mode. */}
@@ -126,13 +165,13 @@ export function NyxheimTopBar() {
             }}
             className="flex h-11 items-center justify-center rounded px-2 font-mono text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground md:text-base"
             title={t.nyxheim.toggleLanguage}
-            aria-label={t.nyxheim.toggleLanguage}
+            aria-label={`${locale.toUpperCase()}, ${t.nyxheim.toggleLanguage}`}
           >
             <Globe size={14} className="mr-1" aria-hidden />
             {locale.toUpperCase()}
           </button>
         </div>
       </div>
-    </div>
+    </header>
   );
 }

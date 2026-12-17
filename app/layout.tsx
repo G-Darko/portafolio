@@ -5,6 +5,8 @@ import "./globals.css";
 import { THEME_COLOR, buildJsonLd, rootMetadata } from "@/lib/seo";
 import { DEFAULT_PALETTE_ID, PALETTE_IDS } from "@/lib/theme/hud-color-presets";
 import { EraTravelProvider } from "@/components/eras/EraTravel";
+import { LocaleBootstrap } from "@/components/LocaleBootstrap";
+import { SkipLink } from "@/components/SkipLink";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -59,16 +61,24 @@ export default function RootLayout({
                       document.documentElement.dataset.palette = paletteId;
                     }
                   }
-                  // Locale, restored from storage so <html lang> matches
-                  // the active language before hydration.
+                  // Locale, before first paint. A saved choice wins; otherwise
+                  // the browser language. The React tree always hydrates in
+                  // Spanish (the static HTML). When the resolved locale is
+                  // English the body stays hidden until LocaleBootstrap
+                  // swaps the copy, so there is no Spanish flash and no
+                  // hydration mismatch.
+                  var locale = "es";
                   var localeRaw = localStorage.getItem("gdarko-hud-locale");
                   if (localeRaw) {
                     var localeState = JSON.parse(localeRaw).state;
-                    var locale = localeState && localeState.locale;
-                    if (locale === "es" || locale === "en") {
-                      document.documentElement.lang = locale;
-                    }
+                    var stored = localeState && localeState.locale;
+                    if (stored === "es" || stored === "en") locale = stored;
+                  } else if (navigator.language && navigator.language.toLowerCase().indexOf("es") !== 0) {
+                    locale = "en";
                   }
+                  document.documentElement.lang = locale;
+                  document.documentElement.dataset.bootLocale = locale;
+                  if (locale !== "es") document.documentElement.classList.add("locale-pending");
                 } catch (_) {}
               })();
             `,
@@ -80,6 +90,11 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-dvh w-dvw overflow-x-hidden">
+        <noscript>
+          <style>{`html.locale-pending body { visibility: visible; }`}</style>
+        </noscript>
+        <LocaleBootstrap />
+        <SkipLink />
         {/* Reduced motion: motion/* animations collapse to opacity-only,
             instant fades instead of spatial movement. */}
         <MotionConfig reducedMotion="user">
