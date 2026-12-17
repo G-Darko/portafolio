@@ -40,6 +40,7 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
   const gl = useThree((s) => s.gl);
   const size = useThree((s) => s.size);
   const focusedId = useNyxheimStore((s) => s.focusedId);
+  const guideChrome = useNyxheimStore((s) => s.guideChrome);
   const focusedSkillId = useNyxheimStore((s) => s.focusedSkillId);
   const focus = useNyxheimStore((s) => s.focus);
 
@@ -50,6 +51,9 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
   /** Mobile bottom sheet: how far the look target drops so the focused
       body floats up into the visible strip above the sheet. */
   const shiftUpCur = useRef(0);
+  /** Mobile overview: how far the look target drops so the system sits
+      above the guide's bottom band instead of under it. */
+  const chromeCur = useRef(0);
   /** Free-flight offset from the focused body (or the origin): panning and
       WASD/arrows move this, the orbit still turns around it. */
   const targetOffset = useRef(new THREE.Vector3(0, 0, 0));
@@ -298,6 +302,8 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
     // focused body must ride in the visible top strip.
     const shiftUpGoal = focusedId && size.width < 768 ? 1 : 0;
     shiftUpCur.current += (shiftUpGoal - shiftUpCur.current) * k;
+    const chromeGoal = !focusedId && guideChrome && size.width < 768 ? 1 : 0;
+    chromeCur.current += (chromeGoal - chromeCur.current) * k;
 
     const { radius, theta, phi } = sph.current;
     const sinPhi = Math.sin(phi);
@@ -313,7 +319,11 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
     tmpForward.copy(focusCur.current).sub(camera.position).normalize();
     tmpRight.crossVectors(tmpForward, camera.up).normalize();
     tmpLook.copy(focusCur.current).addScaledVector(tmpRight, shiftCur.current * PANEL_SHIFT);
-    tmpLook.setY(tmpLook.y - shiftUpCur.current * sph.current.radius * 0.27);
+    tmpLook.setY(
+      tmpLook.y -
+        shiftUpCur.current * sph.current.radius * 0.27 -
+        chromeCur.current * sph.current.radius * 0.16
+    );
     camera.lookAt(tmpLook);
   });
 

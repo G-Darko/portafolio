@@ -88,7 +88,7 @@ export default function MissionMediaViewer({
               className="h-full w-full object-contain bg-hud-bg/40"
               controls
               playsInline
-              preload="metadata"
+              preload="none"
             />
           )
         ) : (
@@ -118,44 +118,61 @@ export default function MissionMediaViewer({
       </div>
 
       {count > 1 && (
-        <div className="flex items-center justify-center gap-2">
-          <div className="flex gap-1">
-            {slides.map((slide, i) => (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setIndex(i)}
-                className={`carousel-indicator h-1.5 rounded-full transition-all ${
-                  i === index ? "w-4 bg-hud-cyan" : "w-1.5 bg-hud-cyan/30"
-                }`}
-                aria-label={`${t.nyxheim.slide} ${i + 1}`}
-                aria-current={i === index ? true : undefined}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {count > 1 && (
-        <div className="flex gap-1 overflow-x-auto pb-1">
+        <div className="mb-2 flex items-center justify-center gap-1 py-1">
           {slides.map((slide, i) => (
             <button
               key={i}
               type="button"
               onClick={() => setIndex(i)}
-              className={`relative h-12 w-16 shrink-0 overflow-hidden rounded border transition-colors ${
-                i === index ? "border-hud-cyan" : "border-hud-border/50 opacity-60"
-              }`}
+              className="carousel-indicator flex size-8 shrink-0 items-center justify-center"
+              aria-label={
+                slide.type === "video"
+                  ? t.nyxheim.videoThumb
+                  : `${t.nyxheim.slide} ${i + 1}`
+              }
+              aria-current={i === index ? true : undefined}
             >
-              {slide.type === "video" ? (
-                <div className="flex h-full w-full items-center justify-center bg-hud-bg font-mono text-sm text-hud-cyan">
-                  VIDEO
-                </div>
-              ) : (
-                <Image src={slide.src} alt="" fill className="object-cover" unoptimized />
-              )}
+              <span
+                aria-hidden
+                className={`block h-1.5 rounded-full ${
+                  i === index ? "w-4 bg-hud-cyan" : "w-1.5 bg-hud-cyan"
+                }`}
+              />
             </button>
           ))}
+        </div>
+      )}
+
+      {count > 1 && (
+        <div className="flex gap-1 overflow-x-auto pb-1">
+          {slides.map((slide, i) => {
+            const imageTotal = slides.filter((s) => s.type === "image").length;
+            const imageIndex = slides.slice(0, i + 1).filter((s) => s.type === "image").length;
+            const thumbName =
+              slide.type === "video"
+                ? t.nyxheim.videoThumb
+                : `${t.nyxheim.screenshot} ${imageIndex} ${t.nyxheim.screenshotOf} ${imageTotal}`;
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-label={thumbName}
+                aria-current={i === index ? true : undefined}
+                className={`relative h-12 w-16 shrink-0 overflow-hidden rounded border transition-colors ${
+                  i === index ? "border-hud-cyan" : "border-hud-border/50 opacity-60"
+                }`}
+              >
+                {slide.type === "video" ? (
+                  <div className="flex h-full w-full items-center justify-center bg-hud-bg font-mono text-sm text-hud-cyan">
+                    {t.nyxheim.videoThumb}
+                  </div>
+                ) : (
+                  <Image src={slide.src} alt="" fill className="object-cover" unoptimized />
+                )}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

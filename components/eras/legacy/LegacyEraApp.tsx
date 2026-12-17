@@ -300,7 +300,7 @@ export default function LegacyEraApp() {
             }}
             className="hidden h-11 items-center justify-center gap-1.5 rounded-[10px] border border-[#66ccff]/60 bg-[#1e1e1e] px-3 text-sm font-bold text-[#f0f0f0] transition-colors hover:border-[#66ccff] hover:text-[#66ccff] md:flex"
             title={t.legacy.toggleLanguage}
-            aria-label={t.legacy.toggleLanguage}
+            aria-label={`${locale.toUpperCase()}, ${t.legacy.toggleLanguage}`}
           >
             <Globe size={16} aria-hidden />
             {locale.toUpperCase()}
@@ -342,7 +342,7 @@ export default function LegacyEraApp() {
                       setMenuOpen(false);
                     }}
                     className="mx-auto flex items-center justify-center gap-1.5 rounded-[10px] border border-[#66ccff]/60 bg-[#1e1e1e] px-3 py-1 text-base font-bold text-[#f0f0f0] transition-colors hover:border-[#66ccff] hover:text-[#66ccff]"
-                    aria-label={t.legacy.toggleLanguage}
+                    aria-label={`${locale.toUpperCase()} — ${t.legacy.toggleLanguage}`}
                   >
                     <Globe size={16} aria-hidden />
                     {locale.toUpperCase()} — {t.legacy.toggleLanguage}
@@ -577,7 +577,7 @@ export default function LegacyEraApp() {
                       ) : null}
                     </span>
                   </h4>
-                  <p className="mt-1 text-sm text-[#f0f0f0]/70">
+                  <p className="mt-1 text-sm text-[#f4f4f4]">
                     {project.missionTitle}
                     {project.period ? ` — ${project.period}` : ""}
                   </p>
@@ -627,7 +627,7 @@ export default function LegacyEraApp() {
                         <div className="flex h-[70px] w-[70px] items-center justify-center">
                           <SkillIcon skill={skill} size={70} className="grayscale brightness-[1.2]" />
                         </div>
-                        <span className="mt-2 text-xs text-[#f0f0f0]/70 md:hidden">{skill.name}</span>
+                        <span className="mt-2 text-xs text-[#f4f4f4] md:hidden">{skill.name}</span>
                         <h3 className="lgcy-skill-tip pointer-events-none absolute bottom-0 hidden h-9 w-[120px] rounded-[5px] bg-[#454546] py-1 text-center text-[1.1em] text-[#0df8f9] opacity-0 shadow-[0_5px_20px_rgba(255,255,255,0.25)] transition-all duration-500 group-hover:-translate-y-[100px] group-hover:opacity-100 md:block">
                           {skill.name}
                         </h3>

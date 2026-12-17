@@ -23,11 +23,18 @@ interface NyxheimState {
   focusedSkillId: string | null;
   /** The welcome card (Exordia) is born closed; it opens from the top bar. */
   overviewOpen: boolean;
+  /**
+   * The astronaut guide is on screen over the overview (mobile). The
+   * camera lifts the system so the guide's bottom band does not cover
+   * planet targets.
+   */
+  guideChrome: boolean;
 
   focus: (id: string, skillId?: string | null) => void;
   focusSkill: (skillId: string) => void;
   goOverview: () => void;
   toggleOverview: () => void;
+  setGuideChrome: (open: boolean) => void;
   setHovered: (id: string | null) => void;
   setHoveredSkill: (id: string | null) => void;
 }
@@ -38,6 +45,7 @@ export const useNyxheimStore = create<NyxheimState>()((set, get) => ({
   hoveredSkillId: null,
   focusedSkillId: null,
   overviewOpen: false,
+  guideChrome: true,
 
   // Cues (Cuelume, via the audio facade — never on hover): opening a body
   // blooms, traveling between bodies pages, closing droplets. The router
@@ -75,6 +83,10 @@ export const useNyxheimStore = create<NyxheimState>()((set, get) => ({
     if (overviewOpen) playPanelClose();
     else playWindowOpen();
     set({ overviewOpen: !overviewOpen });
+  },
+  setGuideChrome: (guideChrome) => {
+    if (get().guideChrome === guideChrome) return;
+    set({ guideChrome });
   },
   setHovered: (id) => set({ hoveredId: id }),
   setHoveredSkill: (id) => set({ hoveredSkillId: id }),

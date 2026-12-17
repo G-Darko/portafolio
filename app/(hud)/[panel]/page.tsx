@@ -21,20 +21,29 @@ type PageProps = {
  * (`app/cv/page.tsx`), which wins over this dynamic route.
  *
  * Segments that belong to another era (today: the HUD panels
- * `/missions`, `/profile`, ...) are also emitted as static pages, but
+ * `/skills`, `/contact`, ...) are also emitted as static pages, but
  * they render a client redirect to their era URL (`/era/hud/...`):
  * the static export has no server redirects, so the page itself has to
  * exist for the redirect to run. They are noindexed with canonical to
  * the era URL, and they never enter the sitemap.
+ *
+ * `/missions/` and `/profile/` are retired at the root: they are not
+ * generated, so the static host returns 404. Their era URLs
+ * (`/era/hud/missions/`, `/era/hud/profile/`) stay.
  */
 const VALID = new Set<string>(listNyxheimParams().map((p) => p.panel));
+
+/** Root paths removed outright (404). The era copies stay. */
+const RETIRED_ROOTS = new Set(["missions", "profile"]);
 
 /** Root segments owned by a non-active era → their era URL. */
 const FOREIGN: Record<string, string> =
   ACTIVE_ERA_ID === "hud"
     ? {}
     : Object.fromEntries(
-        Object.values(PANEL_PATHS).map((panel) => [panel, panelToHref(panel as PanelId, null, null)])
+        Object.values(PANEL_PATHS)
+          .filter((panel) => !RETIRED_ROOTS.has(panel))
+          .map((panel) => [panel, panelToHref(panel as PanelId, null, null)])
       );
 
 export function generateStaticParams() {

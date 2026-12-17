@@ -212,9 +212,10 @@ export default function HUDHeader({
               toggleLocale();
             }}
             className="flex h-11 items-center justify-center rounded px-2 font-mono text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground md:text-base"
-            title="Toggle language"
+            title={t.header.toggleLanguage}
+            aria-label={`${locale.toUpperCase()}, ${t.header.toggleLanguage}`}
           >
-            <Globe size={14} className="mr-1" />
+            <Globe size={14} className="mr-1" aria-hidden />
             {locale.toUpperCase()}
           </button>
         </div>

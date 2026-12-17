@@ -169,5 +169,7 @@ export function legacyCertLinkLabel(
   }
   if (host.includes("credly.com")) return labels.badge;
   if (host.includes("renap.edu.mx")) return labels.validate;
+  // CONOCER's portal is offline; keep the credential, drop the link.
+  if (host === "conocer.gob.mx" || host.endsWith(".conocer.gob.mx")) return undefined;
   return labels.view;
 }

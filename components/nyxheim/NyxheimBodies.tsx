@@ -24,7 +24,7 @@ import {
   getRingTexture,
 } from "@/lib/nyxheim/textures";
 import { useNyxheimStore } from "@/lib/nyxheim/useNyxheimStore";
-import { isCoarsePointer, useNyxheimSettings } from "@/lib/nyxheim/useNyxheimSettings";
+import { isCoarsePointer, useNarrowViewport, useNyxheimSettings } from "@/lib/nyxheim/useNyxheimSettings";
 
 /** Surface recipe per texture kind: base roughness (the roughness map
     varies around it), metalness, bump strength, atmosphere tint, and
@@ -156,6 +156,7 @@ function BodyLabel({ body }: { body: NyxheimBody }) {
   const hoveredId = useNyxheimStore((s) => s.hoveredId);
   const overviewOpen = useNyxheimStore((s) => s.overviewOpen);
   const labelMode = useNyxheimSettings((s) => s.labelMode);
+  const narrow = useNarrowViewport();
   const focused = focusedId === body.id;
   // Labels never paint above a panel or the welcome card: drei Html
   // elements sit in a higher z-range and used to cover their text. In
@@ -163,9 +164,14 @@ function BodyLabel({ body }: { body: NyxheimBody }) {
   // labels stop overlapping each other in the overview.
   if (focusedId !== null || overviewOpen) return null;
   if (labelMode === "hover" && hoveredId !== body.id) return null;
-  // On touch devices "always" shows only the dock destinations (plus the
-  // sun): all 19 labels at once overlap on a narrow screen, and the minor
-  // projects stay reachable by tapping the planet or the panel arrows.
+  // On a phone the camera sits far back, so distanceFactor shrinks every
+  // tag except Sol into an unreadable sliver that is still a focusable
+  // button. Those tags are not mounted: the dock lists every destination
+  // with a readable name. Sol stays, at a fixed screen size.
+  if (narrow && body.kind !== "sun") return null;
+  // On a coarse pointer that is still wide, "always" shows only the dock
+  // destinations (plus the sun): all 19 labels at once overlap, and the
+  // minor projects stay reachable by tapping the planet or the panel arrows.
   if (labelMode === "always" && isCoarsePointer() && !body.dock && body.kind !== "sun") {
     return null;
   }
@@ -176,7 +182,7 @@ function BodyLabel({ body }: { body: NyxheimBody }) {
   // and flicker on and off under a still cursor.
   if (body.kind === "sun") {
     return (
-      <Html center distanceFactor={14} zIndexRange={[60, 0]} style={{ pointerEvents: "none" }}>
+      <Html center {...(narrow ? {} : { distanceFactor: 14 })} zIndexRange={[60, 0]} style={{ pointerEvents: "none" }}>
         <span className="pointer-events-none flex shrink-0 items-center gap-1.5 rounded-full border border-hud-border/70 bg-hud-bg/85 px-2.5 py-1 font-mono text-xs font-bold whitespace-nowrap text-foreground backdrop-blur-md">
           <span
             aria-hidden
@@ -605,6 +611,7 @@ function Constellation({ reduced }: { reduced: boolean }) {
   const focusedId = useNyxheimStore((s) => s.focusedId);
   const overviewOpen = useNyxheimStore((s) => s.overviewOpen);
   const labelMode = useNyxheimSettings((s) => s.labelMode);
+  const narrow = useNarrowViewport();
   const tmp = useMemo(() => new THREE.Vector3(), []);
 
   // Deterministic orbit per star (stable layout, no random jumps).
@@ -662,6 +669,7 @@ function Constellation({ reduced }: { reduced: boolean }) {
         // star does (they used to be hover-gated in both modes, so
         // "always" showed the planets but never the constellation).
         const showLabel =
+          !narrow &&
           focusedId === null &&
           !overviewOpen &&
           (labelMode === "always" || hoveredSkillId === star.id);
@@ -779,6 +787,7 @@ function SinistraLabel({ reduced }: { reduced: boolean }) {
   const hoveredId = useNyxheimStore((s) => s.hoveredId);
   const overviewOpen = useNyxheimStore((s) => s.overviewOpen);
   const labelMode = useNyxheimSettings((s) => s.labelMode);
+  const narrow = useNarrowViewport();
   const { t } = useTranslation();
   const tmp = useMemo(() => new THREE.Vector3(), []);
 
@@ -790,6 +799,7 @@ function SinistraLabel({ reduced }: { reduced: boolean }) {
 
   // Hidden while a panel or the welcome card is open, like every other
   // label; in "hover" mode only while Sinistra itself is hovered.
+  if (narrow) return null;
   if (focusedId !== null || overviewOpen) return null;
   if (labelMode === "hover" && hoveredId !== "sinistra") return null;
 

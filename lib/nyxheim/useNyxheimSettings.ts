@@ -3,6 +3,7 @@
  * which lives in the URL). Same pattern as the theme: the user picks once
  * and the world remembers.
  */
+import { useEffect, useState } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
@@ -32,6 +33,25 @@ interface NyxheimSettingsState {
  * Module scope, not render: the store is created once per session and
  * the pointer type does not change while the page is open.
  */
+/**
+ * Portrait / narrow layout, where distance-scaled planet tags shrink into
+ * unreadable slivers. The world is client-only, so the first read can use
+ * `window` and the tags never mount on a phone.
+ */
+export function useNarrowViewport(): boolean {
+  const [match, setMatch] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const apply = () => setMatch(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+  return match;
+}
+
 export function isCoarsePointer(): boolean {
   return (
     typeof window !== "undefined" &&
