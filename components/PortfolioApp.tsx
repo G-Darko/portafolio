@@ -5,6 +5,7 @@ import { useHUDStore } from "@/lib/store/useHUDStore";
 import HUDShell from "@/components/hud/HUDShell";
 import HudThemeProvider from "@/components/HudThemeProvider";
 import EasterEggManager from "@/components/hud/EasterEggManager";
+import { ModeChooser } from "@/components/ModeChooser";
 import { initHudAudio, syncHudAudioEnabled } from "@/lib/audio/audio";
 
 export default function PortfolioApp() {
@@ -41,6 +42,7 @@ export default function PortfolioApp() {
   return (
     <HudThemeProvider>
       <EasterEggManager />
+      <ModeChooser />
       {!hydrated ? (
         <div className="fixed inset-0 bg-background" />
       ) : (
