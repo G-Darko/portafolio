@@ -221,8 +221,46 @@ export function GuiaAstronauta() {
   }, [visible]);
 
   const enTour = paso !== null;
+  const setTourActivo = useNyxheimSettings((s) => s.setTourActivo);
+  useEffect(() => {
+    setTourActivo(enTour);
+  }, [enTour, setTourActivo]);
+  const burbujaMovilOculta = narrow && !!focusedId;
   const actual = enTour ? (locale === "en" ? { ...TOUR[paso], ...TOUR_EN[paso] } : TOUR[paso]) : null;
+  const setTourUi = useNyxheimSettings((s) => s.setTourUi);
+  useEffect(() => {
+    setTourUi(
+      enTour && actual
+        ? { titulo: actual.titulo, texto: actual.texto, paso: paso!, total: TOUR.length, pose: actual.pose }
+        : null
+    );
+  }, [enTour, paso, locale, setTourUi]); // eslint-disable-line react-hooks/exhaustive-deps
   const textoVisible = useTypewriter(actual?.texto ?? "", enTour && !reduced);
+
+  const irAPaso = (n: number) => {
+    const destino = TOUR[n];
+    setPaso(n);
+    setBienvenida(false);
+    if (destino.foco) focus(destino.foco);
+    else goOverview();
+  };
+
+  const salirTour = () => {
+    setPaso(null);
+    setBienvenida(false);
+  };
+
+  useEffect(() => {
+    const onAccion = (e: Event) => {
+      const accion = (e as CustomEvent<string>).detail;
+      if (paso === null) return;
+      if (accion === "siguiente" && paso < TOUR.length - 1) irAPaso(paso + 1);
+      else if (accion === "atras" && paso > 0) irAPaso(paso - 1);
+      else if (accion === "salir") salirTour();
+    };
+    window.addEventListener("gdarko:guia-tour-accion", onAccion);
+    return () => window.removeEventListener("gdarko:guia-tour-accion", onAccion);
+  });
 
   if (!visible) {
     return (
@@ -240,18 +278,6 @@ export function GuiaAstronauta() {
     );
   }
 
-  const irAPaso = (n: number) => {
-    const destino = TOUR[n];
-    setPaso(n);
-    setBienvenida(false);
-    if (destino.foco) focus(destino.foco);
-    else goOverview();
-  };
-
-  const salirTour = () => {
-    setPaso(null);
-    setBienvenida(false);
-  };
 
   // Modo bienvenida: guía grande con invitación al tour.
   if (bienvenida && !enTour && prefs.tour && !focusedId) {
@@ -276,7 +302,7 @@ export function GuiaAstronauta() {
                   rotate: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
                 }
           }
-          className="w-16 shrink-0 drop-shadow-[0_12px_32px_rgba(0,0,0,0.6)] md:w-40"
+          className="hidden shrink-0 drop-shadow-[0_12px_32px_rgba(0,0,0,0.6)] md:block md:w-40"
         />
         <motion.div
           initial={{ opacity: 0, y: 12 }}
@@ -288,7 +314,11 @@ export function GuiaAstronauta() {
           className="pointer-events-auto relative mb-1 min-w-0 flex-1 rounded-[1.6rem] border-2 border-white/70 bg-[#151a26] py-3 pr-14 pl-3 shadow-[0_16px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl md:mb-12 md:max-w-xs md:flex-none md:py-4 md:pl-4"
         >
           <span aria-hidden className="absolute -bottom-[9px] left-10 -z-10 h-4 w-4 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
-          <p className="mb-1 font-mono text-[11px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael</p>
+          <p className="mb-1 flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.25em] text-hud-cyan uppercase">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/img/guia/saludando.webp" alt="" className="w-8 md:hidden" />
+            Gael
+          </p>
           <p id="guia-welcome-title" className="font-mono text-base font-bold text-white">
             {ui.bienvenida}
           </p>
@@ -329,6 +359,7 @@ export function GuiaAstronauta() {
           mensaje: ui.elige,
         };
 
+  if (burbujaMovilOculta) return null;
   return (
     <div className={`pointer-events-none absolute z-[70] flex items-end gap-2 md:bottom-28 md:left-6 ${focusedId && !dormido ? "top-[7.6rem] right-3 left-3 md:top-auto md:right-auto md:left-6" : "inset-x-3 bottom-[5.25rem] md:inset-x-auto"}`}>
       <motion.img
@@ -351,7 +382,7 @@ export function GuiaAstronauta() {
                 y: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
               }
         }
-        className={`${enTour ? "w-12 md:w-36" : "w-14 md:w-28"} shrink-0 drop-shadow-[0_8px_24px_rgba(0,0,0,0.55)] ${narrow && focusedId ? "max-md:w-10" : ""}`}
+        className={`hidden md:block ${enTour ? "md:w-36" : "md:w-28"} shrink-0 drop-shadow-[0_8px_24px_rgba(0,0,0,0.55)] ${narrow && focusedId ? "max-md:w-10" : ""}`}
       />
       <AnimatePresence mode="wait">
         <motion.div
@@ -362,12 +393,16 @@ export function GuiaAstronauta() {
           transition={{ duration: 0.25 }}
           role={focusedId ? "status" : "dialog"}
           aria-labelledby="guia-bubble-title"
-          className={`pointer-events-auto relative mb-1 min-w-0 flex-1 rounded-[1.6rem] border-2 border-white/70 bg-[#151a26] py-2 pr-14 pl-3 shadow-[0_16px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl md:mb-10 md:flex-none md:max-w-[14rem] ${
-            enTour ? "max-w-[16rem] md:max-w-sm md:py-4 md:pl-4" : ""
-          } ${focusedId ? "max-md:max-h-[5.5rem] max-md:overflow-hidden" : ""}`}
+          className={`pointer-events-auto relative mb-1 min-w-0 flex-1 rounded-[1.6rem] border-2 border-white/70 bg-[#151a26] py-3 pr-14 pl-4 shadow-[0_16px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl md:mb-10 md:flex-none md:max-w-[14rem] md:py-2 md:pl-3 ${
+            enTour ? "md:max-w-sm md:py-4 md:pl-4" : ""
+          }`}
         >
           <span aria-hidden className="absolute -bottom-[9px] left-10 -z-10 h-4 w-4 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
-          <p id="guia-bubble-title" className="mb-0.5 font-mono text-[11px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael</p>
+          <p id="guia-bubble-title" className="mb-0.5 flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.25em] text-hud-cyan uppercase">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/img/guia/${guia.pose}.webp`} alt="" className="w-8 md:hidden" />
+            Gael
+          </p>
           {enTour && (
             <p className="sr-only" aria-live="polite">
               {actual!.texto}
@@ -382,7 +417,7 @@ export function GuiaAstronauta() {
           <p
             aria-hidden={enTour ? true : undefined}
             className={`font-mono leading-relaxed text-white/90 ${
-              enTour ? "mt-1 text-sm" : "text-xs md:text-sm"
+              enTour ? "mt-1 text-[15px] leading-relaxed md:text-sm" : "text-[15px] leading-relaxed md:text-sm"
             }`}
           >
             {guia.mensaje}
@@ -462,6 +497,73 @@ export function GuiaAstronauta() {
           )}
         </motion.div>
       </AnimatePresence>
+    </div>
+  );
+}
+
+/** Mobile: the guide explanation lives inside the detail panel as a
+    short note with the astronaut as avatar, instead of a floating
+    bubble covering the planet. Desktop keeps the bubble. */
+export function GuiaNotaMovil({ bodyId }: { bodyId: string }) {
+  const { locale } = useTranslation();
+  const guiaExplicaciones = useNyxheimSettings((s) => s.guiaExplicaciones);
+  const [cerrada, setCerrada] = useState(false);
+  const tourUi = useNyxheimSettings((s) => s.tourUi);
+  const exp = EXPLICACIONES[bodyId];
+  const accion = (a: string) =>
+    window.dispatchEvent(new CustomEvent("gdarko:guia-tour-accion", { detail: a }));
+  if (tourUi) {
+    const ui = locale === "en" ? UI.en : UI.es;
+    return (
+      <div className="border-b border-hud-border/60 px-4 py-2.5 md:hidden">
+        <div className="flex items-start gap-2.5">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/img/guia/${tourUi.pose}.webp`} alt="" className="w-9 shrink-0" />
+          <p className="text-sm leading-relaxed text-white/90">
+            <span className="font-mono text-[11px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael · </span>
+            <span className="font-bold text-white">{tourUi.titulo}. </span>
+            {tourUi.texto}
+          </p>
+        </div>
+        <div className="mt-2 flex items-center gap-1.5 pl-11">
+          {Array.from({ length: tourUi.total }, (_, i) => (
+            <span key={i} className={`h-1.5 rounded-full ${i === tourUi.paso ? "w-5 bg-hud-cyan" : "w-1.5 bg-muted-foreground/40"}`} />
+          ))}
+        </div>
+        <div className="mt-2 flex flex-wrap gap-2 pl-11">
+          {tourUi.paso > 0 && (
+            <button type="button" onClick={() => accion("atras")} className={TOUR_GHOST}>{ui.atras}</button>
+          )}
+          {tourUi.paso < tourUi.total - 1 ? (
+            <button type="button" onClick={() => accion("siguiente")} className={TOUR_PRIMARY}>{ui.siguiente}</button>
+          ) : (
+            <button type="button" onClick={() => accion("salir")} className={TOUR_PRIMARY}>{ui.terminar}</button>
+          )}
+          <button type="button" onClick={() => accion("salir")} className="rounded-full px-3 py-2 font-mono text-xs font-bold text-white transition hover:bg-white/10">
+            {ui.salir}
+          </button>
+        </div>
+      </div>
+    );
+  }
+  if (!guiaExplicaciones || !exp || cerrada) return null;
+  const texto = (locale === "en" ? EXPLICACIONES_EN[bodyId] : exp).texto;
+  return (
+    <div className="flex items-start gap-2.5 border-b border-hud-border/60 px-4 py-2.5 md:hidden">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/img/guia/${exp.pose}.webp`} alt="" className="w-9 shrink-0" />
+      <p className="text-sm leading-relaxed text-white/90">
+        <span className="font-mono text-[11px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael · </span>
+        {texto}
+      </p>
+      <button
+        type="button"
+        onClick={() => setCerrada(true)}
+        aria-label={locale === "en" ? "Close note" : "Cerrar nota"}
+        className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/40 text-sm font-bold text-white transition hover:bg-white/10"
+      >
+        <span aria-hidden>×</span>
+      </button>
     </div>
   );
 }

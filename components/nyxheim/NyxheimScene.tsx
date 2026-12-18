@@ -17,8 +17,9 @@ export function NyxheimScene({ reduced }: { reduced: boolean }) {
           are only a faint fill, so the night side of every planet is
           actually dark and the terminator reads. Flat even light was
           half of the plastic look. */}
-      <ambientLight intensity={0.22} />
-      <directionalLight position={[20, 30, 10]} intensity={0.12} color="#cfe8ff" />
+      <ambientLight intensity={0.5} color="#8fa5cc" />
+      <directionalLight position={[16, 24, 10]} intensity={0.55} color="#fff1dc" />
+      <directionalLight position={[20, 8, 30]} intensity={0.3} color="#6f9fff" />
       <Stars radius={90} depth={40} count={2500} factor={3} saturation={0} fade speed={reduced ? 0 : 0.5} />
       {ORBIT_RINGS.map((r) => (
         <mesh key={r} rotation-x={Math.PI / 2} position={[0, 0, 0]}>

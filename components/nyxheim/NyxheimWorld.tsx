@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { NYXHEIM_STATS } from "@/lib/nyxheim/bodies";
 import { useNyxheimStore, usePrefersReducedMotion } from "@/lib/nyxheim/useNyxheimStore";
-import { useNarrowViewport } from "@/lib/nyxheim/useNyxheimSettings";
 import { framingFov } from "@/lib/nyxheim/cameraFraming";
 import { NyxheimScene } from "./NyxheimScene";
 import { NyxheimDock } from "./NyxheimDock";
@@ -104,7 +103,6 @@ export default function NyxheimWorld() {
   const overviewOpen = useNyxheimStore((s) => s.overviewOpen);
   const goOverview = useNyxheimStore((s) => s.goOverview);
   const toggleOverview = useNyxheimStore((s) => s.toggleOverview);
-  const narrow = useNarrowViewport();
   const { t } = useTranslation();
   const wrapperRef = useRef<HTMLDivElement>(null);
   // Pause the WebGL loop when the tab is hidden or the world is offscreen,
@@ -241,9 +239,10 @@ export default function NyxheimWorld() {
           </div>
         </div>
 
-        <div inert={focusedBody && narrow ? true : undefined}>
-          <GuiaAstronauta />
-        </div>
+        {/* No inert wrapper: on mobile the guide hides itself when a
+            body is open, and during the tour its buttons must stay
+            clickable above the panel. */}
+        <GuiaAstronauta />
 
         <AnimatePresence mode="wait">
           {focusedBody && <NyxheimDetailPanel key={focusedBody.id} body={focusedBody} />}

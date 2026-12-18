@@ -114,7 +114,7 @@ function AtmosphereGlow({ size, color }: { size: number; color: string }) {
         fragmentShader: ATMOSPHERE_FRAGMENT,
         uniforms: {
           uColor: { value: new THREE.Color(color) },
-          uIntensity: { value: 0.7 },
+          uIntensity: { value: 1.2 },
         },
         side: THREE.BackSide,
         blending: THREE.AdditiveBlending,
@@ -731,51 +731,6 @@ function Constellation({ reduced }: { reduced: boolean }) {
   );
 }
 
-/** Lines joining same-category stars of Sinistra, redrawn every frame from
-    their live positions so the web moves with the orbits. */
-function SinistraLines() {
-  const geomRef = useRef<THREE.BufferGeometry>(null);
-  const segments = useMemo(() => {
-    const pairs: [number, number][] = [];
-    const byCategory = new Map<string, number[]>();
-    CONSTELLATION_STARS.forEach((s, i) => {
-      const list = byCategory.get(s.category) ?? [];
-      list.push(i);
-      byCategory.set(s.category, list);
-    });
-    for (const list of byCategory.values()) {
-      for (let k = 0; k < list.length - 1; k++) pairs.push([list[k], list[k + 1]]);
-    }
-    return pairs;
-  }, []);
-  const positions = useMemo(() => new Float32Array(segments.length * 2 * 3), [segments]);
-
-  useFrame(() => {
-    segments.forEach(([a, b], s) => {
-      const pa = liveStarPositions[a];
-      const pb = liveStarPositions[b];
-      if (!pa || !pb) return;
-      positions[s * 6] = pa.x;
-      positions[s * 6 + 1] = pa.y;
-      positions[s * 6 + 2] = pa.z;
-      positions[s * 6 + 3] = pb.x;
-      positions[s * 6 + 4] = pb.y;
-      positions[s * 6 + 5] = pb.z;
-    });
-    const attr = geomRef.current?.attributes.position as THREE.BufferAttribute | undefined;
-    if (attr) attr.needsUpdate = true;
-  });
-
-  return (
-    <lineSegments frustumCulled={false}>
-      <bufferGeometry ref={geomRef}>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-      </bufferGeometry>
-      <lineBasicMaterial color="#67e8f9" transparent opacity={0.3} />
-    </lineSegments>
-  );
-}
-
 /** The Sinistra label rides the band so the constellation can be found and
     clicked in the scene, like any other body. */
 function SinistraLabel({ reduced }: { reduced: boolean }) {
@@ -844,7 +799,6 @@ export function NyxheimBodies({ reduced }: { reduced: boolean }) {
         <BodyMesh key={body.id} body={body} reduced={reduced} />
       ))}
       <Constellation reduced={reduced} />
-      <SinistraLines />
       <SinistraLabel reduced={reduced} />
     </>
   );

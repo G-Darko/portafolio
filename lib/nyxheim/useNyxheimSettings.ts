@@ -23,6 +23,12 @@ interface NyxheimSettingsState {
   /** Astronaut guide: per-planet explanations on/off. */
   guiaExplicaciones: boolean;
   setGuiaExplicaciones: (v: boolean) => void;
+  /** Transient: a tour is running right now (not a user setting). */
+  tourActivo: boolean;
+  setTourActivo: (v: boolean) => void;
+  /** Transient tour step shown inside the mobile panel. */
+  tourUi: { titulo: string; texto: string; paso: number; total: number; pose: string } | null;
+  setTourUi: (v: NyxheimSettingsState["tourUi"]) => void;
 }
 
 /**
@@ -69,7 +75,18 @@ export const useNyxheimSettings = create<NyxheimSettingsState>()(
       setGuiaTour: (guiaTour) => set({ guiaTour }),
       guiaExplicaciones: true,
       setGuiaExplicaciones: (guiaExplicaciones) => set({ guiaExplicaciones }),
+      tourActivo: false,
+      setTourActivo: (tourActivo) => set({ tourActivo }),
+      tourUi: null,
+      setTourUi: (tourUi) => set({ tourUi }),
     }),
-    { name: "gdarko-nyxheim-settings" }
+    {
+      name: "gdarko-nyxheim-settings",
+      partialize: (s) => ({
+        labelMode: s.labelMode,
+        guiaTour: s.guiaTour,
+        guiaExplicaciones: s.guiaExplicaciones,
+      }),
+    }
   )
 );
