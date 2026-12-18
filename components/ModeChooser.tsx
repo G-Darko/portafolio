@@ -1,0 +1,110 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "motion/react";
+import { Rocket, Briefcase } from "lucide-react";
+import { useTranslation } from "@/lib/i18n/useTranslation";
+
+export const MODE_KEY = "gdarko-mode";
+
+/** First visit: choose how to see the portfolio. The choice is kept in
+    localStorage; recruiter mode is another style of the same portfolio,
+    reachable later from the top bar and from /reclutador itself. */
+export function ModeChooser() {
+  const { locale } = useTranslation();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [leaving, setLeaving] = useState<"explorar" | "reclutador" | null>(null);
+  const es = locale !== "en";
+
+  useEffect(() => {
+    try {
+      if (!localStorage.getItem(MODE_KEY)) setOpen(true);
+    } catch {
+      /* private mode: no chooser */
+    }
+  }, []);
+
+  const pick = (mode: "explorar" | "reclutador") => {
+    try {
+      localStorage.setItem(MODE_KEY, mode);
+    } catch {
+      /* ignore */
+    }
+    setLeaving(mode);
+    window.setTimeout(() => {
+      setOpen(false);
+      if (mode === "reclutador") router.push("/reclutador");
+    }, 650);
+  };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#05070d]/92 px-5 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-label={es ? "Elige cómo ver el portafolio" : "Choose how to see the portfolio"}
+        >
+          <motion.div
+            animate={
+              leaving
+                ? { scale: leaving === "reclutador" ? 0.92 : 1.06, opacity: 0, filter: "blur(6px)" }
+                : { scale: 1, opacity: 1, filter: "blur(0px)" }
+            }
+            transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full max-w-md text-center"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/img/DARKO.png" alt="" className="mx-auto w-24 rounded-full ring-2 ring-hud-cyan/50" />
+            <h2 className="mt-5 text-3xl font-bold tracking-tight text-white">
+              {es ? "¿Cómo quieres conocerme?" : "How do you want to meet me?"}
+            </h2>
+            <p className="mt-2 text-muted-foreground">
+              {es
+                ? "El mismo portafolio, dos formas de verlo. Puedes cambiar cuando quieras."
+                : "The same portfolio, two ways to see it. Switch anytime."}
+            </p>
+            <div className="mt-8 grid gap-3 text-left">
+              <button
+                type="button"
+                onClick={() => pick("explorar")}
+                className="group rounded-2xl border border-hud-cyan/40 bg-hud-cyan/10 p-5 transition hover:bg-hud-cyan/20"
+              >
+                <span className="flex items-center gap-3 text-xl font-bold text-white">
+                  <Rocket size={22} className="text-hud-cyan" aria-hidden />
+                  {es ? "Explorar Exordia" : "Explore Exordia"}
+                </span>
+                <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
+                  {es
+                    ? "Mi sistema solar: cada planeta es un proyecto, con tour guiado."
+                    : "My solar system: every planet is a project, with a guided tour."}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => pick("reclutador")}
+                className="group rounded-2xl border border-white/20 bg-white/[0.04] p-5 transition hover:bg-white/10"
+              >
+                <span className="flex items-center gap-3 text-xl font-bold text-white">
+                  <Briefcase size={22} className="text-white" aria-hidden />
+                  {es ? "Vista rápida" : "Quick view"}
+                </span>
+                <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
+                  {es
+                    ? "Para reclutadores: proyectos, métricas y contacto en 30 segundos."
+                    : "For recruiters: projects, metrics and contact in 30 seconds."}
+                </span>
+              </button>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
