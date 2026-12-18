@@ -31,7 +31,7 @@ export default function CertificationsWindow() {
             <div className="flex-1">
               <h4 className="text-base leading-snug font-bold text-foreground">{cert.name}</h4>
               <p className="text-base text-muted-foreground">
-                {cert.issuer} • {cert.date}
+                {cert.issuer}, {cert.date}
               </p>
               {cert.url && (
                 <Link

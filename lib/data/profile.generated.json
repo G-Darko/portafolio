@@ -808,6 +808,36 @@
               "title": "OpenAI",
               "icon": "https://api.g-darko.dev/icon/openai.svg"
             }
+          ],
+          "metrics": [
+            {
+              "value": "1,200+",
+              "label": {
+                "es": "usuarios registrados",
+                "en": "registered users"
+              }
+            },
+            {
+              "value": "246",
+              "label": {
+                "es": "suscripciones activas",
+                "en": "active subscriptions"
+              }
+            },
+            {
+              "value": "4.9",
+              "label": {
+                "es": "en App Store",
+                "en": "on the App Store"
+              }
+            },
+            {
+              "value": "5.0",
+              "label": {
+                "es": "en Google Play",
+                "en": "on Google Play"
+              }
+            }
           ]
         },
         {

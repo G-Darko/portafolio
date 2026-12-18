@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
-import { ChevronLeft, ChevronRight, Copy, Check, ExternalLink, X, Phone } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, Check, ExternalLink, X, Phone, Flame, GitPullRequest, FolderGit2, Users } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { getMissionCopy, getSubMissionCopy } from "@/lib/i18n/missionContent";
 import { missions, type SubMission } from "@/lib/data/missions";
@@ -199,6 +199,19 @@ function ProjectPanel({ body, project }: { body: NyxheimBody; project: SubMissio
             title={copy.title}
           />
         </Reveal>
+
+        {project.metrics && project.metrics.length > 0 && (
+          <Reveal>
+            <div className="grid grid-cols-2 overflow-hidden rounded-2xl border border-hud-border/70 bg-gradient-to-br from-hud-cyan/10 via-hud-bg/70 to-transparent sm:grid-cols-4">
+              {project.metrics.map((m, i) => (
+                <div key={m.value + m.label.es} className={`px-4 py-3 ${i % 2 === 1 ? "border-l border-hud-border/50" : ""} ${i >= 2 ? "border-t border-hud-border/50 sm:border-t-0" : ""} ${i > 0 ? "sm:border-l sm:border-hud-border/50" : ""}`}>
+                  <p className="font-mono text-2xl font-bold tracking-tight text-white">{m.value}</p>
+                  <p className="mt-0.5 font-mono text-[11px] tracking-wide text-hud-cyan uppercase">{locale === "en" ? m.label.en : m.label.es}</p>
+                </div>
+              ))}
+            </div>
+          </Reveal>
+        )}
 
         <Reveal>
           <SectionTitle>{t.nyxheim.summary}</SectionTitle>
@@ -523,6 +536,90 @@ function CvPanel() {
 
 /* ── Profile panel (Nyxheim station only — the sun does nothing) ── */
 
+
+interface GitData {
+  login: string;
+  since?: string;
+  totalContributions: number;
+  currentStreak: { length: number };
+  longestStreak: { length: number };
+  stars: number;
+  commits: number;
+  prs: number;
+  repos: number;
+  followers: number;
+  byYear: { year: number; contributions: number }[];
+  commitsByLanguage: { name: string; color: string; value: number }[];
+}
+
+/** Git history, same numbers as the GitHub README cards, from /api/git. */
+function GitSection() {
+  const { locale } = useTranslation();
+  const [git, setGit] = useState<GitData | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch("https://api.g-darko.dev/api/git")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (alive && d) setGit(d as GitData); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  if (!git) return null;
+  const es = locale !== "en";
+  const stats = [
+    { icon: Flame, value: String(git.currentStreak.length), label: es ? "días de racha" : "day streak" },
+    { icon: Flame, value: String(git.longestStreak.length), label: es ? "racha más larga" : "longest streak" },
+    { icon: FolderGit2, value: String(git.repos), label: es ? "repos" : "repos" },
+    { icon: GitPullRequest, value: String(git.prs), label: "PRs" },
+    { icon: Users, value: String(git.followers), label: es ? "seguidores" : "followers" },
+    { icon: GitPullRequest, value: git.commits.toLocaleString(), label: "commits" },
+  ];
+  const maxYear = Math.max(...git.byYear.map((y) => y.contributions), 1);
+  const totalLang = git.commitsByLanguage.reduce((a, l) => a + l.value, 0) || 1;
+  return (
+    <Reveal>
+      <SectionTitle>{es ? "Historia de Git" : "Git history"}</SectionTitle>
+      <div className="overflow-hidden rounded-2xl border border-hud-border/70 bg-gradient-to-br from-hud-cyan/10 via-hud-bg/70 to-transparent px-4 py-3">
+        <p className="font-mono text-3xl font-bold tracking-tight text-white">{git.totalContributions.toLocaleString()}</p>
+        <p className="font-mono text-[11px] tracking-wide text-hud-cyan uppercase">{es ? "contribuciones en GitHub" : "GitHub contributions"}</p>
+      </div>
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        {stats.map(({ icon: Icon, value, label }) => (
+          <div key={label} className="rounded-xl border border-hud-border/60 bg-hud-bg/60 px-2 py-2.5 text-center">
+            <Icon size={15} className="mx-auto text-hud-cyan" aria-hidden />
+            <p className="mt-1 font-mono text-lg leading-none font-bold text-white">{value}</p>
+            <p className="mt-1 text-[11px] leading-tight text-muted-foreground">{label}</p>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 space-y-1.5">
+        {git.byYear.map((y) => (
+          <div key={y.year} className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+            <span className="w-10">{y.year}</span>
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-hud-border/40">
+              <div className="h-full rounded-full bg-hud-cyan/80" style={{ width: `${(y.contributions / maxYear) * 100}%` }} />
+            </div>
+            <span className="w-12 text-right">{y.contributions.toLocaleString()}</span>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 flex h-2.5 overflow-hidden rounded-full">
+        {git.commitsByLanguage.slice(0, 6).map((l) => (
+          <div key={l.name} style={{ width: `${(l.value / totalLang) * 100}%`, backgroundColor: l.color }} title={l.name} />
+        ))}
+      </div>
+      <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+        {git.commitsByLanguage.slice(0, 4).map((l) => (
+          <span key={l.name} className="inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+            <span className="size-2 rounded-full" style={{ backgroundColor: l.color }} />
+            {l.name}
+          </span>
+        ))}
+      </div>
+    </Reveal>
+  );
+}
+
 function ProfilePanel() {
   const { t, locale } = useTranslation();
   const focus = useNyxheimStore((s) => s.focus);
@@ -563,6 +660,7 @@ function ProfilePanel() {
             })}
           </ul>
         </Reveal>
+        <GitSection />
         <Reveal>
           <SectionTitle>{t.nyxheim.links}</SectionTitle>
           <div className="flex flex-wrap gap-2">
