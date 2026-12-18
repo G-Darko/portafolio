@@ -29,6 +29,7 @@ import SkillIcon from "@/components/SkillIcon";
 import MissionMediaViewer from "@/components/missions/MissionMediaViewer";
 import ContactForm from "@/components/hud/ContactForm";
 import { ProjectLogo } from "./ProjectLogo";
+import { GuiaNotaMovil } from "./GuiaAstronauta";
 
 /** Section that reveals on scroll (opacity-only under reduced motion). */
 function Reveal({ children, id }: { children: ReactNode; id?: string }) {
@@ -837,6 +838,7 @@ export function NyxheimDetailPanel({ body }: { body: NyxheimBody }) {
         </button>
       </div>
 
+      <GuiaNotaMovil bodyId={body.id} />
       {content}
 
       <div aria-hidden className="h-2 shrink-0 bg-hud-bg/95" />

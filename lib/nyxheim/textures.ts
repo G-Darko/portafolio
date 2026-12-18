@@ -231,6 +231,35 @@ const DRAWERS: Record<PlanetTextureKind, (ctx: CanvasRenderingContext2D, w: numb
   },
 };
 
+
+/** Gas-giant finish, the La Estación look: wide horizontal bands of
+    light and shadow wrapped around the seam, fine grain, and a polar
+    gradient (bright top, dark bottom). Applied over every kind so the
+    surface reads as atmosphere, not paint. */
+function gasGiantFinish(ctx: CanvasRenderingContext2D, w: number, h: number, strength: number) {
+  for (let i = 0; i < 110; i++) {
+    const y = Math.random() * h;
+    const rx = 90 + Math.random() * 220;
+    const ry = 4 + Math.random() * 14;
+    ctx.globalAlpha = (0.03 + Math.random() * 0.1) * strength;
+    ctx.fillStyle = Math.random() > 0.45 ? "#ffffff" : "#000000";
+    for (const dx of [0, -w, w]) {
+      ctx.beginPath();
+      ctx.ellipse(Math.random() * w + dx, y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+  speckle(ctx, w, h, "#ffffff", Math.round(1400 * strength), 1.2);
+  speckle(ctx, w, h, "#000000", Math.round(1200 * strength), 1.2);
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, "rgba(255,255,255,0.20)");
+  g.addColorStop(0.5, "rgba(255,255,255,0)");
+  g.addColorStop(1, "rgba(0,0,0,0.28)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+}
+
 /** Draw each kind once and keep its canvas: the color map and the bump
     map must be two views of the SAME drawing, or the relief would not
     match the surface. */
@@ -245,6 +274,7 @@ function getPlanetCanvas(kind: PlanetTextureKind): HTMLCanvasElement {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Nyxheim: canvas 2d unavailable");
   DRAWERS[kind](ctx, 512, 256);
+  gasGiantFinish(ctx, 512, 256, kind === "notebook" || kind === "containers" || kind === "paper" ? 0.35 : 1);
   canvasCache.set(kind, canvas);
   return canvas;
 }
