@@ -7,7 +7,7 @@ import { ACTIVE_ERA_ID, ERAS } from "@/lib/eras";
 
 export const SITE_URL = SITE_URL_SLASH.replace(/\/+$/, "");
 export const FULL_NAME = "Isaac Gael Uribe Ortiz";
-export const SITE_NAME = "G-Darko · Gael Uribe";
+export const SITE_NAME = "G-Darko, Gael Uribe";
 export const JOB_TITLE = "Full-Stack Developer";
 export const DEFAULT_TITLE = `${FULL_NAME} | ${JOB_TITLE}`;
 export const DEFAULT_DESCRIPTION =

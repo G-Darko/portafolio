@@ -118,7 +118,7 @@ const es = {
       connecting: "conectando",
       online: "online",
       ready: "Sesión lista. Escribe 'help' para ver comandos.",
-      hint: "↑↓ historial · Tab autocompletar · clear limpiar",
+      hint: "↑↓ historial  Tab autocompletar  clear limpiar",
       boot: [
         "[OK] Enlace seguro TLS 1.3",
         "[OK] Módulos del sistema cargados",
@@ -127,9 +127,9 @@ const es = {
       ],
       help: [
         "Comandos disponibles:",
-        "  help · about · stack · cv · github · progress · status",
-        "  missions · mission · brief · open · lang · palette",
-        "  whoami · date · knights · hack · clear",
+        "  help  about  stack  cv  github  progress  status",
+        "  missions  mission  brief  open  lang  palette",
+        "  whoami  date  knights  hack  clear",
       ],
       about:
         "G-Darko — Ingeniero en Tecnologías de la Información. Next.js | React Native | Laravel | Linux. Construyendo SaaS y experiencias móviles.",
@@ -169,7 +169,7 @@ const es = {
       missionOpening: "Abriendo operación",
       briefOpening: "Briefing cargado",
       knightsStart: "Iniciando Defensa G-Core…",
-      whoami: "g-darko — desarrollador web · gdarko@hud.local",
+      whoami: "g-darko — desarrollador web  gdarko@hud.local",
       datePrefix: "Sistema:",
     },
     minigame: {
@@ -443,7 +443,7 @@ const en: Copy = {
       connecting: "connecting",
       online: "online",
       ready: "Session ready. Type 'help' for commands.",
-      hint: "↑↓ history · Tab autocomplete · clear to reset",
+      hint: "↑↓ history  Tab autocomplete  clear to reset",
       boot: [
         "[OK] Secure TLS 1.3 link",
         "[OK] System modules loaded",
@@ -452,9 +452,9 @@ const en: Copy = {
       ],
       help: [
         "Available commands:",
-        "  help · about · stack · cv · github · progress · status",
-        "  missions · mission · brief · open · lang · palette",
-        "  whoami · date · knights · hack · clear",
+        "  help  about  stack  cv  github  progress  status",
+        "  missions  mission  brief  open  lang  palette",
+        "  whoami  date  knights  hack  clear",
       ],
       about:
         "G-Darko — Information Technology Engineer. Next.js | React Native | Laravel | Linux. Building SaaS and mobile experiences.",
@@ -494,7 +494,7 @@ const en: Copy = {
       missionOpening: "Opening operation",
       briefOpening: "Briefing loaded",
       knightsStart: "Starting G-Core Defense…",
-      whoami: "g-darko — web developer · gdarko@hud.local",
+      whoami: "g-darko — web developer  gdarko@hud.local",
       datePrefix: "System:",
     },
     minigame: {
