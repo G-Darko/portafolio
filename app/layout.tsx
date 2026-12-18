@@ -7,6 +7,7 @@ import { DEFAULT_PALETTE_ID, PALETTE_IDS } from "@/lib/theme/hud-color-presets";
 import { EraTravelProvider } from "@/components/eras/EraTravel";
 import { LocaleBootstrap } from "@/components/LocaleBootstrap";
 import { SkipLink } from "@/components/SkipLink";
+import { ChunkReload } from "@/components/ChunkReload";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -94,6 +95,7 @@ export default function RootLayout({
           <style>{`html.locale-pending body { visibility: visible; }`}</style>
         </noscript>
         <LocaleBootstrap />
+        <ChunkReload />
         <SkipLink />
         {/* Reduced motion: motion/* animations collapse to opacity-only,
             instant fades instead of spatial movement. */}
