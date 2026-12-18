@@ -130,7 +130,7 @@ export default function NyxheimSettings() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.96 }}
             transition={{ duration: 0.18 }}
-            className="absolute right-0 top-full z-300 mt-2 w-72 rounded-lg border border-hud-border bg-hud-bg/95 p-3 shadow-[0_0_24px_color-mix(in_oklch,var(--hud-cyan)_12%,transparent)] backdrop-blur-xl"
+            className="absolute right-0 top-full z-300 mt-2 max-h-[calc(100dvh-7rem)] w-72 touch-pan-y overflow-y-auto overscroll-contain rounded-lg border border-hud-border bg-hud-bg/95 p-3 shadow-[0_0_24px_color-mix(in_oklch,var(--hud-cyan)_12%,transparent)] backdrop-blur-xl"
           >
             <div className="space-y-4">
               <div>

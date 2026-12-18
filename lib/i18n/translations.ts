@@ -61,9 +61,9 @@ const es = {
     },
     notFound: {
       code: "404",
-      title: "Señal perdida",
-      body: "Esta ruta no existe en el HUD. Vuelve al portafolio o abre el CV.",
-      home: "← Portafolio",
+      title: "Planeta no encontrado",
+      body: "Esta órbita no existe en Exordia. El astronauta tampoco sabe cómo llegaste aquí, pero sí sabe volver.",
+      home: "Volver al sistema",
       cv: "Ver CV",
     },
     profile: {
@@ -386,8 +386,8 @@ const en: Copy = {
     },
     notFound: {
       code: "404",
-      title: "Signal lost",
-      body: "This route is not on the HUD. Return to the portfolio or open the CV.",
+      title: "Planet not found",
+      body: "This orbit does not exist in Exordia. The astronaut does not know how you got here either, but he knows the way back.",
       home: "← Portfolio",
       cv: "View CV",
     },

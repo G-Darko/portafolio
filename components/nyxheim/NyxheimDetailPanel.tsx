@@ -49,15 +49,16 @@ function Reveal({ children, id }: { children: ReactNode; id?: string }) {
 
 function SectionTitle({ children }: { children: ReactNode }) {
   return (
-    <h3 className="font-mono text-xs tracking-[0.2em] text-hud-cyan uppercase md:text-sm">
+    <h3 className="flex items-center gap-3 font-mono text-xs font-bold tracking-[0.25em] text-hud-cyan uppercase md:text-sm">
       {children}
+      <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-hud-cyan/40 to-transparent" />
     </h3>
   );
 }
 
 function Chip({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-hud-border/70 bg-hud-bg/70 px-2.5 py-1 text-sm text-foreground">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-hud-border/70 bg-white/5 px-3 py-1.5 text-sm font-medium text-foreground">
       {children}
     </span>
   );
@@ -883,7 +884,10 @@ export function NyxheimDetailPanel({ body }: { body: NyxheimBody }) {
       aria-modal={narrow}
       aria-labelledby="nyx-panel-title"
       className="pointer-events-auto absolute z-30 flex flex-col overflow-hidden rounded-2xl border border-hud-border/80 bg-hud-bg/85 shadow-[0_0_40px_oklch(0.65_0.18_255/0.18)] backdrop-blur-xl max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[calc(55vh+2.75rem)] max-md:rounded-b-none max-md:[padding-bottom:env(safe-area-inset-bottom)] md:top-20 md:right-4 md:bottom-24 md:w-[min(30rem,44vw)]"
-      style={{ boxShadow: `0 0 48px ${body.color}30, 0 0 40px oklch(0.65 0.18 255 / 0.15)` }}
+      style={{
+        boxShadow: `0 0 48px ${body.color}30, 0 0 40px oklch(0.65 0.18 255 / 0.15)`,
+        background: `radial-gradient(120% 320px at 50% -60px, ${body.color}38, transparent 70%), linear-gradient(180deg, ${body.color}12, transparent 260px), oklch(0.15 0.02 260 / 0.92)`,
+      }}
     >
       {/* Orbit accent: the panel is part of the world — its top edge glows
           with the focused body's own color. */}
@@ -896,17 +900,17 @@ export function NyxheimDetailPanel({ body }: { body: NyxheimBody }) {
       />
       {/* Bottom-sheet grab handle, mobile only. */}
       <div aria-hidden className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-hud-border md:hidden" />
-      <div className="flex items-center justify-between gap-2 border-b border-hud-border/60 px-4 py-2.5">
+      <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-2">
         <div className="flex min-w-0 items-center gap-2.5">
           {/* Shared element: the dock chip flies here. */}
           <motion.span
             layoutId={`nyx-chip-${body.id}`}
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-mono text-xs font-bold"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl font-mono text-base font-bold ring-1 ring-white/15"
             style={{ backgroundColor: `${body.color}22`, color: body.color }}
           >
             {body.projectSlug ? (
-              <ProjectLogo slug={body.projectSlug} label={title} color={body.color} size={28} />
+              <ProjectLogo slug={body.projectSlug} label={title} color={body.color} size={40} />
             ) : (
               title.charAt(0)
             )}
@@ -915,7 +919,7 @@ export function NyxheimDetailPanel({ body }: { body: NyxheimBody }) {
             <span className="block font-mono text-xs tracking-[0.2em] text-hud-cyan uppercase">
               {t.nyxheim.systemName}
             </span>
-            <h2 id="nyx-panel-title" className="truncate text-base leading-snug font-bold tracking-[0.12em] text-foreground">
+            <h2 id="nyx-panel-title" className="truncate text-xl leading-tight font-bold tracking-tight text-white">
               {title}
             </h2>
             {subtitle && (
