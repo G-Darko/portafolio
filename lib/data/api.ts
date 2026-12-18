@@ -79,6 +79,7 @@ export interface ApiProject {
   appStoreUrl?: string;
   /** Calificaciones de la tienda (0–5) de la app publicada. */
   ratings?: { ios?: number; android?: number };
+  metrics?: { value: string; label: { es: string; en: string } }[];
   tenantUrl?: string;
   images?: string[];
   video?: string;

@@ -520,7 +520,7 @@ export function GuiaNotaMovil({ bodyId }: { bodyId: string }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`/img/guia/${tourUi.pose}.webp`} alt="" className="w-9 shrink-0" />
           <p className="text-sm leading-relaxed text-white/90">
-            <span className="font-mono text-[11px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael · </span>
+            <span className="font-mono text-[11px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael </span>
             <span className="font-bold text-white">{tourUi.titulo}. </span>
             {tourUi.texto}
           </p>
@@ -553,7 +553,7 @@ export function GuiaNotaMovil({ bodyId }: { bodyId: string }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={`/img/guia/${exp.pose}.webp`} alt="" className="w-9 shrink-0" />
       <p className="text-sm leading-relaxed text-white/90">
-        <span className="font-mono text-[11px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael · </span>
+        <span className="font-mono text-[11px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael </span>
         {texto}
       </p>
       <button

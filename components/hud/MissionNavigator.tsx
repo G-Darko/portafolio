@@ -30,7 +30,7 @@ function MissionButtons({
         const readCount = mission.subMissions.filter((sm) =>
           readSubmissions.includes(sm.id)
         ).length;
-        const label = `${mission.rank} · ${readCount}/${mission.subMissions.length}`;
+        const label = `${mission.rank} ${readCount}/${mission.subMissions.length}`;
 
         if (layout === "dock") {
           return (

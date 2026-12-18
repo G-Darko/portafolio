@@ -47,7 +47,7 @@ function Role({ role, techLabel }: { role: CvRole; techLabel: string }) {
       {role.bullets.map((b) => (
         <View key={`${b.label}-${b.text.slice(0, 24)}`}>
           <View style={styles.bulletRow}>
-            <Text style={styles.bulletDot}>•</Text>
+            <Text style={styles.bulletDot}>–</Text>
             <Text style={styles.bulletText}>
               {b.label ? <Text style={styles.bold}>{b.label}: </Text> : null}
               {b.text}
@@ -125,10 +125,10 @@ export function CvPdfDocument({ content }: { content: CvContent }) {
           {content.certs.map((c) => (
             <Text key={c.title} style={styles.item}>
               <Text style={styles.bold}>{c.title}: </Text>
-              {c.org} · {c.date}
+              {c.org}, {c.date}
               {showCertLink(c, "pdf") && c.linkLabel ? (
                 <>
-                  {" · "}
+                  {", "}
                   <Link src={c.url} style={styles.link}>
                     {c.linkLabel}
                   </Link>

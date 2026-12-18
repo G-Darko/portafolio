@@ -181,7 +181,7 @@ export function CvView() {
               <li key={c.title}>
                 <strong className="text-foreground">{c.title}: </strong>
                 <span className="text-muted-foreground">
-                  {c.org} · {c.date}
+                  {c.org}, {c.date}
                 </span>
                 {showCertLink(c, "web") && (
                   <>
