@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, Globe } from "lucide-react";
+import { Briefcase, ChevronRight, Globe } from "lucide-react";
+import Link from "next/link";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { useLocaleStore } from "@/lib/store/useLocaleStore";
 import { useNyxheimStore } from "@/lib/nyxheim/useNyxheimStore";
@@ -155,6 +156,16 @@ export function NyxheimTopBar() {
             toggle: dark is the only mode. */}
         <div className="pointer-events-auto order-2 ml-auto flex items-center gap-1 md:order-3 md:ml-0">
           {/* Era switcher (Ronda 7): travel to another era of the portfolio. */}
+          <Link
+            href="/reclutador"
+            onClick={() => { try { localStorage.setItem("gdarko-mode", "reclutador"); } catch {} }}
+            className="flex h-11 items-center gap-1.5 rounded px-2 font-mono text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+            title={locale === "en" ? "Quick view for recruiters" : "Vista rápida para reclutadores"}
+            aria-label={locale === "en" ? "Quick view" : "Vista rápida"}
+          >
+            <Briefcase size={16} aria-hidden />
+            <span className="hidden sm:inline">{locale === "en" ? "Quick view" : "Vista rápida"}</span>
+          </Link>
           <EraSwitcher currentEra="exordia" variant="topbar" />
           <NyxheimSettings />
           <button
