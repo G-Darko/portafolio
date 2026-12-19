@@ -115,7 +115,7 @@ export default function RecruiterView() {
                 <ul className="mt-2 space-y-1.5">
                   {role.bullets.map((b) => (
                     <li key={b.label} className="leading-relaxed text-white/85">
-                      <span className="font-bold text-white">{b.label}:</span> {b.text}
+                      <span className="font-bold text-white">{b.label || (role.org.includes("Aerial") ? "WMS" : role.org.includes("Freelance") ? (es ? "Despacho contable" : "Accounting firm") : "")}:</span> {b.text}
                     </li>
                   ))}
                 </ul>
