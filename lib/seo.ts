@@ -185,7 +185,7 @@ export function listSitePaths(): string[] {
   const eraPaths = ERAS.filter((e) => e.id !== ACTIVE_ERA_ID && e.hasContent).flatMap((e) =>
     e.id === "hud" ? ["era/hud", ...hudSitePaths()] : [`era/${e.id}`]
   );
-  return ["/", ...destinations, ...skillPaths, "cv", ...eraPaths].map(canonicalPath);
+  return ["/", ...destinations, ...skillPaths, "cv", "reclutador", ...eraPaths].map(canonicalPath);
 }
 
 /** Sitemap paths of the HUD era (its home + main panels). */
