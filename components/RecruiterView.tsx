@@ -1,15 +1,57 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Download, Mail } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { getCvContent } from "@/lib/data/cv";
 import { missions } from "@/lib/data/missions";
 import { getMissionCopy, getSubMissionCopy } from "@/lib/i18n/missionContent";
-import { CONTACT_EMAIL, CV_PATH, GITHUB_URL, LINKEDIN_URL } from "@/lib/data/profile";
+import { CONTACT_EMAIL, GITHUB_URL, LINKEDIN_URL } from "@/lib/data/profile";
 
 
 const FEATURED = ["duplica", "skool", "black-sync"];
+
+
+function ContactRow({ es, cv, locale, className = "" }: { es: boolean; cv: ReturnType<typeof getCvContent>; locale: string; className?: string }) {
+  const [busy, setBusy] = useState(false);
+  const downloadPdf = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const [{ pdf }, { CvPdfDocument }] = await Promise.all([import("@react-pdf/renderer"), import("./cv/CvPdfDocument")]);
+      const blob = await pdf(<CvPdfDocument content={cv} />).toBlob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `CV-Gael-Uribe-${locale}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      window.location.href = "/cv";
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className={`flex flex-wrap gap-3 ${className}`}>
+      <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-hud-cyan px-5 py-2.5 font-mono text-sm font-bold text-[#0b1020] transition hover:brightness-110">
+        <Mail size={16} aria-hidden />
+        {CONTACT_EMAIL}
+      </a>
+      <button type="button" onClick={downloadPdf} disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 px-5 py-2.5 font-mono text-sm font-bold text-white transition hover:bg-white/10 disabled:opacity-60">
+        <Download size={16} aria-hidden />
+        {busy ? (es ? "Generando PDF" : "Generating PDF") : es ? "Descargar CV" : "Download CV"}
+      </button>
+      <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-5 py-2.5 font-mono text-sm font-bold text-white transition hover:bg-white/10">
+        LinkedIn
+      </a>
+      <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-5 py-2.5 font-mono text-sm font-bold text-white transition hover:bg-white/10">
+        GitHub
+      </a>
+    </div>
+  );
+}
 
 /** Recruiter mode: the same information as Exordia, flat and scannable
     in 30 seconds. Shareable at /reclutador for applications. */
@@ -47,22 +89,7 @@ export default function RecruiterView() {
 
         <p className="mt-6 text-lg leading-relaxed text-white/90">{cv.summary}</p>
 
-        <div className="mt-6 flex flex-wrap gap-3">
-          <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-hud-cyan px-5 py-2.5 font-mono text-sm font-bold text-[#0b1020] transition hover:brightness-110">
-            <Mail size={16} aria-hidden />
-            {CONTACT_EMAIL}
-          </a>
-          <Link href={CV_PATH} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/30 px-5 py-2.5 font-mono text-sm font-bold text-white transition hover:bg-white/10">
-            <Download size={16} aria-hidden />
-            {es ? "Descargar CV" : "Download CV"}
-          </Link>
-          <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-5 py-2.5 font-mono text-sm font-bold text-white transition hover:bg-white/10">
-            LinkedIn
-          </a>
-          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-white/30 px-5 py-2.5 font-mono text-sm font-bold text-white transition hover:bg-white/10">
-            GitHub
-          </a>
-        </div>
+        <ContactRow es={es} cv={cv} locale={locale} className="mt-6" />
 
         <section className="mt-12">
           <h2 className="font-mono text-sm font-bold tracking-[0.25em] text-hud-cyan uppercase">
@@ -154,10 +181,14 @@ export default function RecruiterView() {
           </div>
         </section>
 
-        <footer className="mt-14 border-t border-hud-border/50 pt-6 text-center">
-          <p className="text-muted-foreground">
+        <footer className="mt-14 border-t border-hud-border/50 pt-8">
+          <h2 className="text-center font-mono text-sm font-bold tracking-[0.25em] text-hud-cyan uppercase">
+            {es ? "Contacto" : "Contact"}
+          </h2>
+          <ContactRow es={es} cv={cv} locale={locale} className="mt-4 justify-center" />
+          <p className="mt-8 text-center text-muted-foreground">
             {es ? "¿Quieres la versión divertida?" : "Want the fun version?"}{" "}
-            <Link href="/" className="font-bold text-hud-cyan hover:underline">
+            <Link href="/" onClick={() => { try { localStorage.setItem("gdarko-mode", "explorar"); } catch {} }} className="font-bold text-hud-cyan hover:underline">
               {es ? "Entra a Exordia" : "Enter Exordia"}
             </Link>
           </p>
