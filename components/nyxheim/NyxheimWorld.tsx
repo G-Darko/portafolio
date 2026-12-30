@@ -10,10 +10,12 @@ import { framingFov } from "@/lib/nyxheim/cameraFraming";
 import { NyxheimScene } from "./NyxheimScene";
 import { NyxheimDock } from "./NyxheimDock";
 import { NyxheimDetailPanel, AvatarImg } from "./NyxheimDetailPanel";
+import { UniverseHistoryPanel } from "./UniverseHistoryPanel";
 import { NyxheimTopBar } from "./NyxheimTopBar";
 import { GuiaAstronauta } from "./GuiaAstronauta";
 import { useNyxheimRouting } from "./useNyxheimRouting";
 import { getNyxheimBody } from "@/lib/nyxheim/bodies";
+import { getSystem } from "@/lib/nyxheim/systems";
 import { useHUDStore } from "@/lib/store/useHUDStore";
 import { hasAmbientInteracted, noteAmbientGesture, setAmbientEnabled, startAmbient, stopAmbient } from "@/lib/audio/ambient";
 import HudStatusDot from "@/components/hud/HudStatusDot";
@@ -63,6 +65,9 @@ function OverviewCard() {
       </p>
       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-muted-foreground md:text-sm">
         <span className="whitespace-nowrap">
+          <strong className="text-hud-cyan">{NYXHEIM_STATS.missions}</strong> {t.nyxheim.systems}
+        </span>
+        <span className="whitespace-nowrap">
           <strong className="text-hud-cyan">{NYXHEIM_STATS.projects}</strong> {t.nyxheim.projects}
         </span>
         <span className="whitespace-nowrap">
@@ -100,10 +105,14 @@ export default function NyxheimWorld() {
   const reduced = usePrefersReducedMotion();
   const aspect = useViewportAspect();
   const focusedId = useNyxheimStore((s) => s.focusedId);
+  const systemId = useNyxheimStore((s) => s.systemId);
   const overviewOpen = useNyxheimStore((s) => s.overviewOpen);
+  const historyOpen = useNyxheimStore((s) => s.historyOpen);
+  const closeHistory = useNyxheimStore((s) => s.closeHistory);
   const goOverview = useNyxheimStore((s) => s.goOverview);
+  const goUniverse = useNyxheimStore((s) => s.goUniverse);
   const toggleOverview = useNyxheimStore((s) => s.toggleOverview);
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const wrapperRef = useRef<HTMLDivElement>(null);
   // Pause the WebGL loop when the tab is hidden or the world is offscreen,
   // same pattern as TechSphere.
@@ -143,6 +152,11 @@ export default function NyxheimWorld() {
       if (e.key !== "Escape") return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      if (historyOpen) {
+        e.preventDefault();
+        closeHistory();
+        return;
+      }
       if (focusedId) {
         e.preventDefault();
         goOverview();
@@ -151,11 +165,16 @@ export default function NyxheimWorld() {
       if (overviewOpen) {
         e.preventDefault();
         toggleOverview();
+        return;
+      }
+      if (systemId) {
+        e.preventDefault();
+        goUniverse();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [focusedId, overviewOpen, goOverview, toggleOverview]);
+  }, [focusedId, systemId, overviewOpen, historyOpen, goOverview, goUniverse, toggleOverview, closeHistory]);
 
   // Ambient drone: browsers block audio until the user interacts, so it
   // only starts on the first pointer/key gesture — and only if background
@@ -192,12 +211,13 @@ export default function NyxheimWorld() {
   }, []);
 
   const focusedBody = focusedId ? getNyxheimBody(focusedId) : undefined;
+  const system = getSystem(systemId);
 
   return (
     <div ref={wrapperRef} className="absolute inset-0 overflow-hidden bg-[#05070d]">
       <Canvas
         aria-hidden
-        camera={{ position: [0, 9, 34], fov: framingFov(aspect), near: 0.1, far: 400 }}
+        camera={{ position: [0, 30, 98], fov: framingFov(aspect), near: 0.1, far: 600 }}
         dpr={[1, 2]}
         gl={{ antialias: true }}
         frameloop={frameloop}
@@ -217,9 +237,36 @@ export default function NyxheimWorld() {
           </AnimatePresence>
         </div>
 
+        {/* Inside a system with no panel open: where you are and the
+            way back out to the universe. */}
+        {system && !focusedBody && (
+          <div className="absolute top-28 left-3 md:top-16 md:left-6">
+            <button
+              type="button"
+              onClick={() => goUniverse()}
+              className="hud-focus-ring pointer-events-auto flex min-h-11 items-center gap-2 rounded-full border border-hud-border/60 bg-hud-bg/60 px-3 py-2 font-mono text-xs font-bold text-foreground backdrop-blur-xl transition-colors hover:border-hud-cyan/50"
+            >
+              <span aria-hidden>←</span>
+              {t.nyxheim.universe}
+              <span aria-hidden className="text-muted-foreground">/</span>
+              <span
+                aria-hidden
+                className="h-2 w-2 rounded-full"
+                style={{ backgroundColor: system.starColor, boxShadow: `0 0 8px ${system.starColor}` }}
+              />
+              {system.name[locale]}
+            </button>
+          </div>
+        )}
+        {!system && !focusedBody && !overviewOpen && !historyOpen && (
+          <p className="absolute bottom-24 left-1/2 hidden -translate-x-1/2 font-mono text-xs text-muted-foreground md:block">
+            {t.nyxheim.enterSystemHint}
+          </p>
+        )}
+
         {/* Keyboard hint: only with no panel open — with a panel it would
             slide under the panel's edge. */}
-        {!focusedBody && (
+        {!focusedBody && !historyOpen && (
           <p className="absolute right-3 bottom-24 hidden font-mono text-xs text-muted-foreground md:right-6 md:bottom-24 md:block">
             {t.nyxheim.hintKeys}
           </p>
@@ -230,7 +277,7 @@ export default function NyxheimWorld() {
             wider than the screen, which used to clip at both edges. */}
         <div
           className={`absolute inset-x-3 bottom-3 z-40 flex justify-center md:inset-x-auto md:bottom-6 md:left-1/2 md:-translate-x-1/2 ${
-            focusedBody ? "max-md:hidden" : ""
+            focusedBody || historyOpen ? "max-md:hidden" : ""
           }`}
           style={{ paddingBottom: "max(0px, env(safe-area-inset-bottom))" }}
         >
@@ -245,7 +292,11 @@ export default function NyxheimWorld() {
         <GuiaAstronauta />
 
         <AnimatePresence mode="wait">
-          {focusedBody && <NyxheimDetailPanel key={focusedBody.id} body={focusedBody} />}
+          {focusedBody ? (
+            <NyxheimDetailPanel key={focusedBody.id} body={focusedBody} />
+          ) : historyOpen ? (
+            <UniverseHistoryPanel key="historia" />
+          ) : null}
         </AnimatePresence>
         </main>
       </div>

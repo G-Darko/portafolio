@@ -1,6 +1,7 @@
 /**
- * Nyxheim system map: every body in the 3D world, derived from the API
- * profile snapshot. No project, skill or certification is invented here:
+ * Exordia universe map: every body in the 3D world, derived from the
+ * API profile snapshot. Project bodies orbit their system's star
+ * (see `lib/nyxheim/systems`); universe bodies orbit the center. No project, skill or certification is invented here:
  * project bodies come from `missions` (via lib/data/missions), the
  * constellation from `buildSkills` (31 skills, no Prisma — it is not in
  * the data), the cert ring from `getCertifications`.
@@ -22,8 +23,10 @@ export type NyxheimBodyKind =
   | "station"
   | "planet"
   | "moon"
-  | "satellite"
   | "minor"
+  // Non-project bodies are artificial satellites around Nyxheim at
+  // universe level (panels, antenna, beacon), never planets and never
+  // inside a system. Their kinds stay distinct for panel and labels.
   | "certs"
   | "cv"
   | "contact"
@@ -155,19 +158,22 @@ const BODIES: (NyxheimBody | undefined)[] = [
     kind: "station",
     labelKey: "base",
     color: "#67e8f9",
-    size: 0.9,
-    orbitRadius: 6.5,
+    // Universe centerpiece: big enough to read as the central station
+    // from the universe view, still well inside its entourage orbits
+    // (CV/contact/certs at 6+), so it never covers a galaxy.
+    size: 2.15,
+    orbitRadius: 0,
     orbitAngle: 0.6,
-    orbitSpeed: 0.02,
-    orbitY: 0.8,
+    orbitSpeed: 0,
+    orbitY: 0,
     spinSpeed: 0.3,
     texture: "metal",
     dock: true,
   },
-  projectBody("black-sheep", "black-sync", "satellite", {
+  projectBody("black-sheep", "black-sync", "minor", {
     color: "#cbd5e1",
     size: 0.7,
-    orbitRadius: 8.5,
+    orbitRadius: 7,
     orbitAngle: 2.4,
     orbitSpeed: 0.03,
     orbitY: -0.6,
@@ -178,7 +184,7 @@ const BODIES: (NyxheimBody | undefined)[] = [
   projectBody("black-sheep", "duplica", "planet", {
     color: "#2dd4bf",
     size: 2.3,
-    orbitRadius: 11,
+    orbitRadius: 10,
     orbitAngle: 4.0,
     orbitSpeed: 0.012,
     orbitY: 0,
@@ -193,7 +199,7 @@ const BODIES: (NyxheimBody | undefined)[] = [
     kind: "certs",
     color: "#fbbf24",
     size: 0.9,
-    orbitRadius: 13.5,
+    orbitRadius: 6,
     orbitAngle: 1.2,
     orbitSpeed: 0.016,
     orbitY: 1.2,
@@ -204,7 +210,7 @@ const BODIES: (NyxheimBody | undefined)[] = [
   projectBody("black-sheep", "skool", "planet", {
     color: "#f8fafc",
     size: 1.5,
-    orbitRadius: 15,
+    orbitRadius: 13.5,
     orbitAngle: 5.2,
     orbitSpeed: 0.014,
     orbitY: -0.8,
@@ -215,7 +221,7 @@ const BODIES: (NyxheimBody | undefined)[] = [
   projectBody("black-sheep", "krkn", "planet", {
     color: "#f97316",
     size: 1.4,
-    orbitRadius: 18.5,
+    orbitRadius: 16.5,
     orbitAngle: 2.9,
     orbitSpeed: 0.011,
     orbitY: 0.6,
@@ -223,12 +229,45 @@ const BODIES: (NyxheimBody | undefined)[] = [
     texture: "containers",
     dock: true,
   }),
+  projectBody("ni-tan-tan", "ntt-landing", "planet", {
+    color: "#fb7185",
+    size: 1.5,
+    orbitRadius: 8,
+    orbitAngle: 1.4,
+    orbitSpeed: 0.014,
+    orbitY: 0.4,
+    spinSpeed: 0.22,
+    texture: "notebook",
+    dock: true,
+  }),
+  projectBody("ni-tan-tan", "number-rush", "planet", {
+    color: "#38bdf8",
+    size: 1.1,
+    orbitRadius: 12,
+    orbitAngle: 3.8,
+    orbitSpeed: 0.011,
+    orbitY: -0.6,
+    spinSpeed: 0.25,
+    texture: "rock",
+    dock: false,
+  }),
+  projectBody("ni-tan-tan", "ultima-emision", "planet", {
+    color: "#a78bfa",
+    size: 1.25,
+    orbitRadius: 16,
+    orbitAngle: 5.5,
+    orbitSpeed: 0.009,
+    orbitY: 0.8,
+    spinSpeed: 0.18,
+    texture: "rock",
+    dock: false,
+  }),
   {
     id: "cv",
     kind: "cv",
     color: "#e2e8f0",
     size: 1.0,
-    orbitRadius: 20,
+    orbitRadius: 8.5,
     orbitAngle: 0.2,
     orbitSpeed: 0.013,
     orbitY: -1.0,
@@ -239,7 +278,7 @@ const BODIES: (NyxheimBody | undefined)[] = [
   projectBody("academia", "aerial-depot", "minor", {
     color: "#f59e0b",
     size: 1.1,
-    orbitRadius: 21.5,
+    orbitRadius: 8.5,
     orbitAngle: 3.6,
     orbitSpeed: 0.01,
     orbitY: 0.4,
@@ -250,7 +289,7 @@ const BODIES: (NyxheimBody | undefined)[] = [
   projectBody("academia", "yiza", "minor", {
     color: "#84cc16",
     size: 1.0,
-    orbitRadius: 23.5,
+    orbitRadius: 11.5,
     orbitAngle: 5.6,
     orbitSpeed: 0.009,
     orbitY: -0.4,
@@ -263,7 +302,7 @@ const BODIES: (NyxheimBody | undefined)[] = [
     kind: "contact",
     color: "#22d3ee",
     size: 0.8,
-    orbitRadius: 24.5,
+    orbitRadius: 11,
     orbitAngle: 1.8,
     orbitSpeed: 0.015,
     orbitY: 1.4,
@@ -274,7 +313,7 @@ const BODIES: (NyxheimBody | undefined)[] = [
   projectBody("black-sheep", "rnme", "minor", {
     color: "#a78bfa",
     size: 0.8,
-    orbitRadius: 26,
+    orbitRadius: 19.5,
     orbitAngle: 4.4,
     orbitSpeed: 0.008,
     orbitY: 0.8,
@@ -285,7 +324,7 @@ const BODIES: (NyxheimBody | undefined)[] = [
   projectBody("black-sheep", "cpmx", "minor", {
     color: "#38bdf8",
     size: 0.7,
-    orbitRadius: 27.5,
+    orbitRadius: 22,
     orbitAngle: 0.9,
     orbitSpeed: 0.008,
     orbitY: -1.2,
@@ -293,10 +332,10 @@ const BODIES: (NyxheimBody | undefined)[] = [
     texture: "rock",
     dock: false,
   }),
-  projectBody("freelance", "leamsi", "minor", {
+  projectBody("academia", "leamsi", "minor", {
     color: "#f472b6",
     size: 0.7,
-    orbitRadius: 29,
+    orbitRadius: 14,
     orbitAngle: 3.1,
     orbitSpeed: 0.007,
     orbitY: 1.0,
@@ -307,7 +346,7 @@ const BODIES: (NyxheimBody | undefined)[] = [
   projectBody("academia", "tienko", "minor", {
     color: "#fb923c",
     size: 0.65,
-    orbitRadius: 30.5,
+    orbitRadius: 16.5,
     orbitAngle: 5.9,
     orbitSpeed: 0.007,
     orbitY: -0.8,
@@ -318,7 +357,7 @@ const BODIES: (NyxheimBody | undefined)[] = [
   projectBody("academia", "postgrados", "minor", {
     color: "#94a3b8",
     size: 0.65,
-    orbitRadius: 32,
+    orbitRadius: 19,
     orbitAngle: 2.2,
     orbitSpeed: 0.006,
     orbitY: 0.6,
@@ -345,8 +384,8 @@ const BODIES: (NyxheimBody | undefined)[] = [
     labelKey: "erebo",
     color: "#fb923c",
     size: 2.2,
-    orbitRadius: 36,
-    orbitAngle: 0.9,
+    orbitRadius: 50,
+    orbitAngle: 3.3,
     orbitSpeed: 0.004,
     orbitY: 1.0,
     spinSpeed: 0.05,
@@ -381,20 +420,27 @@ export const DOCK_BODIES: NyxheimBody[] = NYXHEIM_BODIES.filter((b) => b.dock);
  */
 const NAV_CYCLE_IDS = [
   "base",
+  // Black Sheep Labs
   "project-black-sync",
   "project-duplica",
-  "certificaciones",
   "project-skool",
   "project-krkn",
-  "cv",
-  "project-aerial-depot",
-  "project-yiza",
-  "contacto",
   "project-rnme",
   "project-cpmx",
+  // Ni Tan Tan Studios
+  "project-ntt-landing",
+  "project-number-rush",
+  "project-ultima-emision",
+  // Génesis
+  "project-aerial-depot",
+  "project-yiza",
   "project-leamsi",
   "project-tienko",
   "project-postgrados",
+  // Universe bodies
+  "certificaciones",
+  "cv",
+  "contacto",
   "sinistra",
   "erebo",
 ];
@@ -463,13 +509,13 @@ export const CONSTELLATION_STARS = buildSkills.map((skill) => ({
 }));
 
 /** Fallback camera target for Sinistra when no star position is live yet. */
-export const SINISTRA_CENTER: [number, number, number] = [0, 7, -18];
+export const SINISTRA_CENTER: [number, number, number] = [0, 18, -46];
 
 /** Live world positions of the Sinistra stars (one per skill, same order
     as CONSTELLATION_STARS), written every frame by the constellation and
     read by the camera rig (focus centroid) and the connection lines. */
 export const liveStarPositions: THREE.Vector3[] = CONSTELLATION_STARS.map(
-  () => new THREE.Vector3(0, 7, -18)
+  () => new THREE.Vector3(0, 18, -46)
 );
 
 /** Total missions / projects, for the overview panel. */

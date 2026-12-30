@@ -187,7 +187,7 @@ const ROLE_SPECS: CvRoleSpec[] = [
   {
     title: L("Desarrollador web", "Web Developer"),
     org: L("Freelance", "Freelance"),
-    period: { mission: "freelance" },
+    period: { mission: "academia", project: "leamsi" },
     bullets: [
       {
         text: L(

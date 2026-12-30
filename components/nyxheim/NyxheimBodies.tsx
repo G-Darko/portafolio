@@ -24,6 +24,11 @@ import {
   getRingTexture,
 } from "@/lib/nyxheim/textures";
 import { useNyxheimStore } from "@/lib/nyxheim/useNyxheimStore";
+import {
+  NYXHEIM_SYSTEMS,
+  systemIdOfBody,
+  type NyxheimSystem,
+} from "@/lib/nyxheim/systems";
 import { isCoarsePointer, useNarrowViewport, useNyxheimSettings } from "@/lib/nyxheim/useNyxheimSettings";
 
 /** Surface recipe per texture kind: base roughness (the roughness map
@@ -154,10 +159,17 @@ function BodyLabel({ body }: { body: NyxheimBody }) {
   const setHovered = useNyxheimStore((s) => s.setHovered);
   const focusedId = useNyxheimStore((s) => s.focusedId);
   const hoveredId = useNyxheimStore((s) => s.hoveredId);
+  const systemId = useNyxheimStore((s) => s.systemId);
   const overviewOpen = useNyxheimStore((s) => s.overviewOpen);
   const labelMode = useNyxheimSettings((s) => s.labelMode);
   const narrow = useNarrowViewport();
   const focused = focusedId === body.id;
+  // At universe level the system star carries the name; planet tags
+  // would overlap across systems. Hover still reveals a planet name,
+  // and inside its system every tag follows the label mode as before.
+  if (body.missionId && systemId !== body.missionId && hoveredId !== body.id) {
+    return null;
+  }
   // Labels never paint above a panel or the welcome card: drei Html
   // elements sit in a higher z-range and used to cover their text. In
   // "hover" mode (default) only the hovered body's label is shown, so
@@ -328,6 +340,97 @@ function CertDots({ reduced }: { reduced: boolean }) {
   );
 }
 
+/**
+ * Artificial satellite: everything that is not a project (CV, contact,
+ * certifications) is human-made hardware orbiting Nyxheim at universe
+ * level, never a planet and never inside a system. Solar panel wings,
+ * a foil-wrapped bus in the body color, an antenna mast with a blinking
+ * beacon. Certifications keep their 7 gold dots around the satellite.
+ */
+function ArtificialSatellite({ body, reduced }: { body: NyxheimBody; reduced: boolean }) {
+  const beaconRef = useRef<THREE.MeshBasicMaterial>(null);
+  const s = body.size;
+  useFrame(({ clock }) => {
+    if (beaconRef.current) {
+      beaconRef.current.opacity = reduced
+        ? 0.9
+        : 0.35 + 0.65 * Math.abs(Math.sin(clock.elapsedTime * 2.2));
+    }
+  });
+  const panelCells = [-1, 1].flatMap((side) =>
+    [0, 1, 2].map((i) => ({ side, x: side * (s * 0.95 + i * s * 0.62) }))
+  );
+  return (
+    <group rotation-z={0.18}>
+      {/* Bus: metal box with a foil band in the body color. */}
+      <mesh>
+        <boxGeometry args={[s * 0.85, s * 0.85, s * 0.85]} />
+        <meshStandardMaterial color="#cbd5e1" roughness={0.35} metalness={0.85} />
+      </mesh>
+      <mesh>
+        <boxGeometry args={[s * 0.9, s * 0.34, s * 0.9]} />
+        <meshStandardMaterial
+          color={body.color}
+          emissive={body.color}
+          emissiveIntensity={0.25}
+          roughness={0.45}
+          metalness={0.6}
+        />
+      </mesh>
+      {body.kind === "cv" && (
+        /* The document plate on the bus: this satellite carries the CV. */
+        <mesh position={[0, 0, s * 0.46]} rotation-z={-0.12}>
+          <boxGeometry args={[s * 0.55, s * 0.7, 0.04]} />
+          <meshStandardMaterial color="#ffffff" roughness={0.9} metalness={0} />
+        </mesh>
+      )}
+      {/* Solar wings: three blue cells per side on a boom. */}
+      <mesh rotation-z={Math.PI / 2}>
+        <cylinderGeometry args={[0.045, 0.045, s * 4.6, 8]} />
+        <meshStandardMaterial color="#94a3b8" roughness={0.4} metalness={0.8} />
+      </mesh>
+      {panelCells.map(({ side, x }, i) => (
+        <mesh key={i} position={[x, 0, 0]}>
+          <boxGeometry args={[s * 0.56, 0.05, s * 0.95]} />
+          <meshStandardMaterial
+            color={side < 0 ? "#1e40af" : "#1d4ed8"}
+            emissive="#1d4ed8"
+            emissiveIntensity={0.18}
+            roughness={0.35}
+            metalness={0.5}
+          />
+        </mesh>
+      ))}
+      {/* Antenna mast, dish and blinking beacon in the body color. */}
+      <mesh position={[0, s * 0.85, 0]}>
+        <cylinderGeometry args={[0.035, 0.035, s * 0.9, 8]} />
+        <meshStandardMaterial color="#e2e8f0" roughness={0.4} metalness={0.7} />
+      </mesh>
+      <mesh position={[0, s * 1.05, 0]} rotation-x={Math.PI}>
+        <coneGeometry args={[s * 0.42, s * 0.3, 24, 1, true]} />
+        <meshStandardMaterial
+          color="#e2e8f0"
+          roughness={0.35}
+          metalness={0.75}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+      <mesh position={[0, s * 1.38, 0]}>
+        <sphereGeometry args={[0.11, 12, 12]} />
+        <meshBasicMaterial ref={beaconRef} color={body.color} transparent />
+      </mesh>
+      {body.kind === "contact" && (
+        /* Signal rings around the beacon: this satellite transmits. */
+        <mesh position={[0, s * 1.38, 0]} rotation-x={Math.PI / 2.4}>
+          <torusGeometry args={[s * 0.55, 0.03, 8, 48]} />
+          <meshBasicMaterial color={body.color} transparent opacity={0.55} />
+        </mesh>
+      )}
+      {body.kind === "certs" && <CertDots reduced={reduced} />}
+    </group>
+  );
+}
+
 function BodyMesh({ body, reduced }: { body: NyxheimBody; reduced: boolean }) {
   const groupRef = useRef<THREE.Group>(null);
   const spinRef = useRef<THREE.Group>(null);
@@ -477,69 +580,39 @@ function BodyMesh({ body, reduced }: { body: NyxheimBody; reduced: boolean }) {
         ) : body.kind === "station" ? (
           <>
             <mesh rotation-x={Math.PI / 2}>
-              <torusGeometry args={[body.size, 0.14, 12, 48]} />
-              <meshStandardMaterial color={body.color} roughness={0.4} metalness={0.7} />
+              <torusGeometry args={[body.size, 0.2, 12, 64]} />
+              <meshStandardMaterial
+                color={body.color}
+                emissive={body.color}
+                emissiveIntensity={0.35}
+                roughness={0.4}
+                metalness={0.7}
+              />
             </mesh>
             <mesh>
-              <cylinderGeometry args={[body.size * 0.45, body.size * 0.45, 0.5, 24]} />
+              <cylinderGeometry args={[body.size * 0.45, body.size * 0.45, 0.7, 24]} />
               <meshStandardMaterial color="#94a3b8" roughness={0.35} metalness={0.8} />
             </mesh>
             <mesh>
               <sphereGeometry args={[body.size * 0.22, 16, 16]} />
               <meshBasicMaterial color={body.color} />
             </mesh>
-          </>
-        ) : body.kind === "satellite" ? (
-          <>
-            <mesh>
-              <octahedronGeometry args={[body.size * 0.7]} />
-              <meshStandardMaterial color="#cbd5e1" roughness={0.3} metalness={0.85} />
-            </mesh>
-            <mesh position={[body.size * 1.3, 0, 0]}>
-              <boxGeometry args={[body.size * 1.1, 0.06, body.size * 0.7]} />
-              <meshStandardMaterial color="#1d4ed8" roughness={0.4} metalness={0.4} />
-            </mesh>
-            <mesh position={[-body.size * 1.3, 0, 0]}>
-              <boxGeometry args={[body.size * 1.1, 0.06, body.size * 0.7]} />
-              <meshStandardMaterial color="#1d4ed8" roughness={0.4} metalness={0.4} />
-            </mesh>
-            <mesh position={[0, body.size * 0.9, 0]}>
-              <cylinderGeometry args={[0.03, 0.03, body.size * 0.9, 8]} />
-              <meshStandardMaterial color="#e2e8f0" roughness={0.4} metalness={0.7} />
-            </mesh>
-            <mesh position={[0, body.size * 1.4, 0]}>
-              <sphereGeometry args={[0.09, 12, 12]} />
-              <meshBasicMaterial color="#f87171" />
-            </mesh>
-          </>
-        ) : body.kind === "cv" ? (
-          <>
-            <mesh>
-              <cylinderGeometry args={[body.size, body.size, 0.18, 40]} />
-              <PlanetMaterial kind={body.texture} texture={texture} color={body.color} />
-            </mesh>
-            <mesh position={[0, 0.14, 0]} rotation-y={0.4}>
-              <boxGeometry args={[body.size * 1.1, 0.06, body.size * 0.8]} />
-              <meshStandardMaterial color="#ffffff" roughness={0.95} metalness={0} />
-            </mesh>
-          </>
-        ) : body.kind === "contact" ? (
-          <>
-            <mesh>
-              <sphereGeometry args={[body.size, 32, 32]} />
-              <meshStandardMaterial
+            {/* Halo so the central station shines from the universe view.
+                Pure glow, never a hover target, same as the sun corona. */}
+            <mesh raycast={() => null}>
+              <sphereGeometry args={[body.size * 1.45, 32, 32]} />
+              <meshBasicMaterial
                 color={body.color}
-                emissive={body.color}
-                emissiveIntensity={0.55}
-                roughness={0.4}
-                metalness={0.1}
+                transparent
+                opacity={0.06}
+                blending={THREE.AdditiveBlending}
+                depthWrite={false}
               />
             </mesh>
-            <mesh rotation-x={Math.PI / 2.5}>
-              <torusGeometry args={[body.size * 1.9, 0.04, 8, 64]} />
-              <meshBasicMaterial color={body.color} transparent opacity={0.5} />
-            </mesh>
+            <pointLight intensity={14} decay={1} color={body.color} />
           </>
+        ) : body.kind === "certs" || body.kind === "cv" || body.kind === "contact" ? (
+          <ArtificialSatellite body={body} reduced={reduced} />
         ) : (
           <>
             <mesh>
@@ -559,7 +632,6 @@ function BodyMesh({ body, reduced }: { body: NyxheimBody; reduced: boolean }) {
                 />
               </mesh>
             )}
-            {body.kind === "certs" && <CertDots reduced={reduced} />}
           </>
         )}
       </group>
@@ -618,10 +690,10 @@ function Constellation({ reduced }: { reduced: boolean }) {
   const orbits = useMemo(
     () =>
       CONSTELLATION_STARS.map((_, i) => ({
-        radius: 13 + ((i * 7) % 17),
+        radius: 40 + ((i * 7) % 19),
         angle: (i / Math.max(1, CONSTELLATION_STARS.length - 1)) * Math.PI * 2 + (i % 5) * 0.35,
         speed: 0.004 + ((i * 3) % 7) * 0.0012,
-        yBase: Math.sin(i * 1.7) * 1.6,
+        yBase: 18 + Math.sin(i * 1.7) * 3,
       })),
     []
   );
@@ -748,7 +820,7 @@ function SinistraLabel({ reduced }: { reduced: boolean }) {
 
   useFrame((_, delta) => {
     if (!reduced) angleRef.current += delta * 0.008;
-    sinistraPosition(angleRef.current, 22, 1.4, tmp);
+    sinistraPosition(angleRef.current, 50, 18, tmp);
     groupRef.current?.position.copy(tmp);
   });
 
@@ -789,17 +861,396 @@ function SinistraLabel({ reduced }: { reduced: boolean }) {
   );
 }
 
-export function NyxheimBodies({ reduced }: { reduced: boolean }) {
-  const bodies = NYXHEIM_BODIES.filter(
-    (b) => b.kind !== "constellation" && b.kind !== "moon"
+
+/** Soft radial glow texture, tinted per use: galaxy discs and nebulas. */
+function glowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const ctx = canvas.getContext("2d")!;
+  const grad = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.25, "rgba(255,255,255,0.55)");
+  grad.addColorStop(0.6, "rgba(255,255,255,0.16)");
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(canvas);
+}
+let sharedGlow: THREE.CanvasTexture | null = null;
+function getGlowTexture(): THREE.CanvasTexture {
+  if (!sharedGlow) sharedGlow = glowTexture();
+  return sharedGlow;
+}
+
+/** Deterministic pseudo random, so a galaxy keeps its shape every visit. */
+function seeded(seed: number) {
+  let s = seed;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+/**
+ * One system seen from outside the universe: a spiral galaxy, Milky Way
+ * style. Luminous core, two winding arms of star dust, inclined disc.
+ * No planets show at this level; entering the galaxy reveals the star
+ * at the center with its planets in orbit. Click or tap enters.
+ */
+function SystemGalaxy({ system, reduced }: { system: NyxheimSystem; reduced: boolean }) {
+  const { locale } = useTranslation();
+  const enterSystem = useNyxheimStore((s) => s.enterSystem);
+  const setHovered = useNyxheimStore((s) => s.setHovered);
+  const hoveredId = useNyxheimStore((s) => s.hoveredId);
+  const focusedId = useNyxheimStore((s) => s.focusedId);
+  const overviewOpen = useNyxheimStore((s) => s.overviewOpen);
+  const narrow = useNarrowViewport();
+  const spinRef = useRef<THREE.Group>(null);
+  const hovered = hoveredId === `system:${system.id}`;
+  const R = system.galaxyRadius;
+
+  const geometry = useMemo(() => {
+    const rand = seeded(system.id.length * 7919 + Math.round(R * 100));
+    const count = system.id === "black-sheep" ? 5600 : 4200;
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const core = new THREE.Color("#fff6e0");
+    const star = new THREE.Color(system.starColor);
+    const nebula = new THREE.Color(system.nebulaColor);
+    const outer = new THREE.Color("#93c5fd");
+    const c = new THREE.Color();
+    for (let i = 0; i < count; i++) {
+      const arm = i % 2;
+      const inArm = rand() < 0.62;
+      const r = Math.pow(rand(), 0.58) * R;
+      const twist = r * 0.3;
+      const spread = (rand() + rand() - 1) * (1.05 * (1 - r / R) + 0.22);
+      const angle = inArm
+        ? arm * Math.PI + twist + spread
+        : rand() * Math.PI * 2;
+      const thickness = (rand() + rand() - 1) * (1.5 * (1 - r / R) + 0.22);
+      positions[i * 3] = Math.cos(angle) * r;
+      positions[i * 3 + 1] = thickness;
+      positions[i * 3 + 2] = Math.sin(angle) * r;
+      const f = r / R;
+      if (f < 0.22) c.copy(core).lerp(star, f / 0.22);
+      else if (f < 0.62) c.copy(star).lerp(nebula, (f - 0.22) / 0.4);
+      else c.copy(nebula).lerp(outer, (f - 0.62) / 0.38);
+      const bright = 0.55 + rand() * 0.75;
+      colors[i * 3] = c.r * bright;
+      colors[i * 3 + 1] = c.g * bright;
+      colors[i * 3 + 2] = c.b * bright;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    return geo;
+  }, [system.id, system.starColor, system.nebulaColor, R]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+
+  useFrame((_, delta) => {
+    if (!reduced && spinRef.current) spinRef.current.rotation.y += delta * 0.02;
+  });
+
+  const showLabel = focusedId === null && !overviewOpen;
+  return (
+    <group>
+      <group rotation={system.galaxyTilt}>
+        <group ref={spinRef}>
+          <points geometry={geometry}>
+            <pointsMaterial
+              map={getGlowTexture()}
+              size={hovered ? 0.46 : 0.4}
+              vertexColors
+              transparent
+              opacity={0.95}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+              sizeAttenuation
+            />
+          </points>
+          {/* Dust disc under the arms: soft luminous body of the galaxy. */}
+          <mesh rotation-x={-Math.PI / 2} raycast={() => null}>
+            <circleGeometry args={[R * 1.08, 64]} />
+            <meshBasicMaterial
+              map={getGlowTexture()}
+              color={system.nebulaColor}
+              transparent
+              opacity={hovered ? 0.42 : 0.34}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+          <mesh rotation-x={-Math.PI / 2} raycast={() => null}>
+            <circleGeometry args={[R * 0.52, 48]} />
+            <meshBasicMaterial
+              map={getGlowTexture()}
+              color={system.starColor}
+              transparent
+              opacity={0.62}
+              depthWrite={false}
+              blending={THREE.AdditiveBlending}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        </group>
+        {/* Bright nucleus: the star that will sit at the center inside. */}
+        <mesh raycast={() => null}>
+          <sphereGeometry args={[1.15, 24, 24]} />
+          <meshBasicMaterial color="#fff6e0" />
+        </mesh>
+        <mesh raycast={() => null}>
+          <sphereGeometry args={[2.3, 24, 24]} />
+          <meshBasicMaterial
+            color={system.starColor}
+            transparent
+            opacity={hovered ? 0.32 : 0.22}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </mesh>
+        {/* Invisible disc: the whole galaxy is the door into the system. */}
+        <mesh
+          rotation-x={-Math.PI / 2}
+          onClick={(e) => {
+            if (e.delta > 6) return;
+            e.stopPropagation();
+            enterSystem(system.id);
+          }}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            setHovered(`system:${system.id}`);
+          }}
+          onPointerOut={() => setHovered(null)}
+        >
+          <circleGeometry args={[R * 1.05, 48]} />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} side={THREE.DoubleSide} />
+        </mesh>
+      </group>
+      <pointLight intensity={18} decay={1} color={system.starColor} />
+      {showLabel && (
+        <Html
+          center
+          {...(narrow ? {} : { distanceFactor: 120 })}
+          zIndexRange={[60, 0]}
+          position={[0, R * 0.52 + 3.2, 0]}
+        >
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              enterSystem(system.id);
+            }}
+            aria-label={system.name[locale]}
+            className="pointer-events-auto flex shrink-0 items-center gap-1.5 rounded-full border border-hud-border/70 bg-hud-bg/85 px-3 py-1 font-mono text-xs font-bold whitespace-nowrap text-foreground backdrop-blur-md transition-colors hud-focus-ring hover:border-hud-cyan/60"
+          >
+            <span
+              aria-hidden
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ backgroundColor: system.starColor, boxShadow: `0 0 8px ${system.starColor}` }}
+            />
+            {system.name[locale]}
+          </button>
+        </Html>
+      )}
+    </group>
   );
+}
+
+/**
+ * Astral backdrop: soft nebulas and deep star dust behind everything,
+ * at universe level and inside a system alike. Pure glow, far away,
+ * never a pointer target and never competing with the labels.
+ */
+function AstralBackdrop({ reduced }: { reduced: boolean }) {
+  const dustRef = useRef<THREE.Points>(null);
+  const geometry = useMemo(() => {
+    const rand = seeded(424243);
+    const count = 1600;
+    const positions = new Float32Array(count * 3);
+    const colors = new Float32Array(count * 3);
+    const palette = ["#c7d2fe", "#a5f3fc", "#fbcfe8", "#fde68a"].map((h) => new THREE.Color(h));
+    for (let i = 0; i < count; i++) {
+      const r = 75 + rand() * 85;
+      const theta = rand() * Math.PI * 2;
+      const phi = Math.acos(2 * rand() - 1);
+      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      positions[i * 3 + 1] = r * Math.cos(phi) * 0.55;
+      positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta) - 30;
+      const c = palette[i % palette.length];
+      const b = 0.35 + rand() * 0.65;
+      colors[i * 3] = c.r * b;
+      colors[i * 3 + 1] = c.g * b;
+      colors[i * 3 + 2] = c.b * b;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    return geo;
+  }, []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
+  useFrame((_, delta) => {
+    if (!reduced && dustRef.current) dustRef.current.rotation.y += delta * 0.004;
+  });
+  const nebulas: { pos: [number, number, number]; scale: [number, number]; color: string; opacity: number }[] = [
+    { pos: [-55, 26, -95], scale: [120, 70], color: "#4338ca", opacity: 0.3 },
+    { pos: [60, 18, -100], scale: [110, 64], color: "#9d2c5f", opacity: 0.24 },
+    { pos: [0, -42, -90], scale: [130, 66], color: "#0f766e", opacity: 0.22 },
+    { pos: [-70, -18, -80], scale: [80, 50], color: "#1d4ed8", opacity: 0.2 },
+    { pos: [72, -30, -85], scale: [86, 52], color: "#6d28d9", opacity: 0.22 },
+  ];
+  return (
+    <group>
+      {nebulas.map((n, i) => (
+        <sprite key={i} position={n.pos} scale={[n.scale[0], n.scale[1], 1]} raycast={() => null}>
+          <spriteMaterial
+            map={getGlowTexture()}
+            color={n.color}
+            transparent
+            opacity={n.opacity}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </sprite>
+      ))}
+      <points ref={dustRef} geometry={geometry} raycast={() => null}>
+        <pointsMaterial
+          map={getGlowTexture()}
+          size={0.7}
+          vertexColors
+          transparent
+          opacity={0.8}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          sizeAttenuation
+        />
+      </points>
+    </group>
+  );
+}
+
+/**
+ * A system's star, seen only from inside: it sits at the exact center
+ * and every planet orbits it, key light included. From the universe
+ * the same system is a spiral galaxy instead (SystemGalaxy).
+ */
+function SystemStar({ system }: { system: NyxheimSystem }) {
+  const { locale } = useTranslation();
+  const enterSystem = useNyxheimStore((s) => s.enterSystem);
+  const setHovered = useNyxheimStore((s) => s.setHovered);
+  const focusedId = useNyxheimStore((s) => s.focusedId);
+  const systemId = useNyxheimStore((s) => s.systemId);
+  const overviewOpen = useNyxheimStore((s) => s.overviewOpen);
+  const narrow = useNarrowViewport();
+  const texture = useMemo(() => getPlanetTexture("sun"), []);
+  const size = system.id === "black-sheep" ? 2.4 : 2.1;
+  const inside = systemId === system.id;
+  const showLabel = focusedId === null && !overviewOpen && inside && !narrow;
+
+  return (
+    <group>
+      <mesh
+        onClick={(e) => {
+          if (e.delta > 6) return;
+          e.stopPropagation();
+          if (!inside) enterSystem(system.id);
+        }}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHovered(`system:${system.id}`);
+        }}
+        onPointerOut={() => setHovered(null)}
+      >
+        <sphereGeometry args={[size, 48, 48]} />
+        <meshBasicMaterial map={texture} color={system.starColor} />
+      </mesh>
+      {/* Corona shells: pure glow, never a hover target. */}
+      <mesh raycast={() => null}>
+        <sphereGeometry args={[size * 1.25, 32, 32]} />
+        <meshBasicMaterial
+          color={system.starColor}
+          transparent
+          opacity={0.18}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
+      <mesh raycast={() => null}>
+        <sphereGeometry args={[size * 1.6, 32, 32]} />
+        <meshBasicMaterial
+          color={system.starColor}
+          transparent
+          opacity={0.08}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
+      <pointLight intensity={26} decay={1} color="#ffd9a0" />
+      {showLabel && (
+        <Html
+          center
+          {...(narrow ? {} : { distanceFactor: 44 })}
+          zIndexRange={[60, 0]}
+          position={[0, size + 2.2, 0]}
+        >
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (!inside) enterSystem(system.id);
+            }}
+            aria-label={system.name[locale]}
+            className="pointer-events-auto flex shrink-0 items-center gap-1.5 rounded-full border border-hud-border/70 bg-hud-bg/85 px-3 py-1 font-mono text-xs font-bold whitespace-nowrap text-foreground backdrop-blur-md transition-colors hud-focus-ring hover:border-hud-cyan/60"
+          >
+            <span
+              aria-hidden
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ backgroundColor: system.starColor, boxShadow: `0 0 8px ${system.starColor}` }}
+            />
+            {system.name[locale]}
+          </button>
+        </Html>
+      )}
+    </group>
+  );
+}
+
+export function NyxheimBodies({ reduced }: { reduced: boolean }) {
+  const systemId = useNyxheimStore((s) => s.systemId);
+  const bodies = NYXHEIM_BODIES.filter(
+    (b) => b.kind !== "constellation" && b.kind !== "moon" && b.kind !== "sun"
+  );
+  const universeBodies = bodies.filter((b) => systemIdOfBody(b) === null);
+  const inside = systemId !== null;
   return (
     <>
-      {bodies.map((body) => (
-        <BodyMesh key={body.id} body={body} reduced={reduced} />
+      <AstralBackdrop reduced={reduced} />
+      {/* Universe bodies live only at universe level: Nyxheim at the
+          center with CV, contact and certifications around it, Erebo
+          at the edge. Inside a system none of them intrude. */}
+      {!inside &&
+        universeBodies.map((body) => (
+          <BodyMesh key={body.id} body={body} reduced={reduced} />
+        ))}
+      {NYXHEIM_SYSTEMS.map((system) => (
+        <group key={system.id} position={system.offset}>
+          {!inside ? (
+            <SystemGalaxy system={system} reduced={reduced} />
+          ) : systemId === system.id ? (
+            <>
+              <SystemStar system={system} />
+              {bodies
+                .filter((b) => systemIdOfBody(b) === system.id)
+                .map((body) => (
+                  <BodyMesh key={body.id} body={body} reduced={reduced} />
+                ))}
+            </>
+          ) : null}
+        </group>
       ))}
-      <Constellation reduced={reduced} />
-      <SinistraLabel reduced={reduced} />
+      {!inside && <Constellation reduced={reduced} />}
+      {!inside && <SinistraLabel reduced={reduced} />}
     </>
   );
 }

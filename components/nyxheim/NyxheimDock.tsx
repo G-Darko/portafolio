@@ -2,9 +2,11 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { motion } from "motion/react";
+import { Sparkles } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { getSubMissionCopy } from "@/lib/i18n/missionContent";
-import { DOCK_BODIES, getBodyProject, type NyxheimBody } from "@/lib/nyxheim/bodies";
+import { NYXHEIM_BODIES, getBodyProject, type NyxheimBody } from "@/lib/nyxheim/bodies";
+import { NYXHEIM_SYSTEMS, getSystem, systemIdOfBody, type NyxheimSystem } from "@/lib/nyxheim/systems";
 import { useNyxheimStore } from "@/lib/nyxheim/useNyxheimStore";
 import { ProjectLogo } from "./ProjectLogo";
 
@@ -102,6 +104,117 @@ function DockItem({ body }: { body: NyxheimBody }) {
   );
 }
 
+
+/** Universe-level chip: one per system, flies the camera into it. */
+function SystemChip({ system }: { system: NyxheimSystem }) {
+  const { locale } = useTranslation();
+  const enterSystem = useNyxheimStore((s) => s.enterSystem);
+  const label = system.name[locale];
+  return (
+    <button
+      type="button"
+      data-dock-item={`system:${system.id}`}
+      onClick={() => enterSystem(system.id)}
+      aria-label={label}
+      className="hud-focus-ring group relative flex h-auto w-auto min-w-11 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl border px-2 py-1.5 backdrop-blur-md transition-colors will-change-transform md:h-12 md:w-12 md:flex-row md:gap-0 md:p-0"
+      style={{
+        borderColor: "oklch(0.65 0.18 255 / 0.25)",
+        backgroundColor: "oklch(0.08 0.02 240 / 0.7)",
+      }}
+    >
+      <span
+        aria-hidden
+        className="flex h-7 w-7 items-center justify-center rounded-full md:h-8 md:w-8"
+        style={{ backgroundColor: `${system.starColor}22` }}
+      >
+        <span
+          className="size-3 rounded-full"
+          style={{ backgroundColor: system.starColor, boxShadow: `0 0 10px ${system.starColor}` }}
+        />
+      </span>
+      <span className="text-center font-mono text-xs leading-none font-bold whitespace-nowrap text-foreground md:sr-only">
+        {label}
+      </span>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-9 left-1/2 hidden -translate-x-1/2 rounded-full border border-hud-border/70 bg-hud-bg/95 px-2 py-0.5 font-mono text-xs whitespace-nowrap text-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 md:block"
+      >
+        {label}
+      </span>
+    </button>
+  );
+}
+
+/** Universe-level chip: history of the universe, its own panel. */
+function HistoryChip() {
+  const { t } = useTranslation();
+  const historyOpen = useNyxheimStore((s) => s.historyOpen);
+  const openHistory = useNyxheimStore((s) => s.openHistory);
+  return (
+    <button
+      type="button"
+      data-dock-item="historia"
+      onClick={() => openHistory()}
+      aria-label={t.nyxheim.universeHistory}
+      aria-current={historyOpen ? true : undefined}
+      className="hud-focus-ring group relative flex h-auto w-auto min-w-11 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl border px-2 py-1.5 backdrop-blur-md transition-colors will-change-transform md:h-12 md:w-12 md:flex-row md:gap-0 md:p-0"
+      style={{
+        borderColor: historyOpen ? "oklch(0.85 0.13 85)" : "oklch(0.65 0.18 255 / 0.25)",
+        backgroundColor: historyOpen ? "oklch(0.8 0.12 85 / 0.2)" : "oklch(0.08 0.02 240 / 0.7)",
+        boxShadow: historyOpen ? "0 0 18px oklch(0.8 0.12 85 / 0.4)" : undefined,
+      }}
+    >
+      <span
+        aria-hidden
+        className="flex h-7 w-7 items-center justify-center rounded-full text-amber-200 md:h-8 md:w-8"
+        style={{ backgroundColor: "oklch(0.8 0.12 85 / 0.16)" }}
+      >
+        <Sparkles size={16} aria-hidden />
+      </span>
+      <span className="text-center font-mono text-xs leading-none font-bold whitespace-nowrap text-foreground md:sr-only">
+        {t.nyxheim.history}
+      </span>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-9 left-1/2 hidden -translate-x-1/2 rounded-full border border-hud-border/70 bg-hud-bg/95 px-2 py-0.5 font-mono text-xs whitespace-nowrap text-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 md:block"
+      >
+        {t.nyxheim.universeHistory}
+      </span>
+      {historyOpen && (
+        <span aria-hidden className="absolute -bottom-1.5 h-1 w-1 rounded-full bg-amber-200" />
+      )}
+    </button>
+  );
+}
+
+/** Inside a system: the way back out to the universe. */
+function UniverseChip() {
+  const { t } = useTranslation();
+  const goUniverse = useNyxheimStore((s) => s.goUniverse);
+  return (
+    <button
+      type="button"
+      data-dock-item="universe"
+      onClick={() => goUniverse()}
+      aria-label={t.nyxheim.backToUniverse}
+      className="hud-focus-ring group relative flex h-auto w-auto min-w-11 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl border border-hud-cyan/50 bg-hud-cyan/10 px-2 py-1.5 backdrop-blur-md transition-colors will-change-transform md:h-12 md:w-12 md:flex-row md:gap-0 md:p-0"
+    >
+      <span aria-hidden className="flex h-7 w-7 items-center justify-center font-mono text-base text-hud-cyan md:h-8 md:w-8">
+        ←
+      </span>
+      <span className="text-center font-mono text-xs leading-none font-bold whitespace-nowrap text-foreground md:sr-only">
+        {t.nyxheim.universe}
+      </span>
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -top-9 left-1/2 hidden -translate-x-1/2 rounded-full border border-hud-border/70 bg-hud-bg/95 px-2 py-0.5 font-mono text-xs whitespace-nowrap text-foreground opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 md:block"
+      >
+        {t.nyxheim.backToUniverse}
+      </span>
+    </button>
+  );
+}
+
 /**
  * macOS-style magnification dock. The scale is applied directly to the DOM
  * (no React re-render per mousemove); it only runs with a fine pointer and
@@ -111,16 +224,28 @@ export function NyxheimDock({ reduced }: { reduced: boolean }) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const focusedId = useNyxheimStore((s) => s.focusedId);
+  const systemId = useNyxheimStore((s) => s.systemId);
+  const system = getSystem(systemId);
+  // Universe level: the three systems plus the universe destinations.
+  // Inside a system: back out, then every planet of that system.
+  const universeBodies = NYXHEIM_BODIES.filter(
+    (b) => b.dock && systemIdOfBody(b) === null
+  );
+  const systemBodies = system
+    ? NYXHEIM_BODIES.filter((b) => systemIdOfBody(b) === system.id)
+    : [];
 
   // Keep the focused chip in view: on narrow screens only 7-8 of the 11
   // chips fit, so traveling to a chip past the edge used to leave the
   // active one scrolled out of sight. No-op where everything fits.
+  const historyOpen = useNyxheimStore((s) => s.historyOpen);
   useEffect(() => {
-    if (!focusedId) return;
+    const target = focusedId ?? (historyOpen ? "historia" : null);
+    if (!target) return;
     containerRef.current
-      ?.querySelector<HTMLElement>(`[data-dock-item="${focusedId}"]`)
+      ?.querySelector<HTMLElement>(`[data-dock-item="${target}"]`)
       ?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-  }, [focusedId]);
+  }, [focusedId, historyOpen]);
 
   const handleMouseMove = useCallback(
     (e: React.MouseEvent) => {
@@ -165,9 +290,24 @@ export function NyxheimDock({ reduced }: { reduced: boolean }) {
       className="flex w-full snap-x items-end gap-1.5 overflow-x-auto rounded-2xl border border-hud-border/60 bg-hud-bg/60 px-2 py-2 shadow-[0_0_30px_oklch(0.65_0.18_255/0.15)] backdrop-blur-xl md:w-auto md:gap-2 md:overflow-visible md:px-3"
       style={{ scrollbarWidth: "none" }}
     >
-      {DOCK_BODIES.map((body) => (
-        <DockItem key={body.id} body={body} />
-      ))}
+      {system ? (
+        <>
+          <UniverseChip />
+          {systemBodies.map((body) => (
+            <DockItem key={body.id} body={body} />
+          ))}
+        </>
+      ) : (
+        <>
+          {NYXHEIM_SYSTEMS.map((s) => (
+            <SystemChip key={s.id} system={s} />
+          ))}
+          <HistoryChip />
+          {universeBodies.map((body) => (
+            <DockItem key={body.id} body={body} />
+          ))}
+        </>
+      )}
     </div>
   );
 }

@@ -3,9 +3,9 @@ import { profileSnapshot } from "./snapshot";
 import type { ApiMission, ApiProject } from "./api";
 
 export type MissionId = string;
-export type MissionIcon = "Sheep" | "Briefcase" | "GraduationCap";
+export type MissionIcon = "Sheep" | "Briefcase" | "GraduationCap" | "Gamepad2";
 
-const MISSION_ICONS: readonly MissionIcon[] = ["Sheep", "Briefcase", "GraduationCap"];
+const MISSION_ICONS: readonly MissionIcon[] = ["Sheep", "Briefcase", "GraduationCap", "Gamepad2"];
 
 export interface SubMission extends ApiProject {
   /** Display names of the stack ("Next.js"…). */
@@ -29,7 +29,13 @@ function toSubMission(project: ApiProject): SubMission {
 
 export const missions: Mission[] = profileSnapshot.missions.map(({ projects, icon, ...mission }) => ({
   ...mission,
-  icon: MISSION_ICONS.includes(icon as MissionIcon) ? (icon as MissionIcon) : "Briefcase",
+  // Ni Tan Tan is a game studio: gamepad until the API sends it.
+  icon:
+    mission.id === "ni-tan-tan"
+      ? "Gamepad2"
+      : MISSION_ICONS.includes(icon as MissionIcon)
+        ? (icon as MissionIcon)
+        : "Briefcase",
   // Defense in depth: the API already filters disabled projects, but a
   // stale snapshot (or a future API change) must never resurrect one.
   subMissions: projects.filter((p) => p.enabled !== false).map(toSubMission),

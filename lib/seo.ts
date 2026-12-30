@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import { profileSnapshot } from "@/lib/data/snapshot";
 import { CONTACT_EMAIL, SITE_URL as SITE_URL_SLASH } from "@/lib/data/profile";
-import { listNyxheimParams, listSinistraSkillParams } from "@/lib/nyxheim/routes";
+import { listNyxheimParams, listSinistraSkillParams, listSystemParams } from "@/lib/nyxheim/routes";
 import { ACTIVE_ERA_ID, ERAS } from "@/lib/eras";
 
 export const SITE_URL = SITE_URL_SLASH.replace(/\/+$/, "");
@@ -59,7 +59,9 @@ const DESTINATION_DESCRIPTIONS: Record<string, string> = {
   cv: "CV de Isaac Gael Uribe Ortiz, desarrollador Full-Stack: experiencia en Black Sheep Labs, proyectos, habilidades y certificaciones.",
   contacto:
     "Contacto de Gael Uribe: escríbele por el formulario o directo a contacto@g-darko.dev.",
-  erebo: "Erebo, el agujero negro al borde de Exordia, el sistema solar de Gael Uribe.",
+  erebo: "Erebo, el agujero negro al borde de Exordia, el universo de Gael Uribe.",
+  historia:
+    "Historia del universo Exordia de Gael Uribe: tres galaxias, Nyxheim al centro, Sinistra, Erebo y tres satélites humanos.",
 };
 
 export function destinationDescription(segment: string): string | undefined {
@@ -78,7 +80,7 @@ const SKILL_CATEGORY_LABELS: Record<string, string> = {
 
 export function skillDescription(skill: { name: string; category: string }): string {
   const category = SKILL_CATEGORY_LABELS[skill.category] ?? skill.category;
-  return `${skill.name} en Sinistra, la constelación de tecnologías de Gael Uribe (${category}). Explora su estrella en el sistema solar Exordia.`;
+  return `${skill.name} en Sinistra, la constelación de tecnologías de Gael Uribe (${category}). Explora su estrella en el universo Exordia.`;
 }
 export function canonicalPath(path = "/"): string {
   const clean = path.replace(/^\/+|\/+$/g, "");
@@ -182,10 +184,11 @@ export function listSitePaths(): string[] {
   // every technology as its own Sinistra route, and the CV document.
   const destinations = listNyxheimParams().map((p) => p.panel);
   const skillPaths = listSinistraSkillParams().map((p) => `sinistra/${p.skill}`);
+  const systemPaths = listSystemParams().map((p) => `sistema/${p.system}`);
   const eraPaths = ERAS.filter((e) => e.id !== ACTIVE_ERA_ID && e.hasContent).flatMap((e) =>
     e.id === "hud" ? ["era/hud", ...hudSitePaths()] : [`era/${e.id}`]
   );
-  return ["/", ...destinations, ...skillPaths, "cv", "reclutador", ...eraPaths].map(canonicalPath);
+  return ["/", ...destinations, ...systemPaths, ...skillPaths, "cv", "reclutador", ...eraPaths].map(canonicalPath);
 }
 
 /** Sitemap paths of the HUD era (its home + main panels). */

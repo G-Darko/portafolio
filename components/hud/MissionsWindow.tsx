@@ -28,13 +28,13 @@ import HudCyanButton from "./HudCyanButton";
 /** Triangular lattice anchors (percent of map stage). */
 const NODE_POS: Record<MissionId, { x: number; y: number }> = {
   "black-sheep": { x: 28, y: 22 },
-  freelance: { x: 72, y: 38 },
+  "ni-tan-tan": { x: 72, y: 38 },
   academia: { x: 36, y: 72 },
 };
 
 const LATTICE_EDGES: [MissionId, MissionId][] = [
-  ["black-sheep", "freelance"],
-  ["freelance", "academia"],
+  ["black-sheep", "ni-tan-tan"],
+  ["ni-tan-tan", "academia"],
   ["academia", "black-sheep"],
 ];
 

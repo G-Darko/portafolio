@@ -1,7 +1,8 @@
 import { buildMetadata, destinationDescription, metaDescription, skillDescription } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getEra } from "@/lib/eras";
-import { listEraNyxheimParams, listSinistraSkillParams, destinationTitle } from "@/lib/nyxheim/routes";
+import { listEraNyxheimParams, listSinistraSkillParams, listSystemParams, destinationTitle } from "@/lib/nyxheim/routes";
+import { getSystemBySlug } from "@/lib/nyxheim/systems";
 import { getProjectBodyBySlug } from "@/lib/nyxheim/bodies";
 import { getSubMissionBySlug, getMissionById, listMissionParams, listMissionProjectParams } from "@/lib/data/missions";
 import { getSubMissionCopy } from "@/lib/i18n/missionContent";
@@ -31,6 +32,9 @@ export function generateStaticParams() {
   for (const { skill } of listSinistraSkillParams()) {
     params.push({ era: "exordia", slug: ["sinistra", skill] });
   }
+  for (const { system } of listSystemParams()) {
+    params.push({ era: "exordia", slug: ["sistema", system] });
+  }
   for (const panel of Object.values(PANEL_PATHS)) {
     params.push({ era: "hud", slug: [panel] });
   }
@@ -50,6 +54,9 @@ function isValidSlug(era: string, slug: string[]): boolean {
     }
     if (slug.length === 2 && slug[0] === "sinistra") {
       return buildSkills.some((s) => s.id === slug[1]);
+    }
+    if (slug.length === 2 && slug[0] === "sistema") {
+      return !!getSystemBySlug(slug[1]);
     }
     return false;
   }
@@ -80,6 +87,13 @@ export async function generateMetadata({ params }: PageProps) {
         title: found ? `${found.name} — Sinistra` : "Sinistra",
         description: found ? skillDescription(found) : undefined,
         path: `sinistra/${second}`,
+      });
+    }
+    if (first === "sistema" && second) {
+      const system = getSystemBySlug(second);
+      return buildMetadata({
+        title: system?.name.es ?? second,
+        path: `sistema/${second}`,
       });
     }
     if (first === "cv") {
