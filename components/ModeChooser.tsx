@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
 import { Rocket, Briefcase } from "lucide-react";
 import { useTranslation } from "@/lib/i18n/useTranslation";
@@ -10,21 +10,37 @@ export const MODE_KEY = "gdarko-mode";
 
 /** First visit: choose how to see the portfolio. The choice is kept in
     localStorage; recruiter mode is another style of the same portfolio,
-    reachable later from the top bar and from /reclutador itself. */
+    reachable later from the top bar and from /reclutador itself.
+    The chooser only gates the home root (/ and the Exordia era root):
+    a shared deep link (/historia/, a system, a planet, Nyxheim) opens
+    its destination directly, without consuming the choice, so landing
+    on home afterwards still offers it once. */
 export function ModeChooser() {
   const { locale } = useTranslation();
   const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [leaving, setLeaving] = useState<"explorar" | "reclutador" | null>(null);
   const es = locale !== "en";
+  const ruta = (pathname ?? "").replace(/\/+$/, "") || "/";
+  const enHome = ruta === "/" || ruta === "/era/exordia";
 
   useEffect(() => {
+    if (!enHome) return;
     try {
+      // localStorage solo existe tras montar; abrir aquí evita
+      // desajuste de hidratación con el HTML estático.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       if (!localStorage.getItem(MODE_KEY)) setOpen(true);
     } catch {
       /* private mode: no chooser */
     }
-  }, []);
+  }, [enHome]);
+
+  // Fuera de home el selector no se pinta aunque el estado siga
+  // abierto: salir a un deep link y volver a home sin elegir lo
+  // muestra otra vez, la elección no se consume por navegar.
+  const mostrar = open && enHome;
 
   const pick = (mode: "explorar" | "reclutador") => {
     try {
@@ -41,7 +57,7 @@ export function ModeChooser() {
 
   return (
     <AnimatePresence>
-      {open && (
+      {mostrar && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}

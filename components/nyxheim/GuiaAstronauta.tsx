@@ -260,6 +260,27 @@ function bienvenidaInicial(): boolean {
   return ruta === "/" || ruta === "/era/exordia";
 }
 
+/**
+ * Primera visita que entra por un deep link (Historia, un sistema,
+ * un planeta): el guía nace discreto, solo el sprite dormido, para
+ * no tapar el contenido que la persona vino a ver. Es estado de
+ * sesión, no se persiste dormido por esto: tocar el sprite lo
+ * despierta y la bienvenida de la raíz sigue pendiente para una
+ * visita futura a la home. Quien ya vio la bienvenida y dejó el
+ * guía abierto conserva su burbuja de explicación como siempre.
+ */
+function entradaDirectaPrimeraVez(): boolean {
+  if (typeof window === "undefined") return false;
+  if (guiaDormidoInicial()) return false;
+  try {
+    if (window.localStorage.getItem(BIENVENIDA_KEY)) return false;
+  } catch {
+    return false;
+  }
+  const ruta = window.location.pathname.replace(/\/+$/, "") || "/";
+  return ruta !== "/" && ruta !== "/era/exordia";
+}
+
 function marcarBienvenidaVista() {
   try {
     window.localStorage.setItem(BIENVENIDA_KEY, "1");
@@ -301,8 +322,12 @@ export function GuiaAstronauta() {
   const narrow = useNarrowViewport();
   const setGuiaDormido = useNyxheimSettings((s) => s.setGuiaDormido);
   // Nace dormido si así lo dejó la visita anterior, sin flash de
-  // burbuja: el inicializador lee la preferencia persistida.
-  const [visible, setVisible] = useState(() => !guiaDormidoInicial());
+  // burbuja: el inicializador lee la preferencia persistida. Y en
+  // primera visita por deep link nace discreto (solo sprite), sin
+  // persistir dormido por entrar directo a un destino.
+  const [visible, setVisible] = useState(
+    () => !guiaDormidoInicial() && !entradaDirectaPrimeraVez()
+  );
   const reopenRef = useRef<HTMLButtonElement>(null);
   const wasVisible = useRef(visible);
   // Cerrar es dormirse y se recuerda; despertar es tocar el sprite
