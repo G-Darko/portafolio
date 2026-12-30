@@ -758,6 +758,36 @@
             "ios": 4.9,
             "android": 5
           },
+          "metrics": [
+            {
+              "value": "1,200+",
+              "label": {
+                "es": "usuarios registrados",
+                "en": "registered users"
+              }
+            },
+            {
+              "value": "246",
+              "label": {
+                "es": "suscripciones activas",
+                "en": "active subscriptions"
+              }
+            },
+            {
+              "value": "4.9",
+              "label": {
+                "es": "en App Store",
+                "en": "on the App Store"
+              }
+            },
+            {
+              "value": "5.0",
+              "label": {
+                "es": "en Google Play",
+                "en": "on Google Play"
+              }
+            }
+          ],
           "video": "/video/duplica/tour.webm",
           "images": [
             "/img/duplica/1.webp",
@@ -808,36 +838,6 @@
               "title": "OpenAI",
               "icon": "https://api.g-darko.dev/icon/openai.svg"
             }
-          ],
-          "metrics": [
-            {
-              "value": "1,200+",
-              "label": {
-                "es": "usuarios registrados",
-                "en": "registered users"
-              }
-            },
-            {
-              "value": "246",
-              "label": {
-                "es": "suscripciones activas",
-                "en": "active subscriptions"
-              }
-            },
-            {
-              "value": "4.9",
-              "label": {
-                "es": "en App Store",
-                "en": "on the App Store"
-              }
-            },
-            {
-              "value": "5.0",
-              "label": {
-                "es": "en Google Play",
-                "en": "on Google Play"
-              }
-            }
           ]
         },
         {
@@ -879,18 +879,18 @@
           },
           "liveUrl": "https://skool.com.mx/",
           "tenantUrl": "https://universidadfyttsa.com/login",
-          "video": "/video/skool/tour-v1.webm",
+          "video": "/video/skool/tour.webm",
           "images": [
-            "/img/skool/skool-v1-app-dashboard.webp",
-            "/img/skool/skool-v1-app-cursos.webp",
-            "/img/skool/skool-v1-app-curso-contenido.webp",
-            "/img/skool/skool-v1-app-gestion.webp",
-            "/img/skool/skool-v1-app-usuarios.webp",
-            "/img/skool/skool-v1-app-reportes.webp",
-            "/img/skool/skool-v1-app-certificados.webp",
-            "/img/skool/skool-v1-app-perfil.webp",
-            "/img/skool/skool-v1-1.webp",
-            "/img/skool/skool-v1-2.webp"
+            "/img/skool/app-dashboard.webp",
+            "/img/skool/app-cursos.webp",
+            "/img/skool/app-curso-contenido.webp",
+            "/img/skool/app-gestion.webp",
+            "/img/skool/app-usuarios.webp",
+            "/img/skool/app-reportes.webp",
+            "/img/skool/app-certificados.webp",
+            "/img/skool/app-perfil.webp",
+            "/img/skool/1.webp",
+            "/img/skool/2.webp"
           ],
           "stack": [
             {
@@ -1294,92 +1294,137 @@
       ]
     },
     {
-      "id": "freelance",
+      "id": "ni-tan-tan",
       "icon": "Briefcase",
       "rank": "A",
       "title": {
-        "es": "Freelance",
-        "en": "Freelance"
+        "es": "Ni Tan Tan Studios",
+        "en": "Ni Tan Tan Studios"
       },
       "codename": {
-        "es": "OPERACIÓN: CONTRATO",
-        "en": "OPERATION: CONTRACT"
+        "es": "OPERACIÓN: PIXEL",
+        "en": "OPERATION: PIXEL"
       },
       "description": {
-        "es": "Desarrollo de soluciones web corporativas con enfoque en rendimiento y diseño adaptado a cada cliente.",
-        "en": "Development of corporate web solutions with a focus on performance and design tailored to each client."
+        "es": "Estudio personal de videojuegos que llevo con Luis Gasca y Alfredo Jones. Yo hice la landing del estudio y los sprites de los tres que salen en ella, y trabajamos en juegos propios con Godot.",
+        "en": "Personal game studio I run with Luis Gasca and Alfredo Jones. I built the studio landing page and the sprites of the three of us shown on it, and we work on our own games with Godot."
       },
       "org": {
-        "es": "LEAMSI — Soluciones Contables",
-        "en": "LEAMSI — Accounting Solutions"
+        "es": "Ni Tan Tan Studios",
+        "en": "Ni Tan Tan Studios"
       },
-      "orgName": "Freelance",
+      "orgName": "Ni Tan Tan Studios",
       "role": {
-        "es": "Desarrollador web",
-        "en": "Web developer"
-      },
-      "period": {
-        "start": "2025-07",
-        "end": "2025-08"
+        "es": "Cofundador, desarrollo web y sprites",
+        "en": "Co-founder, web development and sprites"
       },
       "projects": [
         {
-          "id": "leamsi",
-          "slug": "leamsi",
+          "id": "ntt-landing",
+          "slug": "ntt-landing",
+          "featured": false,
           "title": {
-            "es": "LEAMSI",
-            "en": "LEAMSI"
+            "es": "Landing Ni Tan Tan Studios",
+            "en": "Ni Tan Tan Studios Landing"
           },
           "tagline": {
-            "es": "Sitio para un despacho contable",
-            "en": "Site for an accounting firm"
+            "es": "Sitio del estudio con sprites propios",
+            "en": "Studio site with our own sprites"
           },
           "description": {
-            "es": "Encargo freelance: sitio corporativo en Astro + Tailwind para LEAMSI. Me encargué del front, la estructura de secciones y que cargara ligero. Demo en Vercel; el dominio del cliente ya no está activo.",
-            "en": "Freelance job: corporate site in Astro + Tailwind for LEAMSI. I handled the front, section structure, and keeping it light. Demo on Vercel; the client's custom domain is no longer active."
-          },
-          "highlights": {
-            "es": [
-              "Desarrollé el sitio corporativo de un despacho contable con Astro, Tailwind CSS y JavaScript: estructura de secciones, front ligero y despliegue en Vercel."
-            ],
-            "en": [
-              "Built a corporate site for an accounting firm with Astro, Tailwind CSS, and JavaScript: section structure, lightweight front end, and Vercel deployment."
-            ]
+            "es": "Landing del estudio en Next.js y TypeScript, con secciones de juegos, nosotros y contacto. Hice el sitio y los sprites pixel art de Gael, Luis y Jones que corren en la página.",
+            "en": "Studio landing page in Next.js and TypeScript, with games, about, and contact sections. I built the site and the pixel-art sprites of Gael, Luis, and Jones that run across the page."
           },
           "contextTag": {
-            "es": "Landing",
-            "en": "Landing"
+            "es": "Producto propio",
+            "en": "Own product"
           },
-          "period": {
-            "start": "2025-07",
-            "end": "2025-08"
-          },
-          "liveUrl": "https://leamsi.vercel.app/",
-          "video": "/video/leamsi/tour.webm",
-          "images": [
-            "/img/leamsi/app-home.webp",
-            "/img/leamsi/app-acerca.webp",
-            "/img/leamsi/app-servicios.webp",
-            "/img/leamsi/app-contacto.webp"
-          ],
           "stack": [
             {
-              "id": "astro",
-              "title": "Astro",
-              "icon": "https://api.g-darko.dev/icon/astro.svg",
-              "sprite": "astro"
+              "id": "nextjs",
+              "title": "Next.js",
+              "icon": "https://api.g-darko.dev/icon/nextjs.svg",
+              "sprite": "nextjs"
+            },
+            {
+              "id": "react",
+              "title": "React",
+              "icon": "https://api.g-darko.dev/icon/react.svg",
+              "sprite": "react"
+            },
+            {
+              "id": "typescript",
+              "title": "TypeScript",
+              "icon": "https://api.g-darko.dev/icon/typescript.svg",
+              "sprite": "ts"
             },
             {
               "id": "tailwind",
               "title": "Tailwind CSS",
               "icon": "https://api.g-darko.dev/icon/tailwind.svg",
               "sprite": "tail"
+            }
+          ]
+        },
+        {
+          "id": "number-rush",
+          "slug": "number-rush",
+          "featured": false,
+          "title": {
+            "es": "Number Rush",
+            "en": "Number Rush"
+          },
+          "tagline": {
+            "es": "Juego móvil del estudio",
+            "en": "Mobile game from the studio"
+          },
+          "description": {
+            "es": "Juego móvil de Ni Tan Tan Studios en desarrollo con Godot. Proyecto del equipo, todavía sin publicar en tiendas.",
+            "en": "Ni Tan Tan Studios mobile game in development with Godot. A team project, not yet published in stores."
+          },
+          "contextTag": {
+            "es": "Videojuego",
+            "en": "Video game"
+          },
+          "stack": [
+            {
+              "id": "godot",
+              "title": "Godot",
+              "icon": "https://api.g-darko.dev/icon/godot.svg"
             },
             {
-              "id": "javascript",
-              "title": "JavaScript",
-              "icon": "https://api.g-darko.dev/icon/javascript.svg",
-              "sprite": "js"
+              "title": "GDScript"
+            }
+          ]
+        },
+        {
+          "id": "ultima-emision",
+          "slug": "ultima-emision",
+          "featured": false,
+          "title": {
+            "es": "Última Emisión",
+            "en": "Última Emisión"
+          },
+          "tagline": {
+            "es": "Juego de PC en preproducción",
+            "en": "PC game in preproduction"
+          },
+          "description": {
+            "es": "Juego de PC de Ni Tan Tan Studios en preproducción con Godot y GDScript. Es el proyecto grande del estudio y sigue en etapa temprana.",
+            "en": "Ni Tan Tan Studios PC game in preproduction with Godot and GDScript. It is the studio big project and still in an early stage."
+          },
+          "contextTag": {
+            "es": "Videojuego",
+            "en": "Video game"
+          },
+          "stack": [
+            {
+              "id": "godot",
+              "title": "Godot",
+              "icon": "https://api.g-darko.dev/icon/godot.svg"
+            },
+            {
+              "title": "GDScript"
             }
           ]
         }
@@ -1665,6 +1710,71 @@
               "title": "MySQL",
               "icon": "https://api.g-darko.dev/icon/mysql.svg",
               "sprite": "mysql"
+            }
+          ]
+        },
+        {
+          "id": "leamsi",
+          "slug": "leamsi",
+          "title": {
+            "es": "LEAMSI",
+            "en": "LEAMSI"
+          },
+          "tagline": {
+            "es": "Sitio para un despacho contable",
+            "en": "Site for an accounting firm"
+          },
+          "description": {
+            "es": "Encargo freelance: sitio corporativo en Astro + Tailwind para LEAMSI. Me encargué del front, la estructura de secciones y que cargara ligero. Demo en Vercel; el dominio del cliente ya no está activo.",
+            "en": "Freelance job: corporate site in Astro + Tailwind for LEAMSI. I handled the front, section structure, and keeping it light. Demo on Vercel; the client's custom domain is no longer active."
+          },
+          "highlights": {
+            "es": [
+              "Desarrollé el sitio corporativo de un despacho contable con Astro, Tailwind CSS y JavaScript: estructura de secciones, front ligero y despliegue en Vercel."
+            ],
+            "en": [
+              "Built a corporate site for an accounting firm with Astro, Tailwind CSS, and JavaScript: section structure, lightweight front end, and Vercel deployment."
+            ]
+          },
+          "role": {
+            "es": "Desarrollador web (freelance)",
+            "en": "Web developer (freelance)"
+          },
+          "orgName": "LEAMSI",
+          "contextTag": {
+            "es": "Landing",
+            "en": "Landing"
+          },
+          "period": {
+            "start": "2025-07",
+            "end": "2025-08"
+          },
+          "liveUrl": "https://leamsi.vercel.app/",
+          "video": "/video/leamsi/tour.webm",
+          "images": [
+            "/img/leamsi/app-home.webp",
+            "/img/leamsi/app-acerca.webp",
+            "/img/leamsi/app-servicios.webp",
+            "/img/leamsi/app-contacto.webp"
+          ],
+          "stack": [
+            {
+              "id": "astro",
+              "title": "Astro",
+              "icon": "https://api.g-darko.dev/icon/astro.svg",
+              "sprite": "astro"
+            },
+            {
+              "id": "tailwind",
+              "title": "Tailwind CSS",
+              "icon": "https://api.g-darko.dev/icon/tailwind.svg",
+              "sprite": "tail"
+            },
+            {
+              "id": "javascript",
+              "title": "JavaScript",
+              "icon": "https://api.g-darko.dev/icon/javascript.svg",
+              "sprite": "js"
             }
           ]
         }

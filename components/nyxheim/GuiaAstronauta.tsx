@@ -13,8 +13,10 @@ import { useNarrowViewport, useNyxheimSettings } from "@/lib/nyxheim/useNyxheimS
  * efecto máquina de escribir. Prototipo para revisión de Gael.
  */
 interface Paso {
-  /** Cuerpo a enfocar; null = vista general del sistema. */
+  /** Cuerpo a enfocar; null = vista de universo o de sistema. */
   foco: string | null;
+  /** Sistema a entrar sin enfocar planeta; null = universo. */
+  sistema?: string | null;
   pose: string;
   titulo: string;
   texto: string;
@@ -23,17 +25,26 @@ interface Paso {
 const TOUR: Paso[] = [
   {
     foco: null,
+    sistema: null,
     pose: "saludando",
     titulo: "Bienvenido a Exordia",
     texto:
-      "Soy Gael. Este es mi sistema solar: cada planeta es un proyecto, una certificación o una forma de contactarme. Te doy el tour.",
+      "Soy Gael. Esto es Exordia, mi universo: tres galaxias, Black Sheep Labs, Ni Tan Tan Studios y Génesis. Desde fuera cada sistema se ve como una galaxia, para ver sus planetas hay que entrar. Te doy el tour.",
   },
   {
     foco: "base",
     pose: "senalando",
     titulo: "Nyxheim, la estación",
     texto:
-      "Aquí estoy yo: Full-Stack y Mobile en Black Sheep Labs. Desde esta estación se coordina todo el sistema.",
+      "Al centro del universo está Nyxheim, mi estación y mi perfil: Full-Stack y Mobile en Black Sheep Labs. A su alrededor giran, como satélites artificiales, mi CV, el contacto y las certificaciones: todo lo que no es un proyecto es hardware humano, no planetas.",
+  },
+  {
+    foco: null,
+    sistema: "black-sheep",
+    pose: "planeta",
+    titulo: "Entramos a Black Sheep Labs",
+    texto:
+      "Al entrar a un sistema la lógica es la de un sistema solar: al centro va su estrella y cada proyecto es un planeta en órbita. Este es mi trabajo actual, con Duplica como planeta principal.",
   },
   {
     foco: "project-duplica",
@@ -43,11 +54,35 @@ const TOUR: Paso[] = [
       "El planeta con anillos es mi proyecto principal: una plataforma MLM en producción con más de 1,200 usuarios y suscripciones activas. Zermat es su luna, la marca blanca.",
   },
   {
+    foco: null,
+    sistema: "ni-tan-tan",
+    pose: "estrella",
+    titulo: "Ni Tan Tan Studios",
+    texto:
+      "Mi estudio de videojuegos con Luis y Jones tiene su propia galaxia. Hice su landing y los sprites de los tres, que ya viven en la landing y en una fase posterior correrán también en este sistema. Aquí orbitan Number Rush y Última Emisión.",
+  },
+  {
+    foco: null,
+    sistema: "academia",
+    pose: "binoculares",
+    titulo: "Génesis",
+    texto:
+      "Génesis guarda mi trayectoria de estudio: todo lo relevante que hice mientras estudiaba y trabajaba a la vez. Aerial Depot, YIZA en CECyTEM, LEAMSI, Tienko y Postgrados orbitan esta estrella.",
+  },
+  {
+    foco: null,
+    sistema: null,
+    pose: "senalando",
+    titulo: "Regreso al universo",
+    texto:
+      "Y así se regresa: sales del sistema y vuelves a ver las tres galaxias desde fuera, con Nyxheim al centro. Toca cualquier galaxia para entrar a su sistema cuando quieras.",
+  },
+  {
     foco: "sinistra",
     pose: "tablet",
     titulo: "Sinistra",
     texto:
-      "La constelación reúne mis tecnologías: Next.js, React Native, Node.js y todo lo que uso para construir productos.",
+      "Al fondo del universo, Sinistra es la constelación de mis tecnologías: Next.js, React Native, Node.js y todo lo que uso para construir productos.",
   },
   {
     foco: "certificaciones",
@@ -67,7 +102,7 @@ const TOUR: Paso[] = [
     pose: "pulgar",
     titulo: "Contacto",
     texto:
-      "Y aquí termina el tour: si tienes un proyecto en mente, escríbeme. Contactar es ganar.",
+      "Y aquí termina el tour: la historia de cómo nació este universo vive en el chip Historia del dock, en el nivel universo, por si quieres leerla. Si tienes un proyecto en mente, escríbeme. Contactar es ganar.",
   },
 ];
 
@@ -75,7 +110,7 @@ const TOUR: Paso[] = [
 /** Explicación del guía para cada cuerpo de Exordia. */
 const EXPLICACIONES: Record<string, { pose: string; titulo: string; texto: string }> = {
   base: { pose: "saludando", titulo: "Nyxheim", texto: "Mi estación y mi perfil: Full-Stack y Mobile en Black Sheep Labs, desde Tultitlán para el mundo." },
-  "project-black-sync": { pose: "herramienta", titulo: "Black Sync", texto: "El satélite puente entre WhatsApp y el ERP Microsip. Mensajes que se convierten en pedidos sin captura manual." },
+  "project-black-sync": { pose: "herramienta", titulo: "Black Sync", texto: "El puente entre WhatsApp y el ERP Microsip. Mensajes que se convierten en pedidos sin captura manual." },
   "project-duplica": { pose: "planeta", titulo: "Duplica", texto: "Mi proyecto principal: plataforma MLM en producción, monorepo con API Next y app Expo, aula, comunidad, DupliBot y pagos." },
   "project-zermat": { pose: "estrella", titulo: "Zermat", texto: "La luna de Duplica: su marca blanca para Zermat Internacional, con su propio branding y apps en tiendas." },
   certificaciones: { pose: "bandera", titulo: "Certificaciones", texto: "Cisco se verifica en Credly. CONOCER EC0160 está en el registro; el portal oficial no está disponible." },
@@ -87,6 +122,9 @@ const EXPLICACIONES: Record<string, { pose: string; titulo: string; texto: strin
   contacto: { pose: "pulgar", titulo: "Contacto", texto: "Si tienes un proyecto en mente, escríbeme. Contactar es ganar." },
   "project-rnme": { pose: "saludo-militar", titulo: "Red México Emprende", texto: "Comunidad, eventos con boletos, membresías, cursos y certificados." },
   "project-cpmx": { pose: "tablet", titulo: "CPMX", texto: "API de códigos postales de México con catálogo SEPOMEX y GeoJSON, lista para otros productos." },
+  "project-ntt-landing": { pose: "estrella", titulo: "Landing Ni Tan Tan", texto: "La landing de mi estudio en Next.js, con los sprites de Gael, Luis y Jones corriendo. Los sprites los hice yo." },
+  "project-number-rush": { pose: "herramienta", titulo: "Number Rush", texto: "Juego móvil de Ni Tan Tan en Godot, en desarrollo." },
+  "project-ultima-emision": { pose: "pensando", titulo: "Última Emisión", texto: "Juego de PC de Ni Tan Tan en Godot, en preproducción." },
   "project-leamsi": { pose: "senalando", titulo: "LEAMSI", texto: "Sitio corporativo freelance en Astro y Tailwind, ligero y rápido." },
   "project-tienko": { pose: "herramienta", titulo: "Tienko", texto: "Gestor de ventas en Java y MySQL: productos, ventas y reportes." },
   "project-postgrados": { pose: "pensando", titulo: "Postgrados UPVM", texto: "Sitio informativo para aspirantes y estudiantes de postgrado de mi universidad." },
@@ -96,17 +134,21 @@ const EXPLICACIONES: Record<string, { pose: string; titulo: string; texto: strin
 
 
 const TOUR_EN: { titulo: string; texto: string }[] = [
-  { titulo: "Welcome to Exordia", texto: "I am Gael. This is my solar system: every planet is a project, a certification or a way to reach me. Let me show you around." },
-  { titulo: "Nyxheim, the station", texto: "This is me: Full-Stack and Mobile at Black Sheep Labs. The whole system is coordinated from this station." },
+  { titulo: "Welcome to Exordia", texto: "I am Gael. This is Exordia, my universe: three galaxies, Black Sheep Labs, Ni Tan Tan Studios and Genesis. From outside, every system looks like a galaxy; to see its planets you have to enter. Let me show you around." },
+  { titulo: "Nyxheim, the station", texto: "At the center of the universe sits Nyxheim, my station and profile: Full-Stack and Mobile at Black Sheep Labs. My CV, contact and certifications orbit around it as artificial satellites: everything that is not a project is human-made hardware, not planets." },
+  { titulo: "Entering Black Sheep Labs", texto: "Inside a system the logic is a solar system: its star sits at the center and every project is a planet in orbit. This is my current work, with Duplica as the main planet." },
   { titulo: "Duplica", texto: "The ringed planet is my main project: an MLM platform in production with over 1,200 users and active subscriptions. Zermat is its moon, the white label." },
-  { titulo: "Sinistra", texto: "The constellation holds my technologies: Next.js, React Native, Node.js and everything I build products with." },
+  { titulo: "Ni Tan Tan Studios", texto: "My game studio with Luis and Jones has its own galaxy. I built its landing page and the sprites of the three of us, which already live on the landing and will run in this system in a later phase. Number Rush and Última Emisión orbit here." },
+  { titulo: "Genesis", texto: "Genesis holds my study trajectory: everything relevant I built while studying and working at the same time. Aerial Depot, YIZA at CECyTEM, LEAMSI, Tienko and Postgraduates orbit this star." },
+  { titulo: "Back to the universe", texto: "And this is the way back: you leave the system and see the three galaxies from outside again, with Nyxheim at the center. Tap any galaxy to enter its system whenever you want." },
+  { titulo: "Sinistra", texto: "In the background of the universe, Sinistra is the constellation of my technologies: Next.js, React Native, Node.js and everything I build products with." },
   { titulo: "Certifications", texto: "Cisco credentials, verifiable on Credly. CONOCER EC0160 is on record, with no portal online." },
   { titulo: "Erebo", texto: "Erebo is time travel: this portfolio has had several eras, LEGACY, HUD and Exordia. Travel between them from here or with the Era button. Same information, different style." },
-  { titulo: "Contact", texto: "And here the tour ends: if you have a project in mind, write to me. Contact is the win." },
+  { titulo: "Contact", texto: "And here the tour ends: the story of how this universe was born lives in the History chip in the dock, at universe level, if you want to read it. If you have a project in mind, write to me. Contact is the win." },
 ];
 const EXPLICACIONES_EN: Record<string, { titulo: string; texto: string }> = {
   base: { titulo: "Nyxheim", texto: "My station and profile: Full-Stack and Mobile at Black Sheep Labs, from Tultitlán to the world." },
-  "project-black-sync": { titulo: "Black Sync", texto: "The satellite bridge between WhatsApp and the Microsip ERP. Messages become orders with no manual capture." },
+  "project-black-sync": { titulo: "Black Sync", texto: "The bridge between WhatsApp and the Microsip ERP. Messages become orders with no manual capture." },
   "project-duplica": { titulo: "Duplica", texto: "My main project: an MLM platform in production, monorepo with a Next API and Expo app, classroom, community, DupliBot and payments." },
   "project-zermat": { titulo: "Zermat", texto: "Duplica's moon: its white label for Zermat Internacional, with its own branding and store apps." },
   certificaciones: { titulo: "Certifications", texto: "Cisco verifies on Credly. CONOCER EC0160 is on record; the official portal is unavailable." },
@@ -118,6 +160,9 @@ const EXPLICACIONES_EN: Record<string, { titulo: string; texto: string }> = {
   contacto: { titulo: "Contact", texto: "If you have a project in mind, write to me. Contact is the win." },
   "project-rnme": { titulo: "Red México Emprende", texto: "Community, ticketed events, memberships, courses and certificates." },
   "project-cpmx": { titulo: "CPMX", texto: "Mexican postal code API with the SEPOMEX catalog and GeoJSON, ready for other products." },
+  "project-ntt-landing": { titulo: "Ni Tan Tan Landing", texto: "My studio's landing page in Next.js, with Gael, Luis and Jones sprites running. I made the sprites." },
+  "project-number-rush": { titulo: "Number Rush", texto: "Ni Tan Tan mobile game in Godot, in development." },
+  "project-ultima-emision": { titulo: "Última Emisión", texto: "Ni Tan Tan PC game in Godot, in preproduction." },
   "project-leamsi": { titulo: "LEAMSI", texto: "Freelance corporate site in Astro and Tailwind, light and fast." },
   "project-tienko": { titulo: "Tienko", texto: "Sales manager in Java and MySQL: products, sales and reports." },
   "project-postgrados": { titulo: "UPVM Postgraduates", texto: "Informational site for my university's postgraduate applicants and students." },
@@ -125,8 +170,8 @@ const EXPLICACIONES_EN: Record<string, { titulo: string; texto: string }> = {
   erebo: { titulo: "Erebo, time travel", texto: "This portfolio has had several eras: LEGACY, HUD and Exordia. Travel between them from here or with the Era button. Same information, different style." },
 };
 const UI = {
-  es: { bienvenida: "Bienvenido a Exordia", intro: "Soy Gael. Cada planeta es un proyecto mío. ¿Te doy el tour?", empezar: "Empezar tour", solo: "Explorar solo", opciones: "Opciones", opcionesGuia: "Opciones de la guía", tour: "Tour de bienvenida", explicacion: "Explicación por planeta", atras: "Atrás", siguiente: "Siguiente", terminar: "Terminar", salir: "Salir", elige: "Elige un planeta y te lo explico, o repite el tour cuando quieras.", repetir: "Repetir tour", idle: "Sigo aquí cuando quieras seguir el tour.", cerrar: "Cerrar diálogo", listo: "Listo", cerrarOpciones: "Cerrar opciones", mostrar: "Mostrar guía" },
-  en: { bienvenida: "Welcome to Exordia", intro: "I am Gael. Every planet is one of my projects. Want the tour?", empezar: "Start tour", solo: "Explore on my own", opciones: "Options", opcionesGuia: "Guide options", tour: "Welcome tour", explicacion: "Explanation per planet", atras: "Back", siguiente: "Next", terminar: "Finish", salir: "Exit", elige: "Pick a planet and I will explain it, or repeat the tour anytime.", repetir: "Repeat tour", idle: "I am here whenever you want to continue the tour.", cerrar: "Close dialog", listo: "Done", cerrarOpciones: "Close options", mostrar: "Show guide" },
+  es: { bienvenida: "Bienvenido a Exordia", intro: "Soy Gael. Exordia es mi universo: tres galaxias y, al entrar, planetas en órbita. ¿Te doy el tour?", empezar: "Empezar tour", solo: "Explorar solo", opciones: "Opciones", opcionesGuia: "Opciones de la guía", tour: "Tour de bienvenida", explicacion: "Explicación por planeta", atras: "Atrás", siguiente: "Siguiente", terminar: "Terminar", salir: "Salir", elige: "Elige una galaxia o un planeta y te lo explico. Repite el tour cuando quieras.", repetir: "Repetir tour", idle: "Sigo aquí cuando quieras seguir el tour.", cerrar: "Cerrar diálogo", listo: "Listo", cerrarOpciones: "Cerrar opciones", mostrar: "Mostrar guía" },
+  en: { bienvenida: "Welcome to Exordia", intro: "I am Gael. Exordia is my universe: three galaxies, and planets in orbit once you enter. Want the tour?", empezar: "Start tour", solo: "Explore on my own", opciones: "Options", opcionesGuia: "Guide options", tour: "Welcome tour", explicacion: "Explanation per planet", atras: "Back", siguiente: "Next", terminar: "Finish", salir: "Exit", elige: "Pick a galaxy or a planet and I will explain it. Repeat the tour anytime.", repetir: "Repeat tour", idle: "I am here whenever you want to continue the tour.", cerrar: "Close dialog", listo: "Done", cerrarOpciones: "Close options", mostrar: "Show guide" },
 } as const;
 
 /** Dark text on the cyan fill. White on this fill fails WCAG AA. */
@@ -170,8 +215,10 @@ export function GuiaAstronauta() {
   const { locale } = useTranslation();
   const ui = UI[locale === "en" ? "en" : "es"];
   const focusedId = useNyxheimStore((s) => s.focusedId);
+  const historyOpen = useNyxheimStore((s) => s.historyOpen);
   const focus = useNyxheimStore((s) => s.focus);
-  const goOverview = useNyxheimStore((s) => s.goOverview);
+  const goUniverse = useNyxheimStore((s) => s.goUniverse);
+  const enterSystem = useNyxheimStore((s) => s.enterSystem);
   const setGuideChrome = useNyxheimStore((s) => s.setGuideChrome);
   const reduced = usePrefersReducedMotion();
   const narrow = useNarrowViewport();
@@ -195,10 +242,10 @@ export function GuiaAstronauta() {
   // Tell the camera the guide is sitting in the bottom band, so the
   // system can lift clear of it on a phone.
   useEffect(() => {
-    const occupies = visible && !focusedId;
+    const occupies = visible && !focusedId && !historyOpen;
     setGuideChrome(occupies);
     return () => setGuideChrome(false);
-  }, [visible, focusedId, setGuideChrome]);
+  }, [visible, focusedId, historyOpen, setGuideChrome]);
 
   useEffect(() => {
     if (wasVisible.current && !visible) reopenRef.current?.focus();
@@ -209,8 +256,8 @@ export function GuiaAstronauta() {
     if (!visible) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
-      const { focusedId: focused, overviewOpen } = useNyxheimStore.getState();
-      if (focused || overviewOpen) return;
+      const { focusedId: focused, overviewOpen, historyOpen } = useNyxheimStore.getState();
+      if (focused || overviewOpen || historyOpen) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
       setBienvenida(false);
@@ -225,7 +272,7 @@ export function GuiaAstronauta() {
   useEffect(() => {
     setTourActivo(enTour);
   }, [enTour, setTourActivo]);
-  const burbujaMovilOculta = narrow && !!focusedId;
+  const burbujaMovilOculta = narrow && (!!focusedId || historyOpen);
   const actual = enTour ? (locale === "en" ? { ...TOUR[paso], ...TOUR_EN[paso] } : TOUR[paso]) : null;
   const setTourUi = useNyxheimSettings((s) => s.setTourUi);
   useEffect(() => {
@@ -242,7 +289,8 @@ export function GuiaAstronauta() {
     setPaso(n);
     setBienvenida(false);
     if (destino.foco) focus(destino.foco);
-    else goOverview();
+    else if (destino.sistema) enterSystem(destino.sistema);
+    else goUniverse();
   };
 
   const salirTour = () => {

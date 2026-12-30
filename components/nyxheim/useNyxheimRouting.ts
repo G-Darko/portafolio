@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useHUDStore } from "@/lib/store/useHUDStore";
 import { useNyxheimStore } from "@/lib/nyxheim/useNyxheimStore";
-import { bodyToHref, nyxheimLinkBase, parseNyxheimPath } from "@/lib/nyxheim/routes";
+import { bodyToHref, historyToHref, nyxheimLinkBase, parseNyxheimPath, systemToHref } from "@/lib/nyxheim/routes";
 
 /**
  * Syncs the Nyxheim world focus with Next.js routing, same guard pattern
@@ -20,6 +20,8 @@ export function useNyxheimRouting() {
   const pathname = usePathname();
   const focusedId = useNyxheimStore((s) => s.focusedId);
   const focusedSkillId = useNyxheimStore((s) => s.focusedSkillId);
+  const systemId = useNyxheimStore((s) => s.systemId);
+  const historyOpen = useNyxheimStore((s) => s.historyOpen);
   const sessionActive = useHUDStore((s) => s.sessionActive);
   const bootupDone = useHUDStore((s) => s.bootupDone);
 
@@ -34,12 +36,18 @@ export function useNyxheimRouting() {
 
     syncingFromUrl.current = true;
     const store = useNyxheimStore.getState();
-    if (dest.bodyId) {
+    if (dest.history) {
+      if (!store.historyOpen) store.openHistory();
+    } else if (dest.bodyId) {
       if (store.focusedId !== dest.bodyId || store.focusedSkillId !== dest.skillId) {
         store.focus(dest.bodyId, dest.skillId);
       }
-    } else if (store.focusedId !== null) {
-      store.goOverview();
+    } else if (dest.systemId) {
+      if (store.systemId !== dest.systemId || store.focusedId !== null) {
+        store.enterSystem(dest.systemId);
+      }
+    } else if (store.focusedId !== null || store.systemId !== null || store.historyOpen) {
+      store.goUniverse();
     }
     lastHref.current = pathname;
     queueMicrotask(() => {
@@ -58,9 +66,13 @@ export function useNyxheimRouting() {
     const linkBase = nyxheimLinkBase(pathname);
     const href = focusedId
       ? bodyToHref(focusedId, focusedSkillId, linkBase)
-      : linkBase
-        ? `${linkBase}/`
-        : "/";
+      : historyOpen
+        ? historyToHref(linkBase)
+        : systemId
+          ? systemToHref(systemId, linkBase)
+          : linkBase
+          ? `${linkBase}/`
+          : "/";
     if (href === lastHref.current || href === pathname) {
       lastHref.current = href;
       return;
@@ -68,5 +80,5 @@ export function useNyxheimRouting() {
 
     lastHref.current = href;
     router.push(href, { scroll: false });
-  }, [focusedId, focusedSkillId, pathname, router, sessionActive, bootupDone]);
+  }, [focusedId, focusedSkillId, systemId, historyOpen, pathname, router, sessionActive, bootupDone]);
 }

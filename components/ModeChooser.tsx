@@ -82,8 +82,8 @@ export function ModeChooser() {
                 </span>
                 <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
                   {es
-                    ? "Mi sistema solar: cada planeta es un proyecto, con tour guiado."
-                    : "My solar system: every planet is a project, with a guided tour."}
+                    ? "Mi universo: cada sistema es una etapa y cada planeta un proyecto, con tour guiado."
+                    : "My universe: every system is a stage and every planet a project, with a guided tour."}
                 </span>
               </button>
               <button

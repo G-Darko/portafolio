@@ -15,12 +15,17 @@ import {
   NYXHEIM_BODIES,
   type NyxheimBody,
 } from "./bodies";
+import { NYXHEIM_SYSTEMS, getSystem, getSystemBySlug } from "./systems";
 
 export interface NyxheimDestination {
   /** Body to focus, or null for the overview. */
   bodyId: string | null;
   /** Skill inside Sinistra, if any. */
   skillId: string | null;
+  /** System to enter (`/sistema/<slug>`), or null for the universe. */
+  systemId: string | null;
+  /** History of the universe panel (`/historia`), universe level. */
+  history: boolean;
   valid: boolean;
 }
 
@@ -29,6 +34,8 @@ export const NYXHEIM_SEGMENTS: string[] = [
   ...NYXHEIM_BODIES.filter((b) => b.kind !== "sun").map((b) =>
     b.projectSlug ? b.projectSlug : bodySegment(b)
   ),
+  // Not a body: the history of the universe, its own universe-level panel.
+  "historia",
   ...buildSkills.map((s) => s.id).map((id) => `sinistra/${id}`),
 ];
 
@@ -122,49 +129,61 @@ export function parseNyxheimPath(pathname: string): NyxheimDestination {
   const stripped = eraBase ? pathname.slice(eraBase.length) || "/" : pathname;
   const clean = stripped.replace(/\/+$/, "") || "/";
   if (clean === "/") {
-    return { bodyId: null, skillId: null, valid: true };
+    return { bodyId: null, skillId: null, systemId: null, history: false, valid: true };
   }
   const parts = clean.split("/").filter(Boolean);
+
+  // /sistema/<slug>: enter a system (Black Sheep Labs, Ni Tan Tan, Génesis)
+  if (parts[0] === "sistema" && parts.length === 2) {
+    const system = getSystemBySlug(parts[1]);
+    if (system) {
+      return { bodyId: null, skillId: null, systemId: system.id, history: false, valid: true };
+    }
+    return { bodyId: null, skillId: null, systemId: null, history: false, valid: false };
+  }
 
   // /sinistra/<skill>
   if (parts[0] === "sinistra" && parts.length === 2) {
     const skill = buildSkills.find((s) => s.id === parts[1]);
     if (skill) {
-      return { bodyId: "sinistra", skillId: skill.id, valid: true };
+      return { bodyId: "sinistra", skillId: skill.id, systemId: null, history: false, valid: true };
     }
-    return { bodyId: null, skillId: null, valid: false };
+    return { bodyId: null, skillId: null, systemId: null, history: false, valid: false };
   }
 
   if (parts.length === 1) {
     const [segment] = parts;
+    if (segment === "historia") {
+      return { bodyId: null, skillId: null, systemId: null, history: true, valid: true };
+    }
     if (segment === "nyxheim") {
-      return { bodyId: "base", skillId: null, valid: true };
+      return { bodyId: "base", skillId: null, systemId: null, history: false, valid: true };
     }
     if (segment === "certificaciones") {
-      return { bodyId: "certificaciones", skillId: null, valid: true };
+      return { bodyId: "certificaciones", skillId: null, systemId: null, history: false, valid: true };
     }
     if (segment === "cv") {
       // Only under /era/exordia: at the root /cv is the CV document.
-      if (!eraBase) return { bodyId: null, skillId: null, valid: false };
-      return { bodyId: "cv", skillId: null, valid: true };
+      if (!eraBase) return { bodyId: null, skillId: null, systemId: null, history: false, valid: false };
+      return { bodyId: "cv", skillId: null, systemId: null, history: false, valid: true };
     }
     if (segment === "contacto") {
-      return { bodyId: "contacto", skillId: null, valid: true };
+      return { bodyId: "contacto", skillId: null, systemId: null, history: false, valid: true };
     }
     if (segment === "sinistra") {
-      return { bodyId: "sinistra", skillId: null, valid: true };
+      return { bodyId: "sinistra", skillId: null, systemId: null, history: false, valid: true };
     }
     if (segment === "erebo") {
-      return { bodyId: "erebo", skillId: null, valid: true };
+      return { bodyId: "erebo", skillId: null, systemId: null, history: false, valid: true };
     }
     const project = getProjectBodyBySlug(segment);
     if (project) {
-      return { bodyId: project.id, skillId: null, valid: true };
+      return { bodyId: project.id, skillId: null, systemId: project.missionId ?? null, history: false, valid: true };
     }
-    return { bodyId: null, skillId: null, valid: false };
+    return { bodyId: null, skillId: null, systemId: null, history: false, valid: false };
   }
 
-  return { bodyId: null, skillId: null, valid: false };
+  return { bodyId: null, skillId: null, systemId: null, history: false, valid: false };
 }
 
 /** Page title for a destination (metadata of the static route pages). */
@@ -175,6 +194,24 @@ export function destinationTitle(segment: string): string | undefined {
   if (segment === "cv") return "CV";
   if (segment === "contacto") return "Contacto";
   if (segment === "erebo") return "Erebo";
+  if (segment === "historia") return "Historia del universo";
   const project = getProjectBodyBySlug(segment);
   return project?.projectSlug;
+}
+
+/** Static params for the (hud)/sistema/[system] route. */
+export function listSystemParams(): { system: string }[] {
+  return NYXHEIM_SYSTEMS.map((s) => ({ system: s.slug }));
+}
+
+/** Browser URL for a system view (trailing slash, like the rest). */
+export function systemToHref(systemId: string, base = ""): string {
+  const system = getSystem(systemId);
+  if (!system) return base ? `${base}/` : "/";
+  return `${base}/sistema/${system.slug}/`;
+}
+
+/** Browser URL for the history panel (trailing slash, like the rest). */
+export function historyToHref(base = ""): string {
+  return `${base}/historia/`;
 }

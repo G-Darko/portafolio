@@ -15,15 +15,17 @@ import { useNyxheimStore } from "@/lib/nyxheim/useNyxheimStore";
 import {
   focusRadius,
   overviewPhi,
-  overviewRadius,
+  systemRadius,
+  universeRadius,
 } from "@/lib/nyxheim/cameraFraming";
+import { getSystem } from "@/lib/nyxheim/systems";
 
 /** World units the focused body shifts left when its panel is open on desktop. */
 const PANEL_SHIFT = 2.6;
 const MIN_PHI = 0.2;
 const MAX_PHI = 2.8;
 /** Free-flight bounds: how far the target may drift from the system. */
-const MAX_PAN = 48;
+const MAX_PAN = 110;
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
@@ -40,12 +42,13 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
   const gl = useThree((s) => s.gl);
   const size = useThree((s) => s.size);
   const focusedId = useNyxheimStore((s) => s.focusedId);
+  const systemId = useNyxheimStore((s) => s.systemId);
   const guideChrome = useNyxheimStore((s) => s.guideChrome);
   const focusedSkillId = useNyxheimStore((s) => s.focusedSkillId);
   const focus = useNyxheimStore((s) => s.focus);
 
-  const sph = useRef({ radius: 34, theta: -0.6, phi: 1.12 });
-  const goal = useRef({ radius: 34, theta: -0.6, phi: 1.12 });
+  const sph = useRef({ radius: 94, theta: -0.55, phi: 1.08 });
+  const goal = useRef({ radius: 94, theta: -0.55, phi: 1.08 });
   const focusCur = useRef(new THREE.Vector3(0, 0, 0));
   const shiftCur = useRef(0);
   /** Mobile bottom sheet: how far the look target drops so the focused
@@ -81,7 +84,10 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
   useEffect(() => {
     targetOffset.current.set(0, 0, 0);
     if (!focusedId) {
-      goal.current.radius = overviewRadius(aspect);
+      const system = getSystem(systemId);
+      goal.current.radius = system
+        ? systemRadius(system.overviewRadius, aspect)
+        : universeRadius(aspect);
       goal.current.phi = overviewPhi(aspect);
       return;
     }
@@ -95,7 +101,7 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
       ? focusRadius(clamp(body.size * 4.6, 7, 18), aspect)
       : 12;
     goal.current.phi = 1.2;
-  }, [focusedId, aspect]);
+  }, [focusedId, systemId, aspect]);
 
   // WASD / arrows / Q-E free flight. Ignored while typing in a field.
   useEffect(() => {
@@ -178,7 +184,7 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
         const dist = Math.hypot(a.x - b.x, a.y - b.y);
         const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
         if (pinchDist.current > 0 && dist > 0) {
-          goal.current.radius = clamp(goal.current.radius * (pinchDist.current / dist), 4, 90);
+          goal.current.radius = clamp(goal.current.radius * (pinchDist.current / dist), 4, 260);
         }
         // Two-finger drag pans by the midpoint travel.
         panByPixels(mid.x - pinchMid.current.x, mid.y - pinchMid.current.y);
@@ -224,7 +230,7 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
 
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
-      goal.current.radius = clamp(goal.current.radius * Math.exp(e.deltaY * 0.001), 4, 90);
+      goal.current.radius = clamp(goal.current.radius * Math.exp(e.deltaY * 0.001), 4, 260);
     };
 
     const onContextMenu = (e: Event) => e.preventDefault();
@@ -260,7 +266,10 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
     } else if (focusedId) {
       if (!readBodyPosition(focusedId, tmpFocus)) tmpFocus.set(0, 0, 0);
     } else {
-      tmpFocus.set(0, 0, 0);
+      // System view centers on its star; universe view on Nyxheim.
+      const system = getSystem(systemId);
+      if (system) tmpFocus.set(system.offset[0], system.offset[1], system.offset[2]);
+      else tmpFocus.set(0, 0, 0);
     }
     tmpFocus.add(targetOffset.current);
 
