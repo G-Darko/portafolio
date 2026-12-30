@@ -17,6 +17,7 @@ import { useNyxheimRouting } from "./useNyxheimRouting";
 import { getNyxheimBody } from "@/lib/nyxheim/bodies";
 import { getSystem } from "@/lib/nyxheim/systems";
 import { useHUDStore } from "@/lib/store/useHUDStore";
+import { useNyxheimSettings } from "@/lib/nyxheim/useNyxheimSettings";
 import { hasAmbientInteracted, noteAmbientGesture, setAmbientEnabled, startAmbient, stopAmbient } from "@/lib/audio/ambient";
 import HudStatusDot from "@/components/hud/HudStatusDot";
 import { useEraTravel } from "@/components/eras/EraTravel";
@@ -101,6 +102,98 @@ function useViewportAspect(): number {
   return aspect;
 }
 
+/** Astral loader: deep links never sit on a bare black screen while the
+    WebGL scene warms up. Fades out once the canvas has drawn. */
+function UniverseLoader({ done }: { done: boolean }) {
+  const { locale } = useTranslation();
+  return (
+    <AnimatePresence>
+      {!done && (
+        <motion.div
+          key="universe-loader"
+          role="status"
+          aria-label={locale === "en" ? "Loading Exordia" : "Cargando Exordia"}
+          initial={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="pointer-events-none absolute inset-0 z-[120] flex flex-col items-center justify-center gap-4 bg-[#05070d]"
+        >
+          <span aria-hidden className="relative flex h-16 w-16 items-center justify-center">
+            <span className="absolute inset-0 animate-ping rounded-full border border-cyan-300/40" />
+            <span className="absolute inset-2 animate-spin rounded-full border border-dashed border-amber-200/60 [animation-duration:2.4s]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-200 shadow-[0_0_18px_#fde68a]" />
+          </span>
+          <p className="font-mono text-xs font-bold tracking-[0.3em] text-cyan-100 uppercase">
+            Exordia
+          </p>
+          <p className="font-mono text-xs text-slate-400">
+            {locale === "en" ? "Charting the universe" : "Trazando el universo"}
+          </p>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+/** Galaxy warp: a brief astral tunnel, kin to the era travel, when
+    entering a galaxy or returning to the universe. It never blocks
+    pointer or history, and reduced motion gets a short fade. */
+function GalaxyWarp() {
+  const systemId = useNyxheimStore((s) => s.systemId);
+  const reduced = usePrefersReducedMotion();
+  const { t, locale } = useTranslation();
+  const [warp, setWarp] = useState<{ key: number; systemId: string | null } | null>(null);
+  const prevSystem = useRef<string | null | undefined>(undefined);
+  const mountedAt = useRef(0);
+  useEffect(() => {
+    if (!mountedAt.current) mountedAt.current = Date.now();
+    const prev = prevSystem.current;
+    prevSystem.current = systemId;
+    if (prev === undefined || prev === systemId) return;
+    // The URL sync right after a deep link also flips the system:
+    // that first flip is arrival, not travel, so it gets the loader
+    // instead of a warp.
+    if (Date.now() - mountedAt.current < 1800) return;
+    setWarp({ key: Date.now(), systemId });
+    const id = window.setTimeout(() => setWarp(null), 1100);
+    return () => window.clearTimeout(id);
+  }, [systemId, reduced]);
+  const system = warp?.systemId ? getSystem(warp.systemId) : undefined;
+  const color = system?.starColor ?? "#67e8f9";
+  const label = system ? system.name[locale] : t.nyxheim.universe;
+  if (!warp) return null;
+  return (
+    <div
+      key={warp.key}
+      aria-hidden
+      className="pointer-events-none absolute inset-0 z-[110] flex items-center justify-center overflow-hidden"
+      style={{ background: "radial-gradient(circle at center, transparent 0%, rgba(5,7,13,0.55) 55%, rgba(5,7,13,0.92) 100%)" }}
+    >
+      {!reduced && (
+        <>
+          <div
+            className="absolute top-1/2 left-1/2 h-[85vmin] w-[85vmin] animate-[spin_1.1s_linear_infinite]"
+            style={{
+              background: `repeating-conic-gradient(from 0deg, ${color} 0deg 4deg, transparent 4deg 16deg, rgba(255,247,214,0.5) 16deg 19deg, transparent 19deg 38deg)`,
+              maskImage: "radial-gradient(circle, black 0%, black 28%, transparent 68%)",
+              WebkitMaskImage: "radial-gradient(circle, black 0%, black 28%, transparent 68%)",
+              opacity: 0.75,
+              translate: "-50% -50%",
+            }}
+          />
+          <div
+            className="absolute top-1/2 left-1/2 h-36 w-36 animate-ping rounded-full"
+            style={{ border: `2px solid ${color}`, boxShadow: `0 0 42px 10px ${color}55, inset 0 0 24px ${color}66`, translate: "-50% -50%" }}
+          />
+        </>
+      )}
+      <p className="relative font-mono text-sm font-bold tracking-[0.35em] text-white uppercase drop-shadow-[0_0_12px_rgba(0,0,0,0.9)]">
+        {label}
+      </p>
+    </div>
+  );
+}
+
 export default function NyxheimWorld() {
   const reduced = usePrefersReducedMotion();
   const aspect = useViewportAspect();
@@ -117,6 +210,7 @@ export default function NyxheimWorld() {
   // Pause the WebGL loop when the tab is hidden or the world is offscreen,
   // same pattern as TechSphere.
   const [frameloop, setFrameloop] = useState<"always" | "never">("always");
+  const [sceneReady, setSceneReady] = useState(false);
   // During an era travel the tunnel overlay covers the world completely,
   // so the loop pauses: rendering behind an opaque overlay is wasted
   // work, and on software renderers it starves the travel timers.
@@ -150,6 +244,9 @@ export default function NyxheimWorld() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
+      // A dialog above the world (era switcher) owns Esc first.
+      if (document.querySelector("[data-era-switcher-dialog]")) return;
+      if (document.fullscreenElement) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
       if (historyOpen) {
@@ -168,12 +265,17 @@ export default function NyxheimWorld() {
         return;
       }
       if (systemId) {
+        // Tour running inside a system: Esc closes the tour first
+        // (guide handler), the next Esc leaves the system.
+        if (useNyxheimSettings.getState().tourActivo) return;
         e.preventDefault();
         goUniverse();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // Capture phase: Esc must work even when focus sits on a <video>
+    // inside the panel, which swallows bubble-phase keys in some browsers.
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [focusedId, systemId, overviewOpen, historyOpen, goOverview, goUniverse, toggleOverview, closeHistory]);
 
   // Ambient drone: browsers block audio until the user interacts, so it
@@ -213,6 +315,31 @@ export default function NyxheimWorld() {
   const focusedBody = focusedId ? getNyxheimBody(focusedId) : undefined;
   const system = getSystem(systemId);
 
+  // Tab title follows the language and the destination (Historia in
+  // English must not keep the Spanish title from the static metadata).
+  useEffect(() => {
+    const name = historyOpen
+      ? t.nyxheim.universeHistory
+      : focusedId === "base"
+        ? t.nyxheim.base
+        : focusedId === "sinistra"
+          ? t.nyxheim.sinistra
+          : focusedId === "erebo"
+            ? t.nyxheim.erebo
+            : focusedId === "cv"
+              ? "CV"
+              : focusedId === "contacto"
+                ? t.header.contact
+                : focusedId === "certificaciones"
+                  ? t.header.certifications
+                  : system
+                    ? system.name[locale]
+                    : null;
+    document.title = name
+      ? `${name} | Isaac Gael Uribe Ortiz`
+      : "Exordia | Isaac Gael Uribe Ortiz";
+  }, [historyOpen, focusedId, system, t, locale]);
+
   return (
     <div ref={wrapperRef} className="absolute inset-0 overflow-hidden bg-[#05070d]">
       <Canvas
@@ -222,9 +349,15 @@ export default function NyxheimWorld() {
         gl={{ antialias: true }}
         frameloop={frameloop}
         className="touch-none"
+        onCreated={() => {
+          window.setTimeout(() => setSceneReady(true), 350);
+        }}
       >
         <NyxheimScene reduced={reduced} />
       </Canvas>
+
+      <UniverseLoader done={sceneReady} />
+      <GalaxyWarp />
 
       {/* HTML overlay: top bar, welcome card, dock, detail panel. */}
       <div className="pointer-events-none absolute inset-0 z-[70]">
@@ -291,7 +424,7 @@ export default function NyxheimWorld() {
             clickable above the panel. */}
         <GuiaAstronauta />
 
-        <AnimatePresence mode="wait">
+        <AnimatePresence>
           {focusedBody ? (
             <NyxheimDetailPanel key={focusedBody.id} body={focusedBody} />
           ) : historyOpen ? (

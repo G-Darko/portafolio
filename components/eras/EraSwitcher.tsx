@@ -47,6 +47,9 @@ function EraDial({
   const { t } = useTranslation();
   const { travelingTo } = useEraTravel();
   const dim = size === "md" ? 300 : 232;
+  // The modal dial must fit narrow phones: cap it by the viewport width
+  // (modal padding included) so the dialog never spills off either edge.
+  const dimCss = size === "md" ? "min(300px, calc(100vw - 4.5rem))" : `${dim}px`;
   const node = size === "md" ? 76 : 58;
   const centerDot = size === "md" ? 48 : 38;
 
@@ -56,8 +59,8 @@ function EraDial({
       aria-label={t.eras.title}
       className="relative shrink-0 rounded-full border border-[#ff8c1a]/40"
       style={{
-        width: dim,
-        height: dim,
+        width: dimCss,
+        height: dimCss,
         background:
           "radial-gradient(circle, #0b0b14 0%, #05070d 62%, #03040a 100%)",
         boxShadow:
@@ -124,8 +127,8 @@ function EraDial({
                 : "border-[#ffb347]/35 bg-[#05070d]/90 text-[#e2e8f0]/80 hover:border-[#fff7d6] hover:bg-[#ff8c1a]/10 hover:text-white"
             }`}
             style={{
-              width: node,
-              height: node,
+              width: `min(${node}px, 24vw)`,
+              height: `min(${node}px, 24vw)`,
               left: `${50 + r * Math.cos(a)}%`,
               top: `${50 + r * Math.sin(a)}%`,
               transform: "translate(-50%, -50%)",
@@ -152,19 +155,26 @@ function DialModal({
   const { t } = useTranslation();
 
   useEffect(() => {
+    // Capture phase: this dialog is the top layer, so Escape closes only
+    // it and never reaches handlers underneath (NyxheimWorld guards on
+    // the data-era-switcher-dialog attribute below).
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      onClose();
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [onClose]);
 
   return createPortal(
     <div
       role="dialog"
       aria-modal="true"
+      data-era-switcher-dialog=""
       aria-label={t.eras.title}
-      className="fixed inset-0 z-[5000] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[5000] flex items-center justify-center overflow-hidden p-4"
     >
       <button
         type="button"
@@ -172,7 +182,7 @@ function DialModal({
         onClick={onClose}
         className="absolute inset-0 cursor-pointer bg-black/70 backdrop-blur-sm"
       />
-      <div className="relative flex max-h-full flex-col items-center gap-4 overflow-y-auto rounded-2xl border border-[#ff8c1a]/25 bg-[#05070d]/95 p-6 shadow-[0_0_60px_rgba(255,140,26,0.2)]">
+      <div className="relative flex max-h-full w-full max-w-[calc(100vw-2rem)] flex-col items-center gap-4 overflow-x-hidden overflow-y-auto rounded-2xl border border-[#ff8c1a]/25 bg-[#05070d]/95 p-4 shadow-[0_0_60px_rgba(255,140,26,0.2)] sm:w-auto sm:p-6">
         <button
           type="button"
           onClick={onClose}
@@ -189,10 +199,10 @@ function DialModal({
             {t.eras.subtitle}
           </p>
         </div>
-        <div className="flex max-w-[320px] items-end gap-2">
+        <div className="flex w-full max-w-[320px] items-end gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element -- local guide sprite */}
           <img src="/img/guia/impactado.webp" alt="" className="w-14 shrink-0" />
-          <div className="relative rounded-[1.4rem] border-2 border-white/70 bg-[#151a26] px-3 py-2">
+          <div className="relative min-w-0 flex-1 rounded-[1.4rem] border-2 border-white/70 bg-[#151a26] px-3 py-2">
             <p className="mb-0.5 font-mono text-[10px] font-bold tracking-[0.25em] text-hud-cyan uppercase">Gael</p>
             <span aria-hidden className="absolute -bottom-[9px] left-10 -z-10 h-4 w-4 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
             <p className="font-mono text-xs leading-relaxed text-white/85">

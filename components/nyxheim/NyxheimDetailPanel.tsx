@@ -36,8 +36,11 @@ function Reveal({ children, id }: { children: ReactNode; id?: string }) {
   return (
     <motion.section
       id={id}
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      // No opacity gate: sections used to start invisible and fade in
+      // after the panel mounted, which read as a flash on open. A small
+      // rise keeps the reveal without ever hiding the content.
+      initial={{ y: 8 }}
+      whileInView={{ y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       className="scroll-mt-4 space-y-2"
@@ -111,28 +114,30 @@ function FaviconImg({ src, alt, size = 18 }: { src?: string; alt: string; size?:
 export function AvatarImg({ size = 56 }: { size?: number }) {
   const { t } = useTranslation();
   const [failed, setFailed] = useState(false);
-  if (failed) {
-    return (
-      <span
-        aria-hidden
-        className="flex shrink-0 items-center justify-center rounded-full border border-hud-cyan/40 bg-hud-cyan/10 font-mono text-xl font-bold text-hud-cyan"
-        style={{ width: size, height: size }}
-      >
-        G
-      </span>
-    );
-  }
+  const [loaded, setLoaded] = useState(false);
+  // The GitHub avatar redirect is slow, so the circle never sits empty:
+  // an initial over a tinted disc renders immediately, the photo (asked
+  // at display size, with priority) fades in over it when it arrives.
   return (
-    <Image
-      src={GITHUB_AVATAR_URL}
-      alt={t.nyxheim.avatarAlt}
-      width={size}
-      height={size}
-      loading="lazy"
-      onError={() => setFailed(true)}
-      className="shrink-0 rounded-full border border-hud-cyan/40 object-cover"
+    <span
+      className="relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full border border-hud-cyan/40 bg-gradient-to-br from-hud-cyan/25 via-hud-bg to-hud-cyan/5 font-mono text-xl font-bold text-hud-cyan"
       style={{ width: size, height: size }}
-    />
+    >
+      <span aria-hidden>G</span>
+      {!failed && (
+        <Image
+          src={`${GITHUB_AVATAR_URL}?size=${size * 2}`}
+          alt={t.nyxheim.avatarAlt}
+          width={size}
+          height={size}
+          priority
+          fetchPriority="high"
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${loaded ? "opacity-100" : "opacity-0"}`}
+        />
+      )}
+    </span>
   );
 }
 
@@ -168,19 +173,44 @@ function ProjectPanel({ body, project }: { body: NyxheimBody; project: SubMissio
   const prev = PROJECT_NAV_CYCLE[(idx - 1 + PROJECT_NAV_CYCLE.length) % PROJECT_NAV_CYCLE.length];
   const next = PROJECT_NAV_CYCLE[(idx + 1) % PROJECT_NAV_CYCLE.length];
   const siblings = getSiblingProjects(body);
+  // Sections and their jump chips exist only when the project actually
+  // has that content: Number Rush (and the other Ni Tan Tan games) have
+  // no media, highlights or links, and an empty heading with a chip
+  // pointing at it reads as broken data.
+  const hasMedia = Boolean(project.video?.trim()) || (project.images ?? []).some((src) => src.trim());
+  const highlights = (project.highlights?.[locale] ?? []).filter((h) => h.trim());
+  const stackItems = project.stack.filter((item) => item.title.trim());
+  const links = (
+    [
+      { href: project.liveUrl, label: t.missionsUI.live },
+      { href: project.repoUrl, label: t.missionsUI.repo },
+      { href: project.appStoreUrl, label: t.missionsUI.appStore },
+      { href: project.playStoreUrl, label: t.missionsUI.playStore },
+      { href: project.tenantUrl, label: t.missionsUI.tenant },
+    ] as { href?: string; label: string }[]
+  ).filter((link): link is { href: string; label: string } => Boolean(link.href?.trim()));
+  const hasSummary = Boolean(
+    copy.description?.trim() ||
+      copy.period ||
+      project.ratings?.ios !== undefined ||
+      project.ratings?.android !== undefined ||
+      project.parentSlug !== undefined
+  );
+  const jumpChips = [
+    hasMedia && { id: "nyx-media", label: t.nyxheim.media },
+    highlights.length > 0 && { id: "nyx-highlights", label: t.nyxheim.highlights },
+    stackItems.length > 0 && { id: "nyx-stack", label: t.nyxheim.stack },
+    links.length > 0 && { id: "nyx-links", label: t.nyxheim.links },
+  ].filter((chip): chip is { id: string; label: string } => Boolean(chip));
   // White-label child of another project (presence of parentSlug):
   // today Zermat, child of Duplica. The chip text is generic.
   const isWhiteLabel = project.parentSlug !== undefined;
 
   return (
     <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto p-4 pb-16 md:p-5">
+      {jumpChips.length > 0 && (
       <div className="flex flex-wrap gap-2">
-        {[
-          { id: "nyx-media", label: t.nyxheim.media },
-          { id: "nyx-highlights", label: t.nyxheim.highlights },
-          { id: "nyx-stack", label: t.nyxheim.stack },
-          { id: "nyx-links", label: t.nyxheim.links },
-        ].map((s) => (
+        {jumpChips.map((s) => (
           <button
             key={s.id}
             type="button"
@@ -191,15 +221,18 @@ function ProjectPanel({ body, project }: { body: NyxheimBody; project: SubMissio
           </button>
         ))}
       </div>
+      )}
 
-      <div className="mt-4 space-y-5">
-        <Reveal id="nyx-media">
-          <MissionMediaViewer
-            images={project.images ?? []}
-            video={project.video}
-            title={copy.title}
-          />
-        </Reveal>
+      <div className={`${jumpChips.length > 0 ? "mt-4" : ""} space-y-5`}>
+        {hasMedia && (
+          <Reveal id="nyx-media">
+            <MissionMediaViewer
+              images={(project.images ?? []).filter((src) => src.trim())}
+              video={project.video?.trim() ? project.video : undefined}
+              title={copy.title}
+            />
+          </Reveal>
+        )}
 
         {project.metrics && project.metrics.length > 0 && (
           <Reveal>
@@ -214,11 +247,14 @@ function ProjectPanel({ body, project }: { body: NyxheimBody; project: SubMissio
           </Reveal>
         )}
 
+        {hasSummary && (
         <Reveal>
           <SectionTitle>{t.nyxheim.summary}</SectionTitle>
-          <p className="text-base leading-relaxed text-pretty text-muted-foreground">
-            {copy.description}
-          </p>
+          {copy.description?.trim() && (
+            <p className="text-base leading-relaxed text-pretty text-muted-foreground">
+              {copy.description}
+            </p>
+          )}
           {copy.period && (
             <p className="font-mono text-sm text-muted-foreground">{copy.period}</p>
           )}
@@ -238,12 +274,13 @@ function ProjectPanel({ body, project }: { body: NyxheimBody; project: SubMissio
             </p>
           )}
         </Reveal>
+        )}
 
-        {project.highlights?.[locale] && project.highlights[locale].length > 0 && (
+        {highlights.length > 0 && (
           <Reveal id="nyx-highlights">
             <SectionTitle>{t.nyxheim.highlights}</SectionTitle>
             <ul className="space-y-2">
-              {project.highlights[locale].map((h, i) => (
+              {highlights.map((h, i) => (
                 <li key={i} className="flex gap-2 text-base leading-relaxed text-pretty text-foreground">
                   <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-hud-cyan" />
                   {h}
@@ -253,10 +290,11 @@ function ProjectPanel({ body, project }: { body: NyxheimBody; project: SubMissio
           </Reveal>
         )}
 
+        {stackItems.length > 0 && (
         <Reveal id="nyx-stack">
           <SectionTitle>{t.nyxheim.stack}</SectionTitle>
           <div className="flex flex-wrap gap-2">
-            {project.stack.map((item, i) => {
+            {stackItems.map((item, i) => {
               const skillId = skillIdForStackItem(item);
               const chip = (
                 <>
@@ -283,17 +321,20 @@ function ProjectPanel({ body, project }: { body: NyxheimBody; project: SubMissio
             })}
           </div>
         </Reveal>
+        )}
 
-        <Reveal id="nyx-links">
-          <SectionTitle>{t.nyxheim.links}</SectionTitle>
-          <div className="flex flex-wrap gap-2">
-            {project.liveUrl && <OutLink href={project.liveUrl}>{t.missionsUI.live}</OutLink>}
-            {project.repoUrl && <OutLink href={project.repoUrl}>{t.missionsUI.repo}</OutLink>}
-            {project.appStoreUrl && <OutLink href={project.appStoreUrl}>{t.missionsUI.appStore}</OutLink>}
-            {project.playStoreUrl && <OutLink href={project.playStoreUrl}>{t.missionsUI.playStore}</OutLink>}
-            {project.tenantUrl && <OutLink href={project.tenantUrl}>{t.missionsUI.tenant}</OutLink>}
-          </div>
-        </Reveal>
+        {links.length > 0 && (
+          <Reveal id="nyx-links">
+            <SectionTitle>{t.nyxheim.links}</SectionTitle>
+            <div className="flex flex-wrap gap-2">
+              {links.map((link) => (
+                <OutLink key={link.href + link.label} href={link.href}>
+                  {link.label}
+                </OutLink>
+              ))}
+            </div>
+          </Reveal>
+        )}
 
         {siblings.length > 0 && (
           <Reveal>
@@ -438,7 +479,8 @@ function CertificationsPanel() {
               <div className="min-w-0 flex-1">
                 <p className="text-base leading-snug font-medium text-foreground">{cert.name}</p>
                 <p className="font-mono text-sm text-muted-foreground">
-                  {cert.issuer} — {cert.date}
+                  {cert.issuer}
+                  {cert.date?.trim() ? ` — ${cert.date}` : ""}
                 </p>
                 {cert.url && (
                   <a
@@ -480,7 +522,8 @@ function CvPanel() {
               <div key={i} className="space-y-1.5">
                 <p className="text-base leading-snug font-medium text-foreground">{role.title}</p>
                 <p className="font-mono text-sm text-muted-foreground">
-                  {role.org} — {role.period}
+                  {role.org}
+                  {role.period?.trim() ? ` — ${role.period}` : ""}
                 </p>
                 <ul className="space-y-1.5">
                   {role.bullets.map((b, j) => (
@@ -517,7 +560,9 @@ function CvPanel() {
           <ul className="space-y-1.5">
             {cv.education.map((e) => (
               <li key={e.title} className="text-base text-muted-foreground">
-                <span className="text-foreground">{e.title}</span> — {e.org} ({e.period})
+                <span className="text-foreground">{e.title}</span>
+                {e.org?.trim() ? ` — ${e.org}` : ""}
+                {e.period?.trim() ? ` (${e.period})` : ""}
               </li>
             ))}
           </ul>
@@ -655,7 +700,10 @@ function ProfilePanel() {
               return (
                 <li key={mission.id} className="text-base text-muted-foreground">
                   <span className="text-foreground">{copy.title}</span>
-                  {copy.role ? ` — ${copy.role}` : ""} ({copy.period})
+                  {copy.role ? ` — ${copy.role}` : ""}
+                  {/* No period in the data (Ni Tan Tan Studios): no empty
+                      parentheses, and no invented dates. */}
+                  {copy.period?.trim() ? ` (${copy.period})` : ""}
                 </li>
               );
             })}
@@ -876,17 +924,26 @@ export function NyxheimDetailPanel({ body }: { body: NyxheimBody }) {
 
   return (
     <motion.aside
-      initial={{ opacity: 0, x: 24 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 24 }}
-      transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+      // Same entry and exit, from the edge the panel lives on: the right
+      // on desktop, the bottom sheet edge on a phone.
+      initial={narrow ? { opacity: 0, y: 24 } : { opacity: 0, x: 24 }}
+      animate={{ opacity: 1, x: 0, y: 0 }}
+      exit={narrow ? { opacity: 0, y: 24 } : { opacity: 0, x: 24 }}
+      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
       role="dialog"
       aria-modal={narrow}
       aria-labelledby="nyx-panel-title"
-      className="pointer-events-auto absolute z-30 flex flex-col overflow-hidden rounded-2xl border border-hud-border/80 bg-hud-bg/85 shadow-[0_0_40px_oklch(0.65_0.18_255/0.18)] backdrop-blur-xl max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[calc(55vh+2.75rem)] max-md:rounded-b-none max-md:[padding-bottom:env(safe-area-inset-bottom)] md:top-20 md:right-4 md:bottom-24 md:w-[min(30rem,44vw)]"
+      // Below the top bar at every width: on a phone the bar wraps to two
+      // rows (safe area + title row + section row), so the sheet height
+      // is capped to leave it clear; on desktop the bar can also wrap
+      // until xl, hence the taller offset before that. z-10 keeps the
+      // bar (z-20) above the panel even mid-transition.
+      className="pointer-events-auto absolute z-10 flex flex-col overflow-hidden rounded-2xl border border-hud-border/80 bg-hud-bg shadow-[0_0_40px_oklch(0.65_0.18_255/0.18)] max-md:inset-x-0 max-md:bottom-0 max-md:max-h-[min(calc(55dvh+2.75rem),calc(100dvh-8.75rem))] max-md:rounded-b-none max-md:[padding-bottom:env(safe-area-inset-bottom)] md:top-[calc(max(0.75rem,env(safe-area-inset-top))+6.5rem)] md:right-4 md:bottom-24 md:w-[min(30rem,44vw)] xl:top-[calc(max(0.75rem,env(safe-area-inset-top))+4rem)]"
       style={{
         boxShadow: `0 0 48px ${body.color}30, 0 0 40px oklch(0.65 0.18 255 / 0.15)`,
-        background: `radial-gradient(120% 320px at 50% -60px, ${body.color}38, transparent 70%), linear-gradient(180deg, ${body.color}12, transparent 260px), oklch(0.15 0.02 260 / 0.92)`,
+        // Fully opaque base: a translucent panel let the bright canvas
+        // show through while fading, which read as a flash on open/close.
+        background: `radial-gradient(120% 320px at 50% -60px, ${body.color}38, transparent 70%), linear-gradient(180deg, ${body.color}12, transparent 260px), oklch(0.15 0.02 260)`,
       }}
     >
       {/* Orbit accent: the panel is part of the world — its top edge glows

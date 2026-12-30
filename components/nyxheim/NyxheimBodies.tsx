@@ -153,6 +153,29 @@ export function useBodyName(body: NyxheimBody): string {
   return body.id;
 }
 
+/**
+ * Screen-space label offsets at universe level, one quadrant per
+ * center destination: Nyxheim up, Certificaciones left, CV down and
+ * Contacto right. The satellites already orbit Nyxheim with spread
+ * angles and one shared angular speed; these fixed offsets keep the
+ * tags apart on screen even when an orbit crosses the center, in
+ * desktop and on a phone alike.
+ */
+const UNIVERSE_LABEL_OFFSETS: Record<string, [number, number]> = {
+  base: [0, -44],
+  certificaciones: [-20, -20],
+  cv: [-18, 30],
+  contacto: [36, 20],
+  erebo: [0, -16],
+};
+const UNIVERSE_LABEL_OFFSETS_NARROW: Record<string, [number, number]> = {
+  base: [34, -18],
+  certificaciones: [0, 26],
+  cv: [-36, 26],
+  contacto: [30, 14],
+  erebo: [18, -14],
+};
+
 function BodyLabel({ body }: { body: NyxheimBody }) {
   const name = useBodyName(body);
   const focus = useNyxheimStore((s) => s.focus);
@@ -175,12 +198,31 @@ function BodyLabel({ body }: { body: NyxheimBody }) {
   // "hover" mode (default) only the hovered body's label is shown, so
   // labels stop overlapping each other in the overview.
   if (focusedId !== null || overviewOpen) return null;
-  if (labelMode === "hover" && hoveredId !== body.id) return null;
+  // Key destinations and the planets of the system you are inside are
+  // always named: hover-only labels left Nyxheim, the satellites, Erebo
+  // and every planet anonymous in the QA pass.
+  const alwaysNamed =
+    body.kind === "station" || body.kind === "cv" || body.kind === "contact" ||
+    body.kind === "certs" || body.kind === "blackhole" ||
+    (body.missionId !== undefined && systemId === body.missionId);
+  if (labelMode === "hover" && hoveredId !== body.id && !alwaysNamed) return null;
   // On a phone the camera sits far back, so distanceFactor shrinks every
   // tag except Sol into an unreadable sliver that is still a focusable
   // button. Those tags are not mounted: the dock lists every destination
   // with a readable name. Sol stays, at a fixed screen size.
-  if (narrow && body.kind !== "sun") return null;
+  // Center destinations keep their tags on a phone too, with the
+  // quadrant offsets above: without them the satellites orbiting
+  // Nyxheim are anonymous in the mobile universe.
+  if (
+    narrow &&
+    body.kind !== "sun" &&
+    body.kind !== "station" &&
+    body.kind !== "blackhole" &&
+    body.kind !== "cv" &&
+    body.kind !== "contact" &&
+    body.kind !== "certs"
+  )
+    return null;
   // On a coarse pointer that is still wide, "always" shows only the dock
   // destinations (plus the sun): all 19 labels at once overlap, and the
   // minor projects stay reachable by tapping the planet or the panel arrows.
@@ -216,8 +258,9 @@ function BodyLabel({ body }: { body: NyxheimBody }) {
   return (
     <Html
       center
-      distanceFactor={14}
+      {...(narrow ? {} : { distanceFactor: systemId ? 34 : 100 })}
       zIndexRange={[60, 0]}
+      position={[0, body.size + (systemId ? 1.6 : body.kind === "station" ? 3.4 : body.kind === "cv" || body.kind === "certs" || body.kind === "contact" ? 2.2 : 3.2), 0]}
       style={labelMode === "hover" ? { pointerEvents: "none" } : undefined}
     >
       <button
@@ -229,12 +272,21 @@ function BodyLabel({ body }: { body: NyxheimBody }) {
         onPointerEnter={() => setHovered(body.id)}
         onPointerLeave={() => setHovered(null)}
         aria-label={name}
-        className={`${labelMode === "hover" ? "pointer-events-none" : "pointer-events-auto"} flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-xs font-bold whitespace-nowrap backdrop-blur-md transition-colors hud-focus-ring ${
+        data-body-label={body.id}
+        className={`${labelMode === "hover" ? "pointer-events-none" : "pointer-events-auto"} flex shrink-0 items-center gap-1.5 rounded-full border px-1.5 py-0.5 font-mono text-[9px] font-bold whitespace-nowrap backdrop-blur-md transition-colors hud-focus-ring md:px-2.5 md:py-1 md:text-xs ${
           focused
             ? "border-hud-cyan bg-hud-cyan/25 text-foreground"
             : "border-hud-border/70 bg-hud-bg/85 text-foreground hover:border-hud-cyan/60"
         }`}
-        style={{ boxShadow: focused ? "0 0 16px oklch(0.65 0.18 255 / 0.35)" : undefined }}
+        style={{
+          boxShadow: focused ? "0 0 16px oklch(0.65 0.18 255 / 0.35)" : undefined,
+          transform: (() => {
+            const offset = !systemId
+              ? (narrow ? UNIVERSE_LABEL_OFFSETS_NARROW : UNIVERSE_LABEL_OFFSETS)[body.id]
+              : undefined;
+            return offset ? `translate(${offset[0]}px, ${offset[1]}px)` : undefined;
+          })(),
+        }}
       >
         <span
           aria-hidden
@@ -445,6 +497,9 @@ function BodyMesh({ body, reduced }: { body: NyxheimBody; reduced: boolean }) {
   // stars had handlers). The group covers the whole body (sphere, rings,
   // halo) so the tag stays up while the cursor moves across it.
   const setHovered = useNyxheimStore((s) => s.setHovered);
+  const focusedId = useNyxheimStore((s) => s.focusedId);
+  const hoveredId = useNyxheimStore((s) => s.hoveredId);
+  const selected = focusedId === body.id || hoveredId === body.id;
 
   useFrame((_, delta) => {
     if (body.kind === "sun") {
@@ -571,7 +626,7 @@ function BodyMesh({ body, reduced }: { body: NyxheimBody; reduced: boolean }) {
               <meshBasicMaterial
                 color="#ff8c1a"
                 transparent
-                opacity={0.07}
+                opacity={0.16}
                 blending={THREE.AdditiveBlending}
                 depthWrite={false}
               />
@@ -604,7 +659,7 @@ function BodyMesh({ body, reduced }: { body: NyxheimBody; reduced: boolean }) {
               <meshBasicMaterial
                 color={body.color}
                 transparent
-                opacity={0.06}
+                opacity={0.13}
                 blending={THREE.AdditiveBlending}
                 depthWrite={false}
               />
@@ -635,6 +690,12 @@ function BodyMesh({ body, reduced }: { body: NyxheimBody; reduced: boolean }) {
           </>
         )}
       </group>
+      {selected && body.kind !== "sun" && (
+        <mesh rotation-x={Math.PI / 2.4} raycast={() => null}>
+          <torusGeometry args={[body.size * 1.55 + 0.35, 0.045, 8, 72]} />
+          <meshBasicMaterial color={body.color} transparent opacity={0.9} depthWrite={false} />
+        </mesh>
+      )}
       {moonBody && <MoonBody body={moonBody} reduced={reduced} />}
       <BodyLabel body={body} />
     </group>
@@ -768,17 +829,17 @@ function Constellation({ reduced }: { reduced: boolean }) {
                 focusSkill(star.id);
               }}
             >
-              <sphereGeometry args={[lit ? 0.24 : 0.13, 12, 12]} />
+              <sphereGeometry args={[lit ? 0.3 : 0.2, 12, 12]} />
               <meshBasicMaterial color={lit ? "#ffffff" : star.color} transparent opacity={lit ? 1 : 0.9} />
             </mesh>
             {/* Hover/focus halo: the star lights up while its technology is hovered or focused. */}
-            {lit && (
-              <mesh>
-                <sphereGeometry args={[0.42, 16, 16]} />
+            {(
+              <mesh raycast={() => null}>
+                <sphereGeometry args={[lit ? 0.5 : 0.34, 16, 16]} />
                 <meshBasicMaterial
                   color={star.color}
                   transparent
-                  opacity={0.35}
+                  opacity={lit ? 0.35 : 0.14}
                   blending={THREE.AdditiveBlending}
                   depthWrite={false}
                 />
@@ -828,15 +889,15 @@ function SinistraLabel({ reduced }: { reduced: boolean }) {
   // label; in "hover" mode only while Sinistra itself is hovered.
   if (narrow) return null;
   if (focusedId !== null || overviewOpen) return null;
-  if (labelMode === "hover" && hoveredId !== "sinistra") return null;
+  void labelMode; void hoveredId;
 
   return (
     <group ref={groupRef}>
       <Html
         center
-        distanceFactor={14}
+        distanceFactor={115}
         zIndexRange={[60, 0]}
-        style={labelMode === "hover" ? { pointerEvents: "none" } : undefined}
+        style={{ pointerEvents: "none" }}
       >
         <button
           type="button"
@@ -847,7 +908,7 @@ function SinistraLabel({ reduced }: { reduced: boolean }) {
           onPointerEnter={() => setHovered("sinistra")}
           onPointerLeave={() => setHovered(null)}
           aria-label={t.nyxheim.sinistra}
-          className={`${labelMode === "hover" ? "pointer-events-none" : "pointer-events-auto"} flex shrink-0 items-center gap-1.5 rounded-full border border-hud-border/70 bg-hud-bg/85 px-2.5 py-1 font-mono text-xs font-bold whitespace-nowrap text-foreground backdrop-blur-md transition-colors hud-focus-ring hover:border-hud-cyan/60`}
+          className="pointer-events-none flex shrink-0 items-center gap-1.5 rounded-full border border-hud-border/70 bg-hud-bg/85 px-2.5 py-1 font-mono text-xs font-bold whitespace-nowrap text-foreground backdrop-blur-md"
         >
           <span
             aria-hidden
@@ -1163,7 +1224,7 @@ function SystemStar({ system }: { system: NyxheimSystem }) {
         onPointerOut={() => setHovered(null)}
       >
         <sphereGeometry args={[size, 48, 48]} />
-        <meshBasicMaterial map={texture} color={system.starColor} />
+        <meshBasicMaterial map={texture} color={system.id === "academia" ? "#fef9c3" : system.id === "ni-tan-tan" ? "#fff1f2" : "#fff7d6"} />
       </mesh>
       {/* Corona shells: pure glow, never a hover target. */}
       <mesh raycast={() => null}>
@@ -1192,7 +1253,7 @@ function SystemStar({ system }: { system: NyxheimSystem }) {
           center
           {...(narrow ? {} : { distanceFactor: 44 })}
           zIndexRange={[60, 0]}
-          position={[0, size + 2.2, 0]}
+          position={[0, size + 3.4, 0]}
         >
           <button
             type="button"

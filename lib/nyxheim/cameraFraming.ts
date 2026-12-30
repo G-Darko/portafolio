@@ -67,10 +67,13 @@ function overviewScale(aspect: number): number {
  * the same factor as the old system overview.
  */
 export function universeRadius(aspect: number): number {
-  return 96 * clamp(1.15 / aspect, 1, 2.25);
+  // Portrait pulls back a touch more than the system overview so
+  // Erebo, at the left edge, stays inside the frame with its label
+  // instead of being cut by the screen edge on a phone.
+  return 96 * clamp(1.15 / aspect, 1, 2.45);
 }
 
 /** System distance (level 1): frames one system's orbits. */
 export function systemRadius(baseRadius: number, aspect: number): number {
-  return baseRadius * overviewScale(aspect);
+  return baseRadius * 1.14 * overviewScale(aspect);
 }

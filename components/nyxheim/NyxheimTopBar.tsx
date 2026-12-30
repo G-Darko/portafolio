@@ -74,7 +74,7 @@ export function NyxheimTopBar() {
 
   return (
     <header
-      className="pointer-events-none absolute inset-x-0 top-0 z-20 px-3 pt-3 md:px-6"
+      className="pointer-events-none absolute inset-x-0 top-0 z-[90] px-3 pt-3 md:px-6"
       style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
     >
       <div className="flex flex-wrap items-center gap-2">
@@ -115,6 +115,19 @@ export function NyxheimTopBar() {
           >
             {SECTIONS.map(({ id }) => {
               const active = focusedId === id;
+              // Header CV goes to the real CV page. The CV satellite and
+              // its dock chip inside Exordia keep opening the CV panel.
+              if (id === "cv") {
+                return (
+                  <Link
+                    key={id}
+                    href="/cv/"
+                    className="hud-focus-ring pointer-events-auto shrink-0 snap-start rounded-full border border-hud-border/60 bg-hud-bg/60 px-3 py-2 font-mono text-xs font-bold tracking-wide whitespace-nowrap text-muted-foreground backdrop-blur-xl transition-colors hover:border-hud-cyan/50 hover:text-foreground md:text-sm"
+                  >
+                    {sectionLabel(id)}
+                  </Link>
+                );
+              }
               return (
                 <button
                   key={id}

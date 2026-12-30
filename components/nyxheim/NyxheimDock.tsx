@@ -48,7 +48,7 @@ function DockItem({ body }: { body: NyxheimBody }) {
       onPointerLeave={() => setHovered(null)}
       aria-label={label}
       aria-current={focused ? true : undefined}
-      className="hud-focus-ring group relative flex h-auto w-auto min-w-11 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl border px-2 py-1.5 backdrop-blur-md transition-colors will-change-transform md:h-12 md:w-12 md:flex-row md:gap-0 md:p-0"
+      className="hud-focus-ring group relative flex h-auto w-auto min-w-11 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl border px-2 py-1.5 backdrop-blur-md transition-colors will-change-transform md:min-w-14 md:px-2.5"
       style={{
         borderColor: focused ? body.color : "oklch(0.65 0.18 255 / 0.25)",
         backgroundColor: focused ? `${body.color}33` : "oklch(0.08 0.02 240 / 0.7)",
@@ -61,7 +61,7 @@ function DockItem({ body }: { body: NyxheimBody }) {
           its icon. */}
       <span
         aria-hidden
-        className="flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-bold md:absolute md:top-1/2 md:left-1/2 md:h-8 md:w-8 md:-translate-x-1/2 md:-translate-y-1/2"
+        className="flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-bold md:h-8 md:w-8"
         style={{ backgroundColor: `${body.color}22`, color: body.color }}
       >
         {body.projectSlug ? (
@@ -75,7 +75,7 @@ function DockItem({ body }: { body: NyxheimBody }) {
         layoutId={`nyx-chip-${body.id}`}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
         aria-hidden
-        className="flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs font-bold max-md:hidden md:h-8 md:w-8"
+        className="hidden"
         style={{ backgroundColor: `${body.color}22`, color: body.color }}
       >
         {body.projectSlug ? (
@@ -84,7 +84,7 @@ function DockItem({ body }: { body: NyxheimBody }) {
           <span className="size-2.5 rounded-full" style={{ backgroundColor: body.color }} />
         )}
       </motion.span>
-      <span className="whitespace-nowrap text-center font-mono text-xs leading-none font-bold text-foreground md:sr-only">
+      <span className="text-center font-mono text-[10px] leading-tight font-bold whitespace-nowrap text-foreground md:text-[11px]">
         {label}
       </span>
       <span
@@ -106,17 +106,23 @@ function DockItem({ body }: { body: NyxheimBody }) {
 
 
 /** Universe-level chip: one per system, flies the camera into it. */
+const SYSTEM_SHORT_LABELS: Record<string, string> = {
+  "black-sheep": "Black Sheep",
+  "ni-tan-tan": "Ni Tan Tan",
+};
+
 function SystemChip({ system }: { system: NyxheimSystem }) {
   const { locale } = useTranslation();
   const enterSystem = useNyxheimStore((s) => s.enterSystem);
   const label = system.name[locale];
+  const shortLabel = SYSTEM_SHORT_LABELS[system.id] ?? label;
   return (
     <button
       type="button"
       data-dock-item={`system:${system.id}`}
       onClick={() => enterSystem(system.id)}
       aria-label={label}
-      className="hud-focus-ring group relative flex h-auto w-auto min-w-11 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl border px-2 py-1.5 backdrop-blur-md transition-colors will-change-transform md:h-12 md:w-12 md:flex-row md:gap-0 md:p-0"
+      className="hud-focus-ring group relative flex h-auto w-auto min-w-11 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl border px-2 py-1.5 backdrop-blur-md transition-colors will-change-transform md:min-w-14 md:px-2.5"
       style={{
         borderColor: "oklch(0.65 0.18 255 / 0.25)",
         backgroundColor: "oklch(0.08 0.02 240 / 0.7)",
@@ -132,7 +138,10 @@ function SystemChip({ system }: { system: NyxheimSystem }) {
           style={{ backgroundColor: system.starColor, boxShadow: `0 0 10px ${system.starColor}` }}
         />
       </span>
-      <span className="text-center font-mono text-xs leading-none font-bold whitespace-nowrap text-foreground md:sr-only">
+      <span className="text-center font-mono text-[10px] leading-tight font-bold whitespace-nowrap text-foreground md:hidden">
+        {shortLabel}
+      </span>
+      <span className="hidden text-center font-mono text-[11px] leading-tight font-bold whitespace-nowrap text-foreground md:block">
         {label}
       </span>
       <span
@@ -157,7 +166,7 @@ function HistoryChip() {
       onClick={() => openHistory()}
       aria-label={t.nyxheim.universeHistory}
       aria-current={historyOpen ? true : undefined}
-      className="hud-focus-ring group relative flex h-auto w-auto min-w-11 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl border px-2 py-1.5 backdrop-blur-md transition-colors will-change-transform md:h-12 md:w-12 md:flex-row md:gap-0 md:p-0"
+      className="hud-focus-ring group relative flex h-auto w-auto min-w-11 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-xl border px-2 py-1.5 backdrop-blur-md transition-colors will-change-transform md:min-w-14 md:px-2.5"
       style={{
         borderColor: historyOpen ? "oklch(0.85 0.13 85)" : "oklch(0.65 0.18 255 / 0.25)",
         backgroundColor: historyOpen ? "oklch(0.8 0.12 85 / 0.2)" : "oklch(0.08 0.02 240 / 0.7)",
@@ -171,7 +180,7 @@ function HistoryChip() {
       >
         <Sparkles size={16} aria-hidden />
       </span>
-      <span className="text-center font-mono text-xs leading-none font-bold whitespace-nowrap text-foreground md:sr-only">
+      <span className="text-center font-mono text-[10px] leading-tight font-bold whitespace-nowrap text-foreground md:text-[11px]">
         {t.nyxheim.history}
       </span>
       <span
@@ -202,7 +211,7 @@ function UniverseChip() {
       <span aria-hidden className="flex h-7 w-7 items-center justify-center font-mono text-base text-hud-cyan md:h-8 md:w-8">
         ←
       </span>
-      <span className="text-center font-mono text-xs leading-none font-bold whitespace-nowrap text-foreground md:sr-only">
+      <span className="text-center font-mono text-[10px] leading-tight font-bold whitespace-nowrap text-foreground md:text-[11px]">
         {t.nyxheim.universe}
       </span>
       <span
@@ -287,7 +296,7 @@ export function NyxheimDock({ reduced }: { reduced: boolean }) {
       onMouseLeave={resetMagnification}
       role="navigation"
       aria-label={t.nyxheim.destinations}
-      className="flex w-full snap-x items-end gap-1.5 overflow-x-auto rounded-2xl border border-hud-border/60 bg-hud-bg/60 px-2 py-2 shadow-[0_0_30px_oklch(0.65_0.18_255/0.15)] backdrop-blur-xl md:w-auto md:gap-2 md:overflow-visible md:px-3"
+      className="flex w-full max-w-[96vw] snap-x scroll-px-2 items-end gap-1.5 overflow-x-auto rounded-2xl border border-hud-border/60 bg-hud-bg/60 px-2 py-2 shadow-[0_0_30px_oklch(0.65_0.18_255/0.15)] backdrop-blur-xl max-md:[mask-image:linear-gradient(to_right,black_93%,transparent)] md:w-auto md:max-w-[98vw] md:gap-2 md:px-3 lg:overflow-visible"
       style={{ scrollbarWidth: "none" }}
     >
       {system ? (
@@ -308,6 +317,7 @@ export function NyxheimDock({ reduced }: { reduced: boolean }) {
           ))}
         </>
       )}
+      <span aria-hidden className="w-6 shrink-0 md:hidden" />
     </div>
   );
 }
