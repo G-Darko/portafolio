@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
 import { useNyxheimStore, usePrefersReducedMotion } from "@/lib/nyxheim/useNyxheimStore";
 import { useTranslation } from "@/lib/i18n/useTranslation";
 import { useNarrowViewport, useNyxheimSettings } from "@/lib/nyxheim/useNyxheimSettings";
@@ -80,9 +80,9 @@ const TOUR: Paso[] = [
   {
     foco: "sinistra",
     pose: "tablet",
-    titulo: "Sinistra",
+    titulo: "Sinistra, la constelación",
     texto:
-      "Al fondo del universo, Sinistra es la constelación de mis tecnologías: Next.js, React Native, Node.js y todo lo que uso para construir productos.",
+      "El objeto principal aquí no es un planeta: es la constelación de estrellas sobre el universo. Cada estrella es una tecnología mía, Next.js, React Native, Node.js y todo lo que uso para construir productos. Toca una estrella en el panel para verla.",
   },
   {
     foco: "certificaciones",
@@ -93,9 +93,9 @@ const TOUR: Paso[] = [
   {
     foco: "erebo",
     pose: "impactado",
-    titulo: "Erebo",
+    titulo: "Erebo, el agujero negro",
     texto:
-      "Erebo es el viaje en el tiempo: este portafolio ha tenido varias eras, LEGACY, HUD y Exordia. Desde aquí o con el botón Era viajas entre ellas. La información es la misma, cambia el estilo.",
+      "El objeto principal es el agujero negro del borde del universo, con su disco de acreción naranja. Erebo es el viaje en el tiempo: este portafolio ha tenido varias eras, LEGACY, HUD y Exordia. Desde aquí o con el botón Era viajas entre ellas. La información es la misma, cambia el estilo.",
   },
   {
     foco: "contacto",
@@ -128,8 +128,9 @@ const EXPLICACIONES: Record<string, { pose: string; titulo: string; texto: strin
   "project-leamsi": { pose: "senalando", titulo: "LEAMSI", texto: "Sitio corporativo freelance en Astro y Tailwind, ligero y rápido." },
   "project-tienko": { pose: "herramienta", titulo: "Tienko", texto: "Gestor de ventas en Java y MySQL: productos, ventas y reportes." },
   "project-postgrados": { pose: "pensando", titulo: "Postgrados UPVM", texto: "Sitio informativo para aspirantes y estudiantes de postgrado de mi universidad." },
-  sinistra: { pose: "tablet", titulo: "Sinistra", texto: "La constelación de mis tecnologías. Toca una estrella para ver cada una." },
-  erebo: { pose: "impactado", titulo: "Erebo, viaje en el tiempo", texto: "Este portafolio ha tenido varias eras: LEGACY, HUD y Exordia. Viaja entre ellas desde aquí o con el botón Era. Misma información, otro estilo." },
+  sinistra: { pose: "tablet", titulo: "Sinistra, la constelación", texto: "No es un planeta: es la constelación de estrellas sobre el universo y cada estrella es una tecnología mía. Toca una estrella en el panel para ver cada una." },
+  erebo: { pose: "impactado", titulo: "Erebo, el agujero negro", texto: "El agujero negro del borde del universo, con su disco de acreción naranja, es el viaje en el tiempo. Este portafolio ha tenido varias eras: LEGACY, HUD y Exordia. Viaja entre ellas desde aquí o con el botón Era. Misma información, otro estilo." },
+  historia: { pose: "estrella", titulo: "Historia del universo", texto: "Este panel cuenta cómo nació Exordia: de dónde salieron las tres galaxias, Nyxheim, Sinistra y Erebo. Léelo con calma y regresa al universo cuando quieras seguir explorando." },
 };
 
 
@@ -141,9 +142,9 @@ const TOUR_EN: { titulo: string; texto: string }[] = [
   { titulo: "Ni Tan Tan Studios", texto: "My game studio with Luis and Jones has its own galaxy. I built its landing page and the sprites of the three of us, which already live on the landing and will run in this system in a later phase. Number Rush and Última Emisión orbit here." },
   { titulo: "Genesis", texto: "Genesis holds my study trajectory: everything relevant I built while studying and working at the same time. Aerial Depot, YIZA at CECyTEM, LEAMSI, Tienko and Postgraduates orbit this star." },
   { titulo: "Back to the universe", texto: "And this is the way back: you leave the system and see the three galaxies from outside again, with Nyxheim at the center. Tap any galaxy to enter its system whenever you want." },
-  { titulo: "Sinistra", texto: "In the background of the universe, Sinistra is the constellation of my technologies: Next.js, React Native, Node.js and everything I build products with." },
+  { titulo: "Sinistra, the constellation", texto: "The main object here is not a planet: it is the constellation of stars above the universe. Every star is one of my technologies, Next.js, React Native, Node.js and everything I build products with. Tap a star in the panel to see it." },
   { titulo: "Certifications", texto: "Cisco credentials, verifiable on Credly. CONOCER EC0160 is on record, with no portal online." },
-  { titulo: "Erebo", texto: "Erebo is time travel: this portfolio has had several eras, LEGACY, HUD and Exordia. Travel between them from here or with the Era button. Same information, different style." },
+  { titulo: "Erebo, the black hole", texto: "The main object is the black hole at the edge of the universe, with its orange accretion disc. Erebo is time travel: this portfolio has had several eras, LEGACY, HUD and Exordia. Travel between them from here or with the Era button. Same information, different style." },
   { titulo: "Contact", texto: "And here the tour ends: the story of how this universe was born lives in the History chip in the dock, at universe level, if you want to read it. If you have a project in mind, write to me. Contact is the win." },
 ];
 const EXPLICACIONES_EN: Record<string, { titulo: string; texto: string }> = {
@@ -166,8 +167,9 @@ const EXPLICACIONES_EN: Record<string, { titulo: string; texto: string }> = {
   "project-leamsi": { titulo: "LEAMSI", texto: "Freelance corporate site in Astro and Tailwind, light and fast." },
   "project-tienko": { titulo: "Tienko", texto: "Sales manager in Java and MySQL: products, sales and reports." },
   "project-postgrados": { titulo: "UPVM Postgraduates", texto: "Informational site for my university's postgraduate applicants and students." },
-  sinistra: { titulo: "Sinistra", texto: "The constellation of my technologies. Tap a star to see each one." },
-  erebo: { titulo: "Erebo, time travel", texto: "This portfolio has had several eras: LEGACY, HUD and Exordia. Travel between them from here or with the Era button. Same information, different style." },
+  sinistra: { titulo: "Sinistra, the constellation", texto: "It is not a planet: it is the constellation of stars above the universe, and every star is one of my technologies. Tap a star in the panel to see each one." },
+  erebo: { titulo: "Erebo, the black hole", texto: "The black hole at the edge of the universe, with its orange accretion disc, is time travel. This portfolio has had several eras: LEGACY, HUD and Exordia. Travel between them from here or with the Era button. Same information, different style." },
+  historia: { titulo: "History of the universe", texto: "This panel tells how Exordia was born: where the three galaxies, Nyxheim, Sinistra and Erebo came from. Read it at your own pace and return to the universe whenever you want to keep exploring." },
 };
 const UI = {
   es: { bienvenida: "Bienvenido a Exordia", intro: "Soy Gael. Exordia es mi universo: tres galaxias y, al entrar, planetas en órbita. ¿Te doy el tour?", empezar: "Empezar tour", solo: "Explorar solo", opciones: "Opciones", opcionesGuia: "Opciones de la guía", tour: "Tour de bienvenida", explicacion: "Explicación por planeta", atras: "Atrás", siguiente: "Siguiente", terminar: "Terminar", salir: "Salir", elige: "Elige una galaxia o un planeta y te lo explico. Repite el tour cuando quieras.", repetir: "Repetir tour", idle: "Sigo aquí cuando quieras seguir el tour.", cerrar: "Cerrar diálogo", listo: "Listo", cerrarOpciones: "Cerrar opciones", mostrar: "Mostrar guía" },
@@ -183,15 +185,88 @@ const TOUR_GHOST =
 const CLOSE_BTN =
   "hud-close-btn absolute top-2 right-2 z-10 flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-white/70 bg-[#151a26] text-lg leading-none font-bold text-white transition hover:bg-white/10";
 
-const POSES_SUELTAS: Record<string, { pose: string; mensaje: string }> = {
-  base: { pose: "saludando", mensaje: "Nyxheim, mi estación." },
-  "project-duplica": { pose: "planeta", mensaje: "Duplica, el planeta con anillos." },
-  "project-zermat": { pose: "estrella", mensaje: "Zermat, la luna de Duplica." },
-  sinistra: { pose: "tablet", mensaje: "Sinistra, mis tecnologías." },
-  erebo: { pose: "impactado", mensaje: "Erebo. Mejor no acercarse mucho." },
-  contacto: { pose: "pulgar", mensaje: "¿Hablamos de tu proyecto?" },
-  certificaciones: { pose: "bandera", mensaje: "Certificaciones de Cisco." },
+const POSES_SUELTAS: Record<string, { pose: string; mensaje: string; mensajeEn: string }> = {
+  base: { pose: "saludando", mensaje: "Nyxheim, la estación al centro del universo.", mensajeEn: "Nyxheim, the station at the center of the universe." },
+  "project-duplica": { pose: "planeta", mensaje: "Duplica, el planeta con anillos.", mensajeEn: "Duplica, the ringed planet." },
+  "project-zermat": { pose: "estrella", mensaje: "Zermat, la luna de Duplica.", mensajeEn: "Zermat, Duplica's moon." },
+  sinistra: { pose: "tablet", mensaje: "Sinistra, la constelación de mis tecnologías.", mensajeEn: "Sinistra, the constellation of my technologies." },
+  erebo: { pose: "impactado", mensaje: "Erebo, el agujero negro. Mejor no acercarse mucho.", mensajeEn: "Erebo, the black hole. Better not get too close." },
+  contacto: { pose: "pulgar", mensaje: "¿Hablamos de tu proyecto?", mensajeEn: "Shall we talk about your project?" },
+  certificaciones: { pose: "bandera", mensaje: "Certificaciones de Cisco.", mensajeEn: "Cisco certifications." },
+  historia: { pose: "estrella", mensaje: "Historia del universo.", mensajeEn: "History of the universe." },
 };
+
+/**
+ * Destino real del mundo en una sola clave, para comparar el paso del
+ * tour contra el store. El foco manda: Duplica enfocado dentro de su
+ * sistema es el paso Duplica, no el paso del sistema. Historia es un
+ * destino propio sin paso de tour.
+ */
+function claveDestino(focusedId: string | null, systemId: string | null, historyOpen: boolean): string {
+  if (historyOpen) return "historia";
+  if (focusedId) return `foco:${focusedId}`;
+  if (systemId) return `sistema:${systemId}`;
+  return "universo";
+}
+
+function clavePaso(paso: Paso): string {
+  if (paso.foco) return `foco:${paso.foco}`;
+  if (paso.sistema) return `sistema:${paso.sistema}`;
+  return "universo";
+}
+
+const BIENVENIDA_KEY = "gdarko-guia-bienvenida-vista";
+
+/**
+ * Estado dormido persistido en el store de ajustes. Se lee directo de
+ * localStorage en el inicializador, antes del primer render del
+ * mundo, para que al recargar con el guía cerrado no haya ni un
+ * frame de burbuja despierta mientras Zustand rehidrata. Sin
+ * preferencia guardada devuelve false: la primera visita ve la
+ * bienvenida como siempre.
+ */
+function guiaDormidoInicial(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const raw = window.localStorage.getItem("gdarko-nyxheim-settings");
+    if (!raw) return false;
+    return JSON.parse(raw)?.state?.guiaDormido === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * La bienvenida es solo de la primera vez y solo en la raíz del
+ * universo. Un deep link directo a un sistema, a Historia o a un
+ * cuerpo como Nyxheim no la muestra ni la consume: en esa sesión no
+ * aparece al regresar al universo, y en una visita futura a la raíz
+ * todavía puede presentarse una vez. El mundo se monta sin SSR
+ * (dynamic ssr false en HUDShell), así que leer localStorage y la
+ * ruta en el inicializador no rompe la hidratación. La ruta manda
+ * sobre el store aquí porque el routing sincroniza el store en un
+ * efecto posterior al primer render.
+ */
+function bienvenidaInicial(): boolean {
+  if (typeof window === "undefined") return false;
+  // Dormido manda: ni la raíz despierta al guía tras recargar.
+  if (guiaDormidoInicial()) return false;
+  try {
+    if (window.localStorage.getItem(BIENVENIDA_KEY)) return false;
+  } catch {
+    // Sin almacenamiento la bienvenida se decide solo por la ruta.
+  }
+  const ruta = window.location.pathname.replace(/\/+$/, "") || "/";
+  return ruta === "/" || ruta === "/era/exordia";
+}
+
+function marcarBienvenidaVista() {
+  try {
+    window.localStorage.setItem(BIENVENIDA_KEY, "1");
+  } catch {
+    // Si no se puede persistir, el estado local igual la cierra.
+  }
+}
 
 function useTypewriter(texto: string, activo: boolean): string {
   const [conteo, setConteo] = useState<{ texto: string; n: number }>({ texto, n: 0 });
@@ -215,6 +290,8 @@ export function GuiaAstronauta() {
   const { locale } = useTranslation();
   const ui = UI[locale === "en" ? "en" : "es"];
   const focusedId = useNyxheimStore((s) => s.focusedId);
+  const systemId = useNyxheimStore((s) => s.systemId);
+  const overviewOpen = useNyxheimStore((s) => s.overviewOpen);
   const historyOpen = useNyxheimStore((s) => s.historyOpen);
   const focus = useNyxheimStore((s) => s.focus);
   const goUniverse = useNyxheimStore((s) => s.goUniverse);
@@ -222,17 +299,39 @@ export function GuiaAstronauta() {
   const setGuideChrome = useNyxheimStore((s) => s.setGuideChrome);
   const reduced = usePrefersReducedMotion();
   const narrow = useNarrowViewport();
-  const [visible, setVisible] = useState(true);
+  const setGuiaDormido = useNyxheimSettings((s) => s.setGuiaDormido);
+  // Nace dormido si así lo dejó la visita anterior, sin flash de
+  // burbuja: el inicializador lee la preferencia persistida.
+  const [visible, setVisible] = useState(() => !guiaDormidoInicial());
   const reopenRef = useRef<HTMLButtonElement>(null);
-  const wasVisible = useRef(true);
+  const wasVisible = useRef(visible);
+  // Cerrar es dormirse y se recuerda; despertar es tocar el sprite
+  // dormido o arrancar el tour a mano. El idle de 30 s solo cambia
+  // la pose, no persiste nada.
+  const cerrarGuia = useCallback(() => {
+    setGuiaDormido(true);
+    setVisible(false);
+  }, [setGuiaDormido]);
+  const despertarGuia = useCallback(() => {
+    setGuiaDormido(false);
+    setVisible(true);
+  }, [setGuiaDormido]);
   const guiaTour = useNyxheimSettings((s) => s.guiaTour);
   const guiaExplicaciones = useNyxheimSettings((s) => s.guiaExplicaciones);
   const prefs = { tour: guiaTour, explicaciones: guiaExplicaciones };
   const [paso, setPaso] = useState<number | null>(null);
-  const [bienvenida, setBienvenida] = useState(true);
-  
-  // Idle: a los 30 s sin cambiar de cuerpo ni de paso, la guía se duerme.
-  const claveActividad = `${focusedId ?? "overview"}-${paso ?? "libre"}`;
+  const [bienvenida, setBienvenida] = useState(bienvenidaInicial);
+  // Espejo para la suscripción al store: en un deep link la
+  // bienvenida nace apagada y la sincronización inicial de la ruta
+  // no debe consumirla.
+  const bienvenidaRef = useRef(bienvenida);
+  useEffect(() => {
+    bienvenidaRef.current = bienvenida;
+  }, [bienvenida]);
+  const destino = claveDestino(focusedId, systemId, historyOpen);
+
+  // Idle: a los 30 s sin cambiar de destino ni de paso, la guía se duerme.
+  const claveActividad = `${destino}-${paso ?? "libre"}`;
   const [claveIdle, setClaveIdle] = useState<string | null>(null);
   useEffect(() => {
     const timer = setTimeout(() => setClaveIdle(claveActividad), 30000);
@@ -252,20 +351,82 @@ export function GuiaAstronauta() {
     wasVisible.current = visible;
   }, [visible]);
 
+  // Sincroniza el paso con el destino real del store, suscrito al
+  // store para que el ajuste ocurra en el mismo cambio y nunca se
+  // pinte un render con panel nuevo y burbuja del paso anterior. La
+  // guía solo navega por el store (focus, enterSystem, goUniverse) y
+  // el routing es quien empuja la URL, así que aquí nunca se toca el
+  // historial: solo se mueve el estado local del tour. Si el destino
+  // cambió por fuera de la guía (Atrás o Adelante del navegador, Esc,
+  // cerrar el panel, dock) y corresponde al paso vecino, el tour
+  // sigue en ese paso, por ejemplo de Contacto de vuelta a Erebo. Si
+  // el destino no es vecino del paso actual, la persona tomó el
+  // control y el tour se cierra: la burbuja pasa a explicar el
+  // destino real en vez de quedarse con el texto del paso anterior.
+  // El universo aparece en dos pasos, el inicial y el regreso, y la
+  // vecindad desambigua. De paso, si con la bienvenida pendiente la
+  // persona navega a un cuerpo, un sistema o Historia, ya eligió
+  // explorar: la bienvenida se consume y no reaparece al regresar.
+  useEffect(() => {
+    return useNyxheimStore.subscribe((estado, anterior) => {
+      const destinoNuevo = claveDestino(estado.focusedId, estado.systemId, estado.historyOpen);
+      const destinoAnterior = claveDestino(anterior.focusedId, anterior.systemId, anterior.historyOpen);
+      if (destinoNuevo === destinoAnterior) return;
+      if (destinoNuevo !== "universo" && bienvenidaRef.current) {
+        bienvenidaRef.current = false;
+        marcarBienvenidaVista();
+        setBienvenida(false);
+      }
+      setPaso((previo) => {
+        if (previo === null || clavePaso(TOUR[previo]) === destinoNuevo) return previo;
+        const vecino = TOUR.findIndex(
+          (candidato, i) => Math.abs(i - previo) === 1 && clavePaso(candidato) === destinoNuevo
+        );
+        return vecino >= 0 ? vecino : null;
+      });
+    });
+  }, []);
+
+  // Esc por capas, de lo más cercano a lo más lejano. Con un panel,
+  // Historia o la tarjeta de bienvenida del mundo abiertos, Esc es
+  // del mundo: cierra eso y el efecto de sincronización mueve o
+  // cierra el tour según el destino resultante. Sin panel, Esc cierra
+  // primero el tour o la invitación de la guía, y solo después oculta
+  // la guía. Antes Esc dentro de un sistema ocultaba la guía y
+  // además salía del sistema en la misma tecla, y Esc en un paso del
+  // tour sin foco dejaba el tour activo con la guía escondida.
   useEffect(() => {
     if (!visible) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.defaultPrevented) return;
-      const { focusedId: focused, overviewOpen, historyOpen } = useNyxheimStore.getState();
-      if (focused || overviewOpen || historyOpen) return;
+      // Un diálogo sobre el mundo o la pantalla completa son dueños
+      // de Esc, igual que en NyxheimWorld.
+      if (document.querySelector("[data-era-switcher-dialog]") || document.fullscreenElement) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) return;
+      const estado = useNyxheimStore.getState();
+      if (estado.focusedId || estado.overviewOpen || estado.historyOpen) return;
+      // Dentro de un sistema y sin tour, Esc es del mundo: sale del
+      // sistema y la guía no se esconde ni bloquea la tecla.
+      if (paso === null && estado.systemId) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (paso !== null) {
+        setPaso(null);
+        setBienvenida(false);
+        return;
+      }
+      if (bienvenida && guiaTour) {
+        marcarBienvenidaVista();
+        setBienvenida(false);
+        return;
+      }
       setBienvenida(false);
-      setVisible(false);
+      cerrarGuia();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [visible]);
+  }, [visible, paso, bienvenida, guiaTour, cerrarGuia]);
 
   const enTour = paso !== null;
   const setTourActivo = useNyxheimSettings((s) => s.setTourActivo);
@@ -282,18 +443,39 @@ export function GuiaAstronauta() {
         : null
     );
   }, [enTour, paso, locale, setTourUi]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Al desmontar el mundo, la nota móvil no debe quedarse con un paso
+  // fantasma en el store de ajustes.
+  useEffect(() => {
+    return () => {
+      setTourUi(null);
+      setTourActivo(false);
+    };
+  }, [setTourUi, setTourActivo]);
   const textoVisible = useTypewriter(actual?.texto ?? "", enTour && !reduced);
 
+  // Único punto de navegación de la guía: store existente, sin
+  // router.push propio. El routing convierte el cambio de store en
+  // una sola entrada de historial, y Atrás del navegador regresa al
+  // destino anterior, donde el efecto de sincronización recoloca el
+  // paso. Atrás y Siguiente del tour navegan de verdad, no solo
+  // cambian el texto.
   const irAPaso = (n: number) => {
-    const destino = TOUR[n];
+    const pasoDestino = TOUR[n];
+    // Tour manual es acción explícita: despierta y se recuerda abierto.
+    despertarGuia();
+    marcarBienvenidaVista();
     setPaso(n);
     setBienvenida(false);
-    if (destino.foco) focus(destino.foco);
-    else if (destino.sistema) enterSystem(destino.sistema);
+    if (pasoDestino.foco) focus(pasoDestino.foco);
+    else if (pasoDestino.sistema) enterSystem(pasoDestino.sistema);
     else goUniverse();
   };
 
+  // Salir no navega: la persona se queda en el destino actual y la
+  // burbuja pasa a explicar ese destino. Por eso Salir y luego Atrás
+  // del navegador muestran panel y burbuja del mismo destino.
   const salirTour = () => {
+    marcarBienvenidaVista();
     setPaso(null);
     setBienvenida(false);
   };
@@ -311,11 +493,14 @@ export function GuiaAstronauta() {
   });
 
   if (!visible) {
+    // En móvil con panel abierto el sprite dormido no tapa el panel:
+    // reaparece al volver al universo, igual que la burbuja se oculta.
+    if (burbujaMovilOculta) return null;
     return (
       <button
         ref={reopenRef}
         type="button"
-        onClick={() => setVisible(true)}
+        onClick={despertarGuia}
         aria-label={ui.mostrar}
         className="pointer-events-auto absolute bottom-[5.25rem] left-3 z-[70] md:bottom-28 md:left-6"
       >
@@ -327,8 +512,11 @@ export function GuiaAstronauta() {
   }
 
 
-  // Modo bienvenida: guía grande con invitación al tour.
-  if (bienvenida && !enTour && prefs.tour && !focusedId) {
+  // Modo bienvenida: guía grande con invitación al tour. Solo en la
+  // raíz del universo y solo la primera vez (bienvenidaInicial): un
+  // deep link a sistema, Historia o un cuerpo nunca la ve encima, y
+  // tampoco reaparece al cerrar ese destino.
+  if (bienvenida && !enTour && prefs.tour && destino === "universo" && !overviewOpen) {
     return (
       <div className="pointer-events-none absolute inset-x-3 bottom-[5.25rem] z-[70] flex items-end gap-2 md:inset-x-auto md:bottom-28 md:left-6 md:gap-3">
         <motion.img
@@ -359,7 +547,7 @@ export function GuiaAstronauta() {
           role="dialog"
           aria-labelledby="guia-welcome-title"
           aria-describedby="guia-welcome-body"
-          className="pointer-events-auto relative mb-1 min-w-0 flex-1 rounded-[1.6rem] border-2 border-white/70 bg-[#151a26] py-3 pr-14 pl-3 shadow-[0_16px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl md:mb-12 md:max-w-xs md:flex-none md:py-4 md:pl-4"
+          className="pointer-events-auto relative mb-1 min-w-0 flex-1 rounded-[1.6rem] border-2 border-white/70 bg-[#151a26] py-3 pr-4 pl-4 shadow-[0_16px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl md:mb-12 md:w-[min(24rem,calc(100vw-16rem))] md:flex-none md:py-4 md:pr-5 md:pl-5"
         >
           <span aria-hidden className="absolute -bottom-[9px] left-10 -z-10 h-4 w-4 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
           <p className="mb-1 flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.25em] text-hud-cyan uppercase">
@@ -367,7 +555,7 @@ export function GuiaAstronauta() {
             <img src="/img/guia/saludando.webp" alt="" className="w-8 md:hidden" />
             Gael
           </p>
-          <p id="guia-welcome-title" className="font-mono text-base font-bold text-white">
+          <p id="guia-welcome-title" className="pr-12 font-mono text-base font-bold text-white">
             {ui.bienvenida}
           </p>
           <p id="guia-welcome-body" className="mt-1 text-sm leading-relaxed text-white/90">
@@ -377,13 +565,24 @@ export function GuiaAstronauta() {
             <button type="button" onClick={() => irAPaso(0)} className={TOUR_PRIMARY}>
               {ui.empezar}
             </button>
-            <button type="button" onClick={() => setBienvenida(false)} className={TOUR_GHOST}>
+            <button
+              type="button"
+              onClick={() => {
+                marcarBienvenidaVista();
+                setBienvenida(false);
+              }}
+              className={TOUR_GHOST}
+            >
               {ui.solo}
             </button>
           </div>
           <button
             type="button"
-            onClick={() => setVisible(false)}
+            onClick={() => {
+              marcarBienvenidaVista();
+              setBienvenida(false);
+              cerrarGuia();
+            }}
             aria-label={ui.cerrar}
             title={ui.cerrar}
             className={CLOSE_BTN}
@@ -396,16 +595,23 @@ export function GuiaAstronauta() {
   }
 
   const dormido = !enTour && claveIdle === claveActividad;
+  // La explicación libre sigue al destino real, Historia incluida:
+  // antes Historia caía en el mensaje genérico de elegir un planeta.
+  const explicacionId = historyOpen ? "historia" : focusedId;
+  const explicacion =
+    !enTour && claveIdle !== claveActividad && prefs.explicaciones && explicacionId
+      ? EXPLICACIONES[explicacionId]
+      : undefined;
+  const poseSuelta = explicacionId ? POSES_SUELTAS[explicacionId] : undefined;
   const guia = enTour
     ? { pose: actual!.pose, mensaje: textoVisible }
     : claveIdle === claveActividad
       ? { pose: "dormido", mensaje: ui.idle }
-      : prefs.explicaciones && focusedId && EXPLICACIONES[focusedId]
-        ? { pose: EXPLICACIONES[focusedId].pose, mensaje: (locale === "en" ? EXPLICACIONES_EN[focusedId] : EXPLICACIONES[focusedId]).texto }
-        : (focusedId && POSES_SUELTAS[focusedId]) || {
-          pose: "senalando",
-          mensaje: ui.elige,
-        };
+      : explicacion
+        ? { pose: explicacion.pose, mensaje: (locale === "en" ? EXPLICACIONES_EN[explicacionId!] : explicacion).texto }
+        : poseSuelta
+          ? { pose: poseSuelta.pose, mensaje: locale === "en" ? poseSuelta.mensajeEn : poseSuelta.mensaje }
+          : { pose: "senalando", mensaje: ui.elige };
 
   if (burbujaMovilOculta) return null;
   return (
@@ -432,119 +638,132 @@ export function GuiaAstronauta() {
         }
         className={`hidden md:block ${enTour ? "md:w-36" : "md:w-28"} shrink-0 drop-shadow-[0_8px_24px_rgba(0,0,0,0.55)] ${narrow && focusedId ? "max-md:w-10" : ""}`}
       />
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={enTour ? `tour-${paso}` : guia.mensaje}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -4 }}
-          transition={{ duration: 0.25 }}
-          role={focusedId ? "status" : "dialog"}
-          aria-labelledby="guia-bubble-title"
-          className={`pointer-events-auto relative mb-1 min-w-0 flex-1 rounded-[1.6rem] border-2 border-white/70 bg-[#151a26] py-3 pr-14 pl-4 shadow-[0_16px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl md:mb-10 md:flex-none md:max-w-[14rem] md:py-2 md:pl-3 ${
-            enTour ? "md:max-w-sm md:py-4 md:pl-4" : ""
+      {/* Sin AnimatePresence ni clave por paso: el texto se actualiza
+          en el sitio en el mismo render en que cambia el destino, en
+          vez de salir el diálogo anterior mientras el panel ya es el
+          nuevo. */}
+      <motion.div
+        key={enTour ? "tour" : "libre"}
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.25 }}
+        role={focusedId || historyOpen ? "status" : "dialog"}
+        aria-labelledby="guia-bubble-title"
+        className={`pointer-events-auto relative mb-1 min-w-0 flex-1 rounded-[1.6rem] border-2 border-white/70 bg-[#151a26] py-3 pr-4 pl-4 shadow-[0_16px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl md:mb-10 md:flex-none md:py-4 md:pr-5 md:pl-5 ${
+          // Ancho legible sin tapar el panel: un solo ancho por modo,
+          // sin clases max-w en conflicto. Con panel abierto a la
+          // derecha (min(30rem,44vw) en NyxheimDetailPanel y
+          // UniverseHistoryPanel) la burbuja descuenta ese panel, el
+          // sprite y los márgenes. En móvil ocupa el ancho libre y
+          // con destino abierto la explicación vive en el panel.
+          focusedId || historyOpen
+            ? enTour
+              ? "md:w-[min(24rem,calc(100vw-min(30rem,44vw)-13.5rem))]"
+              : "md:w-[min(22rem,calc(100vw-min(30rem,44vw)-11.5rem))]"
+            : enTour
+              ? "md:w-[min(26rem,calc(100vw-15rem))]"
+              : "md:w-[min(24rem,calc(100vw-13rem))]"
+        }`}
+      >
+        <span aria-hidden className="absolute -bottom-[9px] left-10 -z-10 h-4 w-4 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
+        <p id="guia-bubble-title" className="mb-0.5 flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.25em] text-hud-cyan uppercase">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/img/guia/${guia.pose}.webp`} alt="" className="w-8 md:hidden" />
+          Gael
+        </p>
+        {enTour && (
+          <p className="sr-only" aria-live="polite">
+            {actual!.texto}
+          </p>
+        )}
+        {enTour && (
+          <p className="font-mono text-sm font-bold text-white">{actual!.titulo}</p>
+        )}
+        {explicacion && (
+          <p className="pr-12 font-mono text-sm font-bold text-white">{(locale === "en" ? EXPLICACIONES_EN[explicacionId!] : explicacion).titulo}</p>
+        )}
+        <p
+          aria-hidden={enTour ? true : undefined}
+          className={`font-mono leading-relaxed text-white/90 ${enTour ? "" : "pr-10"} ${
+            enTour ? "mt-1 text-[15px] leading-relaxed md:text-sm" : "text-[15px] leading-relaxed md:text-sm"
           }`}
         >
-          <span aria-hidden className="absolute -bottom-[9px] left-10 -z-10 h-4 w-4 rotate-45 border-r-2 border-b-2 border-white/70 bg-[#151a26]" />
-          <p id="guia-bubble-title" className="mb-0.5 flex items-center gap-2 font-mono text-[11px] font-bold tracking-[0.25em] text-hud-cyan uppercase">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/img/guia/${guia.pose}.webp`} alt="" className="w-8 md:hidden" />
-            Gael
-          </p>
-          {enTour && (
-            <p className="sr-only" aria-live="polite">
-              {actual!.texto}
-            </p>
-          )}
-          {enTour && (
-            <p className="pr-8 font-mono text-sm font-bold text-white">{actual!.titulo}</p>
-          )}
-          {!enTour && claveIdle !== claveActividad && prefs.explicaciones && focusedId && EXPLICACIONES[focusedId] && (
-            <p className="pr-8 font-mono text-sm font-bold text-white">{(locale === "en" ? EXPLICACIONES_EN[focusedId] : EXPLICACIONES[focusedId]).titulo}</p>
-          )}
-          <p
-            aria-hidden={enTour ? true : undefined}
-            className={`font-mono leading-relaxed text-white/90 ${
-              enTour ? "mt-1 text-[15px] leading-relaxed md:text-sm" : "text-[15px] leading-relaxed md:text-sm"
-            }`}
-          >
-            {guia.mensaje}
-          </p>
-          {enTour && (
-            <>
-              <div className="mt-3 flex items-center gap-1.5">
-                {TOUR.map((_, i) => (
-                  <span
-                    key={i}
-                    className={`h-1.5 rounded-full transition-all ${
-                      i === paso ? "w-5 bg-hud-cyan" : "w-1.5 bg-muted-foreground/40"
-                    }`}
-                  />
-                ))}
-              </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {paso! > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => irAPaso(paso! - 1)}
-                    className={TOUR_GHOST}
-                  >
-                    {ui.atras}
-                  </button>
-                )}
-                {paso! < TOUR.length - 1 ? (
-                  <button
-                    type="button"
-                    onClick={() => irAPaso(paso! + 1)}
-                    className={TOUR_PRIMARY}
-                  >
-                    {ui.siguiente}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={salirTour}
-                    className={TOUR_PRIMARY}
-                  >
-                    {ui.terminar}
-                  </button>
-                )}
+          {guia.mensaje}
+        </p>
+        {enTour && (
+          <>
+            <div className="mt-3 flex items-center gap-1.5">
+              {TOUR.map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-1.5 rounded-full transition-all ${
+                    i === paso ? "w-5 bg-hud-cyan" : "w-1.5 bg-muted-foreground/40"
+                  }`}
+                />
+              ))}
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {paso! > 0 && (
+                <button
+                  type="button"
+                  onClick={() => irAPaso(paso! - 1)}
+                  className={TOUR_GHOST}
+                >
+                  {ui.atras}
+                </button>
+              )}
+              {paso! < TOUR.length - 1 ? (
+                <button
+                  type="button"
+                  onClick={() => irAPaso(paso! + 1)}
+                  className={TOUR_PRIMARY}
+                >
+                  {ui.siguiente}
+                </button>
+              ) : (
                 <button
                   type="button"
                   onClick={salirTour}
-                  className="rounded-full px-3 py-2 font-mono text-xs font-bold text-white transition hover:bg-white/10"
+                  className={TOUR_PRIMARY}
                 >
-                  {ui.salir}
+                  {ui.terminar}
                 </button>
-              </div>
-            </>
-          )}
-          {!enTour && !focusedId && prefs.tour && (
-            <button type="button" onClick={() => irAPaso(0)}
-              className={`mt-3 ${TOUR_PRIMARY}`}>
-              {ui.repetir}
-            </button>
-          )}
-          {!enTour && focusedId === "erebo" && (
-            <button type="button"
-              onClick={() => window.dispatchEvent(new Event("gdarko:open-era-dial"))}
-              className="mt-3 rounded-full bg-[#ffb347] px-4 py-2 font-mono text-xs font-bold text-[#0b1020] transition hover:brightness-110">
-              {locale === "en" ? "Travel in time" : "Viajar en el tiempo"}
-            </button>
-          )}
-          {!enTour && (
-            <button
-              type="button"
-              onClick={() => setVisible(false)}
-              aria-label={ui.cerrar}
-              title={ui.cerrar}
-              className={CLOSE_BTN}
-            >
-              <span aria-hidden>×</span>
-            </button>
-          )}
-        </motion.div>
-      </AnimatePresence>
+              )}
+              <button
+                type="button"
+                onClick={salirTour}
+                className="rounded-full px-3 py-2 font-mono text-xs font-bold text-white transition hover:bg-white/10"
+              >
+                {ui.salir}
+              </button>
+            </div>
+          </>
+        )}
+        {!enTour && !focusedId && prefs.tour && (
+          <button type="button" onClick={() => irAPaso(0)}
+            className={`mt-3 ${TOUR_PRIMARY}`}>
+            {ui.repetir}
+          </button>
+        )}
+        {!enTour && focusedId === "erebo" && (
+          <button type="button"
+            onClick={() => window.dispatchEvent(new Event("gdarko:open-era-dial"))}
+            className="mt-3 rounded-full bg-[#ffb347] px-4 py-2 font-mono text-xs font-bold text-[#0b1020] transition hover:brightness-110">
+            {locale === "en" ? "Travel in time" : "Viajar en el tiempo"}
+          </button>
+        )}
+        {!enTour && (
+          <button
+            type="button"
+            onClick={cerrarGuia}
+            aria-label={ui.cerrar}
+            title={ui.cerrar}
+            className={CLOSE_BTN}
+          >
+            <span aria-hidden>×</span>
+          </button>
+        )}
+      </motion.div>
     </div>
   );
 }
@@ -555,12 +774,18 @@ export function GuiaAstronauta() {
 export function GuiaNotaMovil({ bodyId }: { bodyId: string }) {
   const { locale } = useTranslation();
   const guiaExplicaciones = useNyxheimSettings((s) => s.guiaExplicaciones);
+  const guiaDormido = useNyxheimSettings((s) => s.guiaDormido);
+  const setGuiaDormido = useNyxheimSettings((s) => s.setGuiaDormido);
   const [cerrada, setCerrada] = useState(false);
   const tourUi = useNyxheimSettings((s) => s.tourUi);
   const exp = EXPLICACIONES[bodyId];
   const accion = (a: string) =>
     window.dispatchEvent(new CustomEvent("gdarko:guia-tour-accion", { detail: a }));
-  if (tourUi) {
+  // La nota del tour solo vive en el panel de su propio paso. Durante
+  // la transición entre paneles, el panel que sale conserva su nota
+  // de explicación en vez de mostrar el paso nuevo, por ejemplo el
+  // paso Erebo dentro del panel Contacto que todavía se está yendo.
+  if (tourUi && TOUR[tourUi.paso]?.foco === bodyId) {
     const ui = locale === "en" ? UI.en : UI.es;
     return (
       <div className="border-b border-hud-border/60 px-4 py-2.5 md:hidden">
@@ -594,7 +819,9 @@ export function GuiaNotaMovil({ bodyId }: { bodyId: string }) {
       </div>
     );
   }
-  if (!guiaExplicaciones || !exp || cerrada) return null;
+  // Dormido no explica en el panel móvil. La nota del tour de arriba
+  // sí vive: arrancar el tour a mano ya lo despertó.
+  if (!guiaExplicaciones || !exp || cerrada || guiaDormido) return null;
   const texto = (locale === "en" ? EXPLICACIONES_EN[bodyId] : exp).texto;
   return (
     <div className="flex items-start gap-2.5 border-b border-hud-border/60 px-4 py-2.5 md:hidden">
@@ -606,7 +833,10 @@ export function GuiaNotaMovil({ bodyId }: { bodyId: string }) {
       </p>
       <button
         type="button"
-        onClick={() => setCerrada(true)}
+        onClick={() => {
+          setCerrada(true);
+          setGuiaDormido(true);
+        }}
         aria-label={locale === "en" ? "Close note" : "Cerrar nota"}
         className="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/40 text-sm font-bold text-white transition hover:bg-white/10"
       >

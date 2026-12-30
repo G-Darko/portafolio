@@ -23,6 +23,15 @@ interface NyxheimSettingsState {
   /** Astronaut guide: per-planet explanations on/off. */
   guiaExplicaciones: boolean;
   setGuiaExplicaciones: (v: boolean) => void;
+  /**
+   * Astronaut guide explicitly closed by the visitor. Persisted so a
+   * reload, a deep link or an era trip does not wake him up: only
+   * tapping the sleeping sprite (or starting the tour) wakes him.
+   * False is also the first-visit default, so a new visitor still
+   * gets the welcome.
+   */
+  guiaDormido: boolean;
+  setGuiaDormido: (v: boolean) => void;
   /** Transient: a tour is running right now (not a user setting). */
   tourActivo: boolean;
   setTourActivo: (v: boolean) => void;
@@ -75,6 +84,8 @@ export const useNyxheimSettings = create<NyxheimSettingsState>()(
       setGuiaTour: (guiaTour) => set({ guiaTour }),
       guiaExplicaciones: true,
       setGuiaExplicaciones: (guiaExplicaciones) => set({ guiaExplicaciones }),
+      guiaDormido: false,
+      setGuiaDormido: (guiaDormido) => set({ guiaDormido }),
       tourActivo: false,
       setTourActivo: (tourActivo) => set({ tourActivo }),
       tourUi: null,
@@ -86,6 +97,7 @@ export const useNyxheimSettings = create<NyxheimSettingsState>()(
         labelMode: s.labelMode,
         guiaTour: s.guiaTour,
         guiaExplicaciones: s.guiaExplicaciones,
+        guiaDormido: s.guiaDormido,
       }),
     }
   )

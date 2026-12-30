@@ -21,7 +21,8 @@ import {
 import { getSystem } from "@/lib/nyxheim/systems";
 
 /** World units the focused body shifts left when its panel is open on desktop. */
-const PANEL_SHIFT = 2.6;
+const PANEL_SHIFT = 4.2;
+const HOME_THETA = -0.55;
 const MIN_PHI = 0.2;
 const MAX_PHI = 2.8;
 /** Free-flight bounds: how far the target may drift from the system. */
@@ -47,8 +48,9 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
   const focusedSkillId = useNyxheimStore((s) => s.focusedSkillId);
   const focus = useNyxheimStore((s) => s.focus);
 
-  const sph = useRef({ radius: 94, theta: -0.55, phi: 1.08 });
-  const goal = useRef({ radius: 94, theta: -0.55, phi: 1.08 });
+  const sph = useRef({ radius: 94, theta: HOME_THETA, phi: 1.08 });
+  const goal = useRef({ radius: 94, theta: HOME_THETA, phi: 1.08 });
+  const destKey = useRef<string>("");
   const focusCur = useRef(new THREE.Vector3(0, 0, 0));
   const shiftCur = useRef(0);
   /** Mobile bottom sheet: how far the look target drops so the focused
@@ -57,6 +59,9 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
   /** Mobile overview: how far the look target drops so the system sits
       above the guide's bottom band instead of under it. */
   const chromeCur = useRef(0);
+  /** Mobile universe: look target shifts left so the whole scene,
+      Erebo at the left edge included, rides inside the frame. */
+  const universeShiftCur = useRef(0);
   /** Free-flight offset from the focused body (or the origin): panning and
       WASD/arrows move this, the orbit still turns around it. */
   const targetOffset = useRef(new THREE.Vector3(0, 0, 0));
@@ -83,6 +88,15 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
   const aspect = size.width / Math.max(1, size.height);
   useEffect(() => {
     targetOffset.current.set(0, 0, 0);
+    // Every destination starts from the same home framing: a free orbit
+    // from the tour or a previous body must not leave the next view
+    // off-center or with Erebo covering the top bar. Aspect changes
+    // (rotation) keep the user's angle.
+    const key = `${focusedId ?? ""}|${systemId ?? ""}|${focusedSkillId ?? ""}`;
+    if (key !== destKey.current) {
+      destKey.current = key;
+      goal.current.theta = HOME_THETA;
+    }
     if (!focusedId) {
       const system = getSystem(systemId);
       goal.current.radius = system
@@ -98,10 +112,10 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
     }
     const body = getNyxheimBody(focusedId);
     goal.current.radius = body
-      ? focusRadius(clamp(body.size * 4.6, 7, 18), aspect)
+      ? focusRadius(clamp(body.size * 5.2, 9, 20), aspect)
       : 12;
     goal.current.phi = 1.2;
-  }, [focusedId, systemId, aspect]);
+  }, [focusedId, systemId, focusedSkillId, aspect]);
 
   // WASD / arrows / Q-E free flight. Ignored while typing in a field.
   useEffect(() => {
@@ -313,6 +327,8 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
     shiftUpCur.current += (shiftUpGoal - shiftUpCur.current) * k;
     const chromeGoal = !focusedId && guideChrome && size.width < 768 ? 1 : 0;
     chromeCur.current += (chromeGoal - chromeCur.current) * k;
+    const universeShiftGoal = !focusedId && !systemId && size.width < 768 ? 1 : 0;
+    universeShiftCur.current += (universeShiftGoal - universeShiftCur.current) * k;
 
     const { radius, theta, phi } = sph.current;
     const sinPhi = Math.sin(phi);
@@ -327,11 +343,20 @@ export function NyxheimCameraRig({ reduced }: { reduced: boolean }) {
     // look target drops instead, so the body floats above the bottom sheet.
     tmpForward.copy(focusCur.current).sub(camera.position).normalize();
     tmpRight.crossVectors(tmpForward, camera.up).normalize();
-    tmpLook.copy(focusCur.current).addScaledVector(tmpRight, shiftCur.current * PANEL_SHIFT);
+    tmpLook
+      .copy(focusCur.current)
+      .addScaledVector(
+        tmpRight,
+        shiftCur.current * Math.max(PANEL_SHIFT, sph.current.radius * 0.3) -
+          universeShiftCur.current * sph.current.radius * 0.05
+      );
     tmpLook.setY(
       tmpLook.y -
         shiftUpCur.current * sph.current.radius * 0.27 -
-        chromeCur.current * sph.current.radius * 0.16
+        chromeCur.current * sph.current.radius * 0.16 -
+        // Overview: look below center so the system rides above the dock.
+        // Focused on desktop: look above the body so it clears the top bar.
+        (!focusedId ? sph.current.radius * 0.055 : size.width >= 1024 ? -sph.current.radius * 0.05 : 0)
     );
     camera.lookAt(tmpLook);
   });

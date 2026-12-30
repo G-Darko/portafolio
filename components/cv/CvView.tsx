@@ -30,15 +30,22 @@ function RoleBlock({ role, techLabel }: { role: CvRole; techLabel: string }) {
         </h3>
         <p className="shrink-0 font-mono text-sm tabular-nums text-muted-foreground">{role.period}</p>
       </div>
-      <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-relaxed">
+      {/* Dash markers only, matching the PDF: no disc or circle bullets. */}
+      <ul className="mt-2 list-none space-y-1.5 text-base leading-relaxed">
         {role.bullets.map((b) => (
-          <li key={`${b.label}-${b.text.slice(0, 24)}`}>
+          <li key={`${b.label}-${b.text.slice(0, 24)}`} className="relative pl-5">
+            <span aria-hidden className="absolute left-0 text-hud-cyan">
+              –
+            </span>
             {b.label && <strong className="text-foreground">{b.label}: </strong>}
             <span className="text-muted-foreground">{b.text}</span>
             {b.sub && b.sub.length > 0 && (
-              <ul className="mt-1 list-[circle] space-y-1 pl-5">
+              <ul className="mt-1 list-none space-y-1">
                 {b.sub.map((t) => (
-                  <li key={t.slice(0, 24)} className="text-muted-foreground">
+                  <li key={t.slice(0, 24)} className="relative pl-5 text-muted-foreground">
+                    <span aria-hidden className="absolute left-0 text-muted-foreground">
+                      –
+                    </span>
                     {t}
                   </li>
                 ))}

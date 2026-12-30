@@ -31,28 +31,27 @@ export default function MissionMediaViewer({
   title,
 }: MissionMediaViewerProps) {
   const { t } = useTranslation();
-  const slides = useMemo(
-    () =>
-      video
-        ? [
-            {
-              type: "video" as const,
-              src: isFileVideo(video) ? resolveSrc(video) : video,
-              embed: isEmbedVideo(video),
-            },
-            ...images.map((src) => ({
-              type: "image" as const,
-              src: resolveSrc(src),
-              embed: false,
-            })),
-          ]
-        : images.map((src) => ({
-            type: "image" as const,
-            src: resolveSrc(src),
-            embed: false,
-          })),
-    [images, video]
-  );
+  const slides = useMemo(() => {
+    const imageSlides = images
+      .filter((src) => src.trim())
+      .map((src) => ({
+        type: "image" as const,
+        src: resolveSrc(src),
+        embed: false,
+      }));
+    if (!video?.trim()) return imageSlides;
+    return [
+      {
+        type: "video" as const,
+        src: isFileVideo(video) ? resolveSrc(video) : video,
+        embed: isEmbedVideo(video),
+      },
+      ...imageSlides,
+    ];
+  }, [images, video]);
+  // The video poster is the project's own first screenshot, so the
+  // player shows real content instead of a black box while it buffers.
+  const poster = slides.find((slide) => slide.type === "image")?.src;
 
   const [index, setIndex] = useState(0);
   const count = slides.length;
@@ -67,7 +66,7 @@ export default function MissionMediaViewer({
 
   if (count === 0) return null;
 
-  const current = slides[index];
+  const current = slides[Math.min(index, count - 1)];
 
   return (
     <div className="space-y-2">
@@ -75,24 +74,41 @@ export default function MissionMediaViewer({
         {current.type === "video" ? (
           current.embed ? (
             <iframe
+              key={current.src}
               src={current.src}
               title={`${title} demo`}
               className="h-full w-full"
-              loading="lazy"
+              loading="eager"
+              allow="accelerometer; encrypted-media; picture-in-picture"
               allowFullScreen
             />
           ) : (
             <video
+              // Keyed by source so switching projects reloads metadata
+              // instead of keeping the previous duration and poster.
+              key={current.src}
               src={current.src}
+              poster={poster}
               title={`${title} demo`}
               className="h-full w-full object-contain bg-hud-bg/40"
               controls
               playsInline
-              preload="none"
+              // Metadata up front: duration and seek are usable as soon
+              // as the panel opens. No autoplay was added or removed;
+              // playback still starts from the native controls.
+              preload="metadata"
             />
           )
         ) : (
-          <Image src={current.src} alt={title} fill className="object-contain bg-hud-bg/40" unoptimized />
+          <Image
+            src={current.src}
+            alt={title}
+            fill
+            sizes="(max-width: 768px) 100vw, 30rem"
+            loading="eager"
+            className="object-contain bg-hud-bg/40"
+            unoptimized
+          />
         )}
 
         {count > 1 && (
@@ -143,8 +159,10 @@ export default function MissionMediaViewer({
         </div>
       )}
 
+      {/* Grid, not a scroll row: every thumbnail is fully visible and
+          none is sliced by the panel's right edge. */}
       {count > 1 && (
-        <div className="flex gap-1 overflow-x-auto pb-1">
+        <div className="grid grid-cols-4 gap-1.5 md:grid-cols-5">
           {slides.map((slide, i) => {
             const imageTotal = slides.filter((s) => s.type === "image").length;
             const imageIndex = slides.slice(0, i + 1).filter((s) => s.type === "image").length;
@@ -159,16 +177,21 @@ export default function MissionMediaViewer({
                 onClick={() => setIndex(i)}
                 aria-label={thumbName}
                 aria-current={i === index ? true : undefined}
-                className={`relative h-12 w-16 shrink-0 overflow-hidden rounded border transition-colors ${
+                className={`relative aspect-video w-full overflow-hidden rounded border transition-colors ${
                   i === index ? "border-hud-cyan" : "border-hud-border/50 opacity-60"
                 }`}
               >
                 {slide.type === "video" ? (
-                  <div className="flex h-full w-full items-center justify-center bg-hud-bg font-mono text-sm text-hud-cyan">
-                    {t.nyxheim.videoThumb}
-                  </div>
+                  <>
+                    {poster && (
+                      <Image src={poster} alt="" fill sizes="8rem" className="object-cover" unoptimized />
+                    )}
+                    <span className="absolute inset-0 flex items-center justify-center bg-hud-bg/55 font-mono text-sm text-hud-cyan">
+                      {t.nyxheim.videoThumb}
+                    </span>
+                  </>
                 ) : (
-                  <Image src={slide.src} alt="" fill className="object-cover" unoptimized />
+                  <Image src={slide.src} alt="" fill sizes="8rem" className="object-cover" unoptimized />
                 )}
               </button>
             );

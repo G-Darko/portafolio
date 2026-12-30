@@ -299,21 +299,14 @@ export default function MissionsWindow() {
 
   return (
     <div className="relative min-h-80 space-y-3">
-      <AnimatePresence mode="wait">
         {view === "map" && (
-          <motion.div
-            key="map"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.95fr)] lg:items-stretch lg:gap-5"
-          >
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.95fr)] lg:items-stretch lg:gap-5">
             {/* OPERATIONS MAP */}
             <section className="flex min-w-0 flex-col">
               <p className="mb-2 shrink-0 font-mono text-sm tracking-widest text-muted-foreground uppercase">
                 {ui.mapTitle}
               </p>
-              <div className="relative h-88 shrink-0 overflow-hidden rounded-lg border border-hud-border/50 bg-hud-bg/25 sm:h-96 md:h-104">
+              <div className="relative h-88 shrink-0 overflow-hidden rounded-lg border border-hud-border/50 bg-hud-bg/25 sm:h-96 md:h-104 lg:h-[clamp(24rem,calc(100dvh-15rem),36rem)]">
                 <svg
                   className="pointer-events-none absolute inset-0 h-full w-full"
                   viewBox="0 0 100 100"
@@ -359,30 +352,29 @@ export default function MissionsWindow() {
               </div>
             </section>
 
-            {/* SIDE BRIEF — same fixed stage as map; projects scroll */}
-            <section className="flex min-w-0 flex-col">
+            {/* SIDE BRIEF: same stage height as the map on desktop, where
+                the projects scroll inside it. On mobile it flows at natural
+                height (no nested scroll trap) and, when a mission is
+                selected, it comes before the map so the detail and its
+                projects are what a deep link shows first. */}
+            <section
+              className={`flex min-w-0 flex-col ${mission ? "order-first lg:order-2" : ""}`}
+            >
               <p
                 className="mb-2 hidden shrink-0 font-mono text-sm tracking-widest text-transparent uppercase lg:block"
                 aria-hidden
               >
                 {ui.mapTitle}
               </p>
-              <AnimatePresence mode="wait">
-                {briefMission && (
-                  <motion.div
-                    key={briefMission.id}
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -8 }}
-                    className="flex h-88 flex-col overflow-hidden rounded-lg border border-hud-border/60 bg-hud-bg/30 p-3 sm:h-96 md:h-104 md:p-4"
-                  >
+              {briefMission && (
+                <div className="flex flex-col overflow-hidden rounded-lg border border-hud-border/60 bg-hud-bg/30 p-3 md:p-4 lg:h-[clamp(24rem,calc(100dvh-15rem),36rem)]">
                     {(() => {
                       const copy = getMissionCopy(locale, briefMission);
                       const Icon = missionIconMap[briefMission.icon];
                       const prog = missionProgress(briefMission);
                       return (
                         <>
-                          <div className="mb-3 shrink-0 border-b border-hud-border/40 pb-3">
+                          <div className="mb-2 shrink-0 border-b border-hud-border/40 pb-2">
                             <div className="flex items-start gap-3">
                               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-hud-cyan/40 bg-hud-cyan/10 text-hud-cyan">
                                 <Icon size={18} />
@@ -402,10 +394,10 @@ export default function MissionsWindow() {
                                 {copy.period && (
                                   <p className="font-mono text-xs text-muted-foreground">{copy.period}</p>
                                 )}
-                                <p className="mt-2 line-clamp-3 text-base leading-relaxed text-pretty text-foreground">
+                                <p className="mt-1.5 line-clamp-2 text-base leading-relaxed text-pretty text-foreground">
                                   {copy.description}
                                 </p>
-                                <div className="mt-2">
+                                <div className="mt-1.5">
                                   <SegmentCells
                                     total={prog.total}
                                     lit={prog.read}
@@ -419,17 +411,14 @@ export default function MissionsWindow() {
                           <p className="mb-2 shrink-0 font-mono text-xs tracking-widest text-muted-foreground uppercase">
                             {ui.objectives}
                           </p>
-                          <div className="min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain pr-0.5">
-                            {briefMission.subMissions.map((sm, i) => {
+                          <div className="scrollbar-thin space-y-2 pr-0.5 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
+                            {briefMission.subMissions.map((sm) => {
                               const smCopy = getSubMissionCopy(locale, sm);
                               const isRead = readSubmissions.includes(sm.id);
                               return (
-                                <motion.button
+                                <button
                                   key={sm.id}
                                   type="button"
-                                  initial={{ opacity: 0, y: 8 }}
-                                  animate={{ opacity: 1, y: 0 }}
-                                  transition={{ delay: i * 0.04 }}
                                   onClick={() => openSubMission(sm)}
                                   className="group flex w-full min-h-11 items-start gap-2 rounded-lg border border-hud-border/70 bg-hud-bg/20 px-3 py-2.5 text-left transition-colors hover:border-hud-cyan/40 hover:bg-hud-cyan/5"
                                 >
@@ -463,7 +452,7 @@ export default function MissionsWindow() {
                                     size={14}
                                     className="mt-1 shrink-0 text-muted-foreground transition-colors group-hover:text-hud-cyan"
                                   />
-                                </motion.button>
+                                </button>
                               );
                             })}
                           </div>
@@ -484,21 +473,14 @@ export default function MissionsWindow() {
                         </>
                       );
                     })()}
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                </div>
+              )}
             </section>
-          </motion.div>
+          </div>
         )}
 
         {view === "detail" && mission && subMission && (
-          <motion.div
-            key="detail"
-            initial={{ opacity: 0, x: 12 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -12 }}
-            className="space-y-3"
-          >
+          <div className="space-y-3">
             <MissionBackButton label={ui.backToOrg} onClick={backToBrief} />
 
             {(() => {
@@ -569,9 +551,8 @@ export default function MissionsWindow() {
                 </>
               );
             })()}
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
 
       <AnimatePresence>
         {toast && (

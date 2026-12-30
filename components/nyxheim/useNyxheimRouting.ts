@@ -44,10 +44,10 @@ export function useNyxheimRouting() {
       }
     } else if (dest.systemId) {
       if (store.systemId !== dest.systemId || store.focusedId !== null) {
-        store.enterSystem(dest.systemId);
+        store.enterSystem(dest.systemId, { silent: true });
       }
     } else if (store.focusedId !== null || store.systemId !== null || store.historyOpen) {
-      store.goUniverse();
+      store.goUniverse({ silent: true });
     }
     lastHref.current = pathname;
     queueMicrotask(() => {

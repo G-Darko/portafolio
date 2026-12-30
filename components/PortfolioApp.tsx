@@ -44,7 +44,14 @@ export default function PortfolioApp() {
       <EasterEggManager />
       <ModeChooser />
       {!hydrated ? (
-        <div className="fixed inset-0 bg-background" />
+        <div role="status" aria-label="Cargando Exordia" className="fixed inset-0 flex flex-col items-center justify-center gap-4 bg-[#05070d]">
+          <span aria-hidden className="relative flex h-16 w-16 items-center justify-center">
+            <span className="absolute inset-0 animate-ping rounded-full border border-cyan-300/40" />
+            <span className="absolute inset-2 animate-spin rounded-full border border-dashed border-amber-200/60 [animation-duration:2.4s]" />
+            <span className="h-2.5 w-2.5 rounded-full bg-amber-200 shadow-[0_0_18px_#fde68a]" />
+          </span>
+          <p className="font-mono text-xs font-bold tracking-[0.3em] text-cyan-100 uppercase">Exordia</p>
+        </div>
       ) : (
         <HUDShell />
       )}

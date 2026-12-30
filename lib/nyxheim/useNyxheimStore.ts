@@ -41,17 +41,21 @@ interface NyxheimState {
    * planet targets.
    */
   guideChrome: boolean;
+  /** Galaxy warp transition (enter/leave a system), rendered by the world.
+      Null when idle. `key` retriggers the animation per trip. */
+  warp: { key: number; systemId: string | null } | null;
 
   focus: (id: string, skillId?: string | null) => void;
   focusSkill: (skillId: string) => void;
   /** Enter a system: camera flies to its star, no body focused. */
-  enterSystem: (systemId: string) => void;
+  enterSystem: (systemId: string, opts?: { silent?: boolean }) => void;
   /** Open the history panel at universe level. */
   openHistory: () => void;
   /** Close the history panel back to the universe view. */
   closeHistory: () => void;
   /** Leave the current system back to the universe view. */
-  goUniverse: () => void;
+  goUniverse: (opts?: { silent?: boolean }) => void;
+  clearWarp: () => void;
   goOverview: () => void;
   toggleOverview: () => void;
   setGuideChrome: (open: boolean) => void;
@@ -68,6 +72,7 @@ export const useNyxheimStore = create<NyxheimState>()((set, get) => ({
   overviewOpen: false,
   historyOpen: false,
   guideChrome: true,
+  warp: null,
 
   // Cues (Cuelume, via the audio facade — never on hover): opening a body
   // blooms, traveling between bodies pages, closing droplets. The router
@@ -79,21 +84,27 @@ export const useNyxheimStore = create<NyxheimState>()((set, get) => ({
     const body = getNyxheimBody(id);
     const systemId = body ? systemIdOfBody(body) : get().systemId;
     if (prev === id && get().focusedSkillId === skillId) {
-      set({ focusedId: id, focusedSkillId: skillId, systemId, overviewOpen: false, historyOpen: false });
+      set({ focusedId: id, focusedSkillId: skillId, systemId, overviewOpen: false, historyOpen: false, hoveredId: null, hoveredSkillId: null });
       return;
     }
-    set({ focusedId: id, focusedSkillId: skillId, systemId, overviewOpen: false, historyOpen: false });
+    set({ focusedId: id, focusedSkillId: skillId, systemId, overviewOpen: false, historyOpen: false, hoveredId: null, hoveredSkillId: null });
     if (prev === null) playWindowOpen();
     else playNavigate();
   },
-  enterSystem: (systemId) => {
+  enterSystem: (systemId, opts) => {
     if (get().systemId === systemId && get().focusedId === null && !get().historyOpen) return;
-    set({ systemId, focusedId: null, focusedSkillId: null, overviewOpen: false, historyOpen: false });
+    const fromUniverse = get().systemId === null;
+    set({
+      systemId, focusedId: null, focusedSkillId: null, overviewOpen: false, historyOpen: false,
+      hoveredId: null, hoveredSkillId: null,
+      warp: !opts?.silent && fromUniverse ? { key: Date.now(), systemId } : get().warp,
+    });
     playNavigate();
   },
+  clearWarp: () => set({ warp: null }),
   openHistory: () => {
     if (get().historyOpen && get().focusedId === null && get().systemId === null) return;
-    set({ historyOpen: true, focusedId: null, focusedSkillId: null, systemId: null, overviewOpen: false });
+    set({ historyOpen: true, focusedId: null, focusedSkillId: null, systemId: null, overviewOpen: false, hoveredId: null, hoveredSkillId: null });
     playWindowOpen();
   },
   closeHistory: () => {
@@ -101,20 +112,25 @@ export const useNyxheimStore = create<NyxheimState>()((set, get) => ({
     set({ historyOpen: false });
     playPanelClose();
   },
-  goUniverse: () => {
+  goUniverse: (opts) => {
     if (get().systemId === null && get().focusedId === null && !get().historyOpen) return;
-    set({ systemId: null, focusedId: null, focusedSkillId: null, overviewOpen: false, historyOpen: false });
+    const fromSystem = get().systemId !== null;
+    set({
+      systemId: null, focusedId: null, focusedSkillId: null, overviewOpen: false, historyOpen: false,
+      hoveredId: null, hoveredSkillId: null,
+      warp: !opts?.silent && fromSystem ? { key: Date.now(), systemId: null } : get().warp,
+    });
     playPanelClose();
   },
   focusSkill: (skillId) => {
     const { focusedId, focusedSkillId } = get();
-    set({ focusedId: "sinistra", focusedSkillId: skillId, systemId: null, overviewOpen: false, historyOpen: false });
+    set({ focusedId: "sinistra", focusedSkillId: skillId, systemId: null, overviewOpen: false, historyOpen: false, hoveredId: null });
     if (focusedId === null) playWindowOpen();
     else if (focusedId !== "sinistra" || focusedSkillId !== skillId) playNavigate();
   },
   goOverview: () => {
     if (get().focusedId !== null || get().historyOpen) playPanelClose();
-    set({ focusedId: null, focusedSkillId: null, overviewOpen: false, historyOpen: false });
+    set({ focusedId: null, focusedSkillId: null, overviewOpen: false, historyOpen: false, hoveredId: null, hoveredSkillId: null });
   },
   toggleOverview: () => {
     const { focusedId, systemId, overviewOpen } = get();
