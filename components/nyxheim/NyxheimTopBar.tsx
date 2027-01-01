@@ -122,7 +122,7 @@ export function NyxheimTopBar() {
                   <Link
                     key={id}
                     href="/cv/"
-                    className="hud-focus-ring pointer-events-auto shrink-0 snap-start rounded-full border border-hud-border/60 bg-hud-bg/60 px-3 py-2 font-mono text-xs font-bold tracking-wide whitespace-nowrap text-muted-foreground backdrop-blur-xl transition-colors hover:border-hud-cyan/50 hover:text-foreground md:text-sm"
+                    className="hud-focus-ring pointer-events-auto inline-flex min-h-11 shrink-0 snap-start items-center justify-center rounded-full border border-hud-border/60 bg-hud-bg/60 px-3 py-2 font-mono text-xs leading-none font-bold tracking-wide whitespace-nowrap text-muted-foreground backdrop-blur-xl transition-colors hover:border-hud-cyan/50 hover:text-foreground md:text-sm"
                   >
                     {sectionLabel(id)}
                   </Link>
@@ -136,7 +136,7 @@ export function NyxheimTopBar() {
                     focus(id);
                   }}
                   aria-current={active ? "page" : undefined}
-                  className={`hud-focus-ring pointer-events-auto shrink-0 snap-start rounded-full border px-3 py-2 font-mono text-xs font-bold tracking-wide whitespace-nowrap backdrop-blur-xl transition-colors md:text-sm ${
+                  className={`hud-focus-ring pointer-events-auto inline-flex min-h-11 shrink-0 snap-start items-center justify-center rounded-full border px-3 py-2 font-mono text-xs leading-none font-bold tracking-wide whitespace-nowrap backdrop-blur-xl transition-colors md:text-sm ${
                     active
                       ? "border-hud-cyan/70 bg-hud-cyan/15 text-hud-cyan"
                       : "border-hud-border/60 bg-hud-bg/60 text-muted-foreground hover:border-hud-cyan/50 hover:text-foreground"

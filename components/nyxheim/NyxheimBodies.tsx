@@ -1277,6 +1277,107 @@ function SystemStar({ system }: { system: NyxheimSystem }) {
   );
 }
 
+/**
+ * Ni Tan Tan's own crew running laps around their star: Darko, Luis
+ * and Jones in the dash cycle from the studio landing sprites
+ * (six frames each, cropped to a strip under public/img/ntt). They
+ * run the outer lane, past Última Emisión's orbit, in formation.
+ * The sprite flips when the lap carries them leftward on screen.
+ */
+const NTT_RUNNERS = [
+  { id: "luis", src: "/img/ntt/luis-run.webp", aspect: 1, phase: -0.24 },
+  { id: "darko", src: "/img/ntt/darko-run.webp", aspect: 400 / 256, phase: 0 },
+  { id: "jones", src: "/img/ntt/jones-run.webp", aspect: 1, phase: 0.24 },
+] as const;
+const NTT_LAP_RADIUS = 19.2;
+const NTT_LAP_Y = 2.3;
+
+function NttRunner({
+  runner,
+  reduced,
+}: {
+  runner: (typeof NTT_RUNNERS)[number];
+  reduced: boolean;
+}) {
+  const spriteRef = useRef<THREE.Sprite>(null);
+  const materialRef = useRef<THREE.SpriteMaterial>(null);
+  const initialAngle = 0.85 + runner.phase;
+  const angleRef = useRef(initialAngle);
+  const height = 4.2;
+  const width = height * runner.aspect;
+  const texture = useMemo(() => {
+    const tex = new THREE.TextureLoader().load(runner.src);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.repeat.set(1 / 6, 1);
+    return tex;
+  }, [runner.src]);
+  useEffect(() => () => texture.dispose(), [texture]);
+
+  useFrame(({ clock }, delta) => {
+    const sprite = spriteRef.current;
+    if (!sprite) return;
+    if (!reduced) {
+      angleRef.current += delta * 0.11;
+      const frame =
+        Math.floor(clock.elapsedTime * 12 + runner.phase * 10) % 6;
+      if (materialRef.current?.map) {
+        materialRef.current.map.offset.x = frame / 6;
+      }
+    }
+    const a = angleRef.current;
+    sprite.position.set(
+      Math.cos(a) * NTT_LAP_RADIUS,
+      NTT_LAP_Y +
+        (reduced ? 0 : Math.abs(Math.sin(clock.elapsedTime * 12 + runner.phase * 10)) * 0.12),
+      Math.sin(a) * NTT_LAP_RADIUS
+    );
+    // Dash sprites face right; flip on the leftward half of the lap.
+    sprite.scale.set(-Math.sin(a) < 0 ? -width : width, height, 1);
+  });
+
+  return (
+    <sprite
+      ref={spriteRef}
+      raycast={() => null}
+      renderOrder={5}
+      position={[
+        Math.cos(initialAngle) * NTT_LAP_RADIUS,
+        NTT_LAP_Y,
+        Math.sin(initialAngle) * NTT_LAP_RADIUS,
+      ]}
+      scale={[width, height, 1]}
+    >
+      <spriteMaterial
+        ref={materialRef}
+        map={texture}
+        transparent
+        alphaTest={0.05}
+        depthWrite={false}
+      />
+    </sprite>
+  );
+}
+
+function NttRunners({ reduced }: { reduced: boolean }) {
+  return (
+    <group>
+      {/* The lane they run: a faint pink ring past the outer planet. */}
+      <mesh
+        rotation-x={Math.PI / 2}
+        position={[0, NTT_LAP_Y - 1.55, 0]}
+        raycast={() => null}
+      >
+        <torusGeometry args={[NTT_LAP_RADIUS, 0.025, 8, 128]} />
+        <meshBasicMaterial color="#f9a8d4" transparent opacity={0.3} depthWrite={false} />
+      </mesh>
+      {NTT_RUNNERS.map((runner) => (
+        <NttRunner key={runner.id} runner={runner} reduced={reduced} />
+      ))}
+    </group>
+  );
+}
+
 export function NyxheimBodies({ reduced }: { reduced: boolean }) {
   const systemId = useNyxheimStore((s) => s.systemId);
   const bodies = NYXHEIM_BODIES.filter(
@@ -1306,6 +1407,7 @@ export function NyxheimBodies({ reduced }: { reduced: boolean }) {
                 .map((body) => (
                   <BodyMesh key={body.id} body={body} reduced={reduced} />
                 ))}
+              {system.id === "ni-tan-tan" && <NttRunners reduced={reduced} />}
             </>
           ) : null}
         </group>
