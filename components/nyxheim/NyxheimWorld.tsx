@@ -102,6 +102,13 @@ function useViewportAspect(): number {
   return aspect;
 }
 
+/** The loader belongs to the first arrival only. The CV panel lives
+    under /era/exordia/cv/, a different Next route from every other
+    body, so opening it remounts the world; without this flag that
+    remount replayed the loader over the CV, the one panel that
+    appeared to load while the rest did not. */
+let universeLoaderShown = false;
+
 /** Astral loader: deep links never sit on a bare black screen while the
     WebGL scene warms up. Fades out once the canvas has drawn. */
 function UniverseLoader({ done }: { done: boolean }) {
@@ -115,7 +122,7 @@ function UniverseLoader({ done }: { done: boolean }) {
           aria-label={locale === "en" ? "Loading Exordia" : "Cargando Exordia"}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.45, ease: "easeOut" }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
           className="pointer-events-none absolute inset-0 z-[120] flex flex-col items-center justify-center gap-4 bg-[#05070d]"
         >
           <span aria-hidden className="relative flex h-16 w-16 items-center justify-center">
@@ -155,7 +162,7 @@ function GalaxyWarp() {
     // instead of a warp.
     if (Date.now() - mountedAt.current < 1800) return;
     setWarp({ key: Date.now(), systemId });
-    const id = window.setTimeout(() => setWarp(null), 1100);
+    const id = window.setTimeout(() => setWarp(null), 550);
     return () => window.clearTimeout(id);
   }, [systemId, reduced]);
   const system = warp?.systemId ? getSystem(warp.systemId) : undefined;
@@ -172,7 +179,7 @@ function GalaxyWarp() {
       {!reduced && (
         <>
           <div
-            className="absolute top-1/2 left-1/2 h-[85vmin] w-[85vmin] animate-[spin_1.1s_linear_infinite]"
+            className="absolute top-1/2 left-1/2 h-[85vmin] w-[85vmin] animate-[spin_0.55s_linear_infinite]"
             style={{
               background: `repeating-conic-gradient(from 0deg, ${color} 0deg 4deg, transparent 4deg 16deg, rgba(255,247,214,0.5) 16deg 19deg, transparent 19deg 38deg)`,
               maskImage: "radial-gradient(circle, black 0%, black 28%, transparent 68%)",
@@ -210,7 +217,7 @@ export default function NyxheimWorld() {
   // Pause the WebGL loop when the tab is hidden or the world is offscreen,
   // same pattern as TechSphere.
   const [frameloop, setFrameloop] = useState<"always" | "never">("always");
-  const [sceneReady, setSceneReady] = useState(false);
+  const [sceneReady, setSceneReady] = useState(universeLoaderShown);
   // During an era travel the tunnel overlay covers the world completely,
   // so the loop pauses: rendering behind an opaque overlay is wasted
   // work, and on software renderers it starves the travel timers.
@@ -350,7 +357,10 @@ export default function NyxheimWorld() {
         frameloop={frameloop}
         className="touch-none"
         onCreated={() => {
-          window.setTimeout(() => setSceneReady(true), 350);
+          window.setTimeout(() => {
+            universeLoaderShown = true;
+            setSceneReady(true);
+          }, 150);
         }}
       >
         <NyxheimScene reduced={reduced} />
